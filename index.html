@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
   <!-- the version of this deploy's scripts and styles (written by tests/stamp.mjs); every local file address carries it, so old and new files never mix -->
-  <script>window.ARNOUR_V="19a05de824"</script>
-  <link rel="stylesheet" href="css/styles.css?v=19a05de824" />
+  <script>window.ARNOUR_V="ca5a3762f9"</script>
+  <link rel="stylesheet" href="css/styles.css?v=ca5a3762f9" />
   <style>/* the first-paint logo screen floats above the page, so removing it moves nothing (it used to push the app down 590 px and cause a 0.7 layout shift) */
   #boot-splash{position:fixed;top:0;left:0;right:0}
   #boot-splash.boot-shell{bottom:0;overflow:hidden;background:var(--bg,#F5F7FA)}
@@ -64,23 +64,43 @@
     <p><a href="/sap-consultants/">Find SAP consultants</a> · <a href="/sap-jobs/">SAP jobs</a> · <a href="/about/">About Arnour</a> · <a href="/#/register/c">Create a profile</a> · <a href="/#/register/e">Hire SAP talent</a></p>
     <noscript><p>Arnour needs JavaScript to run the app. The pages above work without it.</p></noscript>
   </div></div>
-  <script src="js/config.js?v=19a05de824"></script>
-  <script src="js/attribution.js?v=19a05de824"></script>
-  <script src="js/consent.js?v=19a05de824"></script>
-  <script src="js/vendor/supabase.js?v=19a05de824"></script>
-  <script src="js/catalog.js?v=19a05de824"></script>
-  <script>/* the demo data is only needed when the site runs without a live database */ if (!(window.ARNOUR_CONFIG && window.ARNOUR_CONFIG.url)) document.write('<script src="js/sample-data.js?v=19a05de824"><\/script>');</script>
-  <script src="js/core.js?v=19a05de824"></script>
-  <script src="js/views-public.js?v=19a05de824"></script>
-  <script src="js/views-consultant.js?v=19a05de824"></script>
-  <script src="js/views-employer.js?v=19a05de824"></script>
-  <script src="js/community.js?v=19a05de824"></script>
-  <script src="js/search.js?v=19a05de824"></script>
-  <script src="js/partners.js?v=19a05de824"></script>
-  <script src="js/backend.js?v=19a05de824"></script>
-  <script src="js/certs.js?v=19a05de824"></script>
-  <script src="js/report.js?v=19a05de824"></script>
-  <script src="js/feedback.js?v=19a05de824"></script>
-  <script src="js/main.js?v=19a05de824"></script>
+  <script>/* If one of the site's own program files does not arrive (weak network, a crawler), the app used to crash and leave only the plain text.
+     Now the page reloads once by itself; if a file is still missing, it shows a Reload button. Optional files (attribution, consent,
+     reports, badges) are left out on purpose: a content blocker may stop them and the site still works. */
+  (function(){var w=window,missing='';
+    var needed=/\/js\/(config|vendor\/supabase|catalog|core|views-public|views-consultant|views-employer|community|search|partners|backend|main)\.js(\?|$)/;
+    function note(url){var m=needed.exec(url||'');if(m&&!missing)missing=m[1];}
+    w.addEventListener('error',function(e){var t=e&&e.target;if(t&&t.tagName==='SCRIPT')note(t.src);else if(e&&/SyntaxError/.test(e.message||''))note(e.filename);},true);
+    document.addEventListener('DOMContentLoaded',function(){
+      if(!missing&&!(w.CAT_INDEX&&w.APP&&w.APP.views&&w.APP.views.landing&&w.APP.start))missing='unknown';
+      if(!missing)return;
+      w.ARNOUR_BROKEN=missing;
+      try{var k='arnour-reload',last=+sessionStorage.getItem(k)||0;
+        if(Date.now()-last>60000){sessionStorage.setItem(k,String(Date.now()));if(+sessionStorage.getItem(k)){location.reload();return;}}}catch(e){/* storage blocked: no automatic reload, so it can never loop */}
+      var b=document.getElementById('boot-splash');if(b)b.parentNode.removeChild(b);
+      document.getElementById('app').innerHTML='<div class="live-splash" role="alert"><span class="brand-logo lg">A</span><h2>Arnour did not load completely</h2><p class="muted">Check your connection and try again.</p><button type="button" class="btn btn-primary" onclick="location.reload()">Reload</button></div>';
+      /* keep it visible in Admin, Health */
+      try{var c=w.ARNOUR_CONFIG;if(c&&c.url)fetch(c.url+'/rest/v1/rpc/log_client_error',{method:'POST',keepalive:true,headers:{apikey:c.key,'Content-Type':'application/json'},
+        body:JSON.stringify({p_message:'A site file did not load: '+missing,p_src:'boot',p_page:String(location.hash||'#/').replace(/[?].*$/,'').slice(0,60),p_ua:navigator.userAgent})}).then(null,function(){});}catch(e){}
+    });
+  })();</script>
+  <script src="js/config.js?v=ca5a3762f9"></script>
+  <script src="js/attribution.js?v=ca5a3762f9"></script>
+  <script src="js/consent.js?v=ca5a3762f9"></script>
+  <script src="js/vendor/supabase.js?v=ca5a3762f9"></script>
+  <script src="js/catalog.js?v=ca5a3762f9"></script>
+  <script>/* the demo data is only needed when the site runs without a live database */ if (!(window.ARNOUR_CONFIG && window.ARNOUR_CONFIG.url)) document.write('<script src="js/sample-data.js?v=ca5a3762f9"><\/script>');</script>
+  <script src="js/core.js?v=ca5a3762f9"></script>
+  <script src="js/views-public.js?v=ca5a3762f9"></script>
+  <script src="js/views-consultant.js?v=ca5a3762f9"></script>
+  <script src="js/views-employer.js?v=ca5a3762f9"></script>
+  <script src="js/community.js?v=ca5a3762f9"></script>
+  <script src="js/search.js?v=ca5a3762f9"></script>
+  <script src="js/partners.js?v=ca5a3762f9"></script>
+  <script src="js/backend.js?v=ca5a3762f9"></script>
+  <script src="js/certs.js?v=ca5a3762f9"></script>
+  <script src="js/report.js?v=ca5a3762f9"></script>
+  <script src="js/feedback.js?v=ca5a3762f9"></script>
+  <script src="js/main.js?v=ca5a3762f9"></script>
 </body>
 </html>

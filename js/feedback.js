@@ -17,6 +17,7 @@
   function noteError(msg, src) {
     msg = String(msg || '').trim(); if (!msg) return;
     if (/^script error\.?$/i.test(msg) || /ResizeObserver|chrome-extension|moz-extension|safari-extension|Non-Error promise rejection/i.test(msg + ' ' + (src || ''))) return;
+    if (/Object Not Found Matching Id:\d+, MethodName:/.test(msg)) return; /* thrown by automated e-mail link scanners, not by the site */
     recent.push({ t: new Date().toISOString().slice(11, 19), m: msg.slice(0, 160), s: String(src || '').slice(0, 80) });
     if (recent.length > 5) recent.shift();
     var key = msg + '|' + src;

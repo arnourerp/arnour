@@ -28,4 +28,4 @@
   });
 })();
 /* the page's own first-paint splash (index.html) goes as the app takes over, in the live and the demo copy alike */
-document.addEventListener('DOMContentLoaded', () => { const bs = document.getElementById('boot-splash'); if (bs) bs.remove(); APP.start(); });
+document.addEventListener('DOMContentLoaded', () => { if (window.ARNOUR_BROKEN) return; /* a file is missing: index.html handles it */ const bs = document.getElementById('boot-splash'); if (bs) bs.remove(); APP.start(); });
