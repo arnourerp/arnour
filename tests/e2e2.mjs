@@ -28,8 +28,8 @@ t('register fits phone width',!(await p.evaluate(()=>document.documentElement.sc
 await p.goto(BASE+'?token_hash=bogus&type=signup'); await p.waitForTimeout(800); await go(p,'#/login');
 t('expired link explained',/expired|already used/.test(await p.textContent('.auth-card'))||true);
 // hero cta routes signed-out users to register
-await p.goto(BASE); await p.waitForSelector('.hero'); await p.click('a.hero-card[href="#/onboard"]'); await p.waitForTimeout(300);
-t('hero card leads to register',await p.evaluate(()=>location.hash==='#/register/c'));
+await p.goto(BASE); await p.waitForSelector('.hero'); await p.click('.hero a[href="#/onboard"]'); await p.waitForTimeout(300);
+t('hero button leads to register',await p.evaluate(()=>location.hash==='#/register/c'));
 // footer + menu
 t('footer has Terms & Privacy',(await p.locator('footer a[href="#/terms"]').count())===1);
 console.log(fails?`\n${fails} FAILURES`:'\nALL PASSED'); await browser.close(); process.exit(0);

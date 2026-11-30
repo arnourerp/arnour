@@ -18,7 +18,7 @@ async function open(init){
   if(init) await p.addInitScript(init);
   return p;
 }
-const state=(p)=>p.evaluate(()=>({splash:!!document.querySelector('#app .live-splash'),hero:!!document.querySelector('#app .hero h1'),proof:(document.querySelector('.hero-proof')||{}).textContent||'',link:(document.querySelector('.hero-jobs-link')||{}).textContent||'',ready:!!(window.APP&&APP.backend&&APP.backend.ready),y:window.scrollY}));
+const state=(p)=>p.evaluate(()=>({splash:!!document.querySelector('#app .live-splash'),hero:!!document.querySelector('#app .hero h1'),proof:(document.querySelector('.hero-proof')||{}).textContent||'',link:(document.querySelector('.hero-browse')||{}).textContent||'',ready:!!(window.APP&&APP.backend&&APP.backend.ready),y:window.scrollY}));
 
 /* 1. first visit */
 {
@@ -33,12 +33,12 @@ const state=(p)=>p.evaluate(()=>({splash:!!document.querySelector('#app .live-sp
   t('the page can be scrolled before the data arrives',y0>200,y0);
   await p.waitForFunction(()=>window.APP&&APP.backend&&APP.backend.ready,null,{timeout:15000}); await p.waitForTimeout(500);
   const s2=await state(p);
-  t('after the data arrives the numbers appear',/Browse \d+ SAP roles from the market/.test(s2.link),[s2.proof,s2.link]);
+  t('after the data arrives the numbers appear',/Browse \d+ SAP jobs/.test(s2.link),[s2.proof,s2.link]);
   t('the scroll position is kept when the data fills in',Math.abs(s2.y-y0)<40,[y0,s2.y]);
   t('no "Companies on Arnour" section on the home page (hidden until there are enough employers)',!(await p.evaluate(()=>/Companies on Arnour/.test(document.body.innerText)||!!document.querySelector('#app .logo-row'))));
-  t('home page: company card, no community section, both hero buttons',await p.evaluate(()=>{const b=document.body.innerText;return /I'm a company/.test(b)&&!/I'm hiring/.test(b)&&!/Fresh from the community/.test(b)&&!!document.querySelector('.hero-card-co[href="#/onboard-e"]')&&!!document.querySelector('.hero-card-pro[href="#/onboard"]')&&/Middle East/.test(b)}));
+  t('home page: headline says jobs; browse and create buttons for professionals; small company line; no big cards',await p.evaluate(()=>{const b=document.body.innerText;const h=document.querySelector('.hero h1').textContent;return /Find SAP jobs that match your modules/.test(h)&&/I'm a company/.test(b)&&!/I'm hiring/.test(b)&&!/Fresh from the community/.test(b)&&!document.querySelector('.hero-card')&&!!document.querySelector('.hero-browse[href="#/jobs"]')&&!!document.querySelector('.hero-create[href="#/onboard"]')&&!!document.querySelector('.hero-co a[href="#/onboard-e"]')&&/Middle East/.test(b)}));
   t('home page (2026-11-20 refresh): no "Why" strip, no closing band, no Mutual Reveal intro or note, three picture cards',await p.evaluate(()=>{const b=document.body.innerText;return !/Why SAP people choose/.test(b)&&!document.querySelector('.cta-band')&&!/Be found for your skills/.test(b)&&!/A reveal cannot be undone, so it only ever/.test(b)&&!/nobody needs a name to judge fit/.test(b)&&/Hidden until you both say yes/.test(b)&&document.querySelectorAll('.mr-stage .mr-mini').length===3&&document.querySelectorAll('.how-card').length===2}));
-  t('home page: "Built for the SAP ecosystem" section with the match % example, right after the hero; hero sentence mentions the match',await p.evaluate(()=>{const sec=document.querySelector('#built-for-sap');const hero=document.querySelector('.hero');return !!sec&&hero.nextElementSibling===sec&&sec.querySelectorAll('.sap-point').length===3&&/86%/.test((sec.querySelector('.sap-ring')||{}).textContent||'')&&/Example/.test(sec.querySelector('.sap-ex-tag').textContent)&&/matched with a score/.test(hero.querySelector('.hero-sub').textContent)}));
+  t('home page: "Built for the SAP ecosystem" section with the match % example, right after the hero; hero sentence mentions the fit',await p.evaluate(()=>{const sec=document.querySelector('#built-for-sap');const hero=document.querySelector('.hero');return !!sec&&hero.nextElementSibling===sec&&sec.querySelectorAll('.sap-point').length===3&&/86%/.test((sec.querySelector('.sap-ring')||{}).textContent||'')&&/Example/.test(sec.querySelector('.sap-ex-tag').textContent)&&/how well it fits/.test(hero.querySelector('.hero-sub').textContent)}));
   await p.context().close();
 }
 /* 2. went to another page before the data arrived */

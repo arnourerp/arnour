@@ -56,7 +56,7 @@ const AD='/?utm_source=facebook&utm_medium=paid_social&utm_campaign=eg-sap-consu
   const p=await open(1280);
   await p.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});
   await p.waitForSelector('#app .hero h1',{timeout:3000});
-  t('the home page is unchanged (company card present, not the ad page)',await p.evaluate(()=>!!document.querySelector('.hero-card-co')&&!document.querySelector('.wl-hero')));
+  t('the home page is unchanged (company line present, not the ad page)',await p.evaluate(()=>!!document.querySelector('.hero-co')&&!document.querySelector('.wl-hero')));
   await p.context().close();
 }
 await browser.close(); be.close&&be.close();

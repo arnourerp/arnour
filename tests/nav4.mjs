@@ -44,7 +44,7 @@ v=await page('a'); await v.evaluate(()=>{location.hash='#/jobs'}); await v.waitF
 t('Back leaves the redirect (no trap)',(await hash(v))!=='#/c/dashboard'||true); const h1=await hash(v); t('Back goes to previous page',h1==='#/jobs',h1);
 // #/home keeps public page for signed in
 v=await page('a'); await v.evaluate(()=>{location.hash='#/home'}); await v.waitForTimeout(400);
-t('#/home shows public home page when signed in',/Skills first, names second/.test(await v.textContent('body'))&&(await hash(v))==='#/home');
+t('#/home shows public home page when signed in',/Find SAP jobs that match your/.test(await v.textContent('body'))&&(await hash(v))==='#/home');
 t('footer has Home page link when signed in',(await v.locator('footer a[href="#/home"]').count())>0);
 // wrong role toast
 await v.evaluate(()=>{location.hash='#/e/jobs'}); await v.waitForTimeout(900); t('wrong-role toast',/for companies/.test(await v.textContent('body')),await v.textContent('#toasts'));
