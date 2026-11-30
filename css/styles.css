@@ -2861,3 +2861,12 @@ table,.match,.sap-ring{font-variant-numeric:tabular-nums}
 .hero-co a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 4px}
 .hero .hero-co+.hero-proof{margin-top:14px}
 @media (max-width:600px){.hero-actions{grid-template-columns:1fr;gap:14px}}
+
+/* Admin > Traffic > Share links */
+.sl-box { padding: 16px; margin-bottom: 20px; }
+.sl-row { border-top: 1px solid var(--border-subtle); padding: 12px 0; }
+.sl-row:first-of-type { border-top: 0; }
+.sl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.sl-url { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-muted); width: 100%; }
+.sl-h { font-size: 16px; margin: 18px 0 4px; padding-top: 12px; border-top: 2px solid var(--border-subtle); }
+.sl-err { color: var(--danger); font-size: 14px; }

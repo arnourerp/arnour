@@ -4,7 +4,7 @@
   var B = APP.backend, h = APP.h;
   if (!B) return;
 
-  var A = { data: {}, loading: {}, err: {}, q: { people: '', roles: '', community: '' }, rstatus: 'open', fstatus: 'open', conv: null, msg: { id: null, thread: null, busy: false }, imp: { text: '', rows: null, error: '', result: null, busy: false, known: null }, cls: { text: '', rows: null, error: '', result: null, busy: false }, feed: { busy: {}, reading: {}, note: {}, unticked: {}, open: {}, listsSaved: false, secretBusy: false } };
+  var A = { data: {}, loading: {}, err: {}, q: { people: '', roles: '', community: '' }, rstatus: 'open', fstatus: 'open', conv: null, msg: { id: null, thread: null, busy: false }, imp: { text: '', rows: null, error: '', result: null, busy: false, known: null }, cls: { text: '', rows: null, error: '', result: null, busy: false }, sl: { page: 'home', camp: '', other: '', busy: false }, feed: { busy: {}, reading: {}, note: {}, unticked: {}, open: {}, listsSaved: false, secretBusy: false } };
   var RM = APP.reportMeta, REASONS = RM.REASONS, REASON_LABEL = RM.REASON_LABEL, KIND_LABEL = RM.KIND_LABEL, REMOVABLE = RM.REMOVABLE; /* shared with js/report.js */
   function when(ts) { var d = new Date(typeof ts === 'number' ? ts : ts); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function whenT(ts) { return APP.timeAgo ? APP.timeAgo(typeof ts === 'number' ? ts : new Date(ts).getTime()) : when(ts); }
@@ -526,6 +526,60 @@
   }
   APP.adminUsageLabel = usageLabel;
 
+
+  /* ---------- Traffic: share links (tagged links you can copy for every channel) ---------- */
+  var SL_PAGES = [['home', 'Home page', '/', '', 'arnour-home'], ['welcome', 'Welcome page (ads)', '/', '#/welcome', 'welcome'], ['jobs', 'Jobs in Egypt', '/jobs?country=eg', '', 'eg-sap-jobs'], ['signup', 'Sign-up', '/', '#/onboard', 'signup'], ['other', 'Another page or role…', '', '', 'share']];
+  var SL_CHANNELS = [['fb-page', 'Facebook page', 'facebook', 'page'], ['fb-group', 'Facebook group', 'facebook', 'group'], ['fb-ad', 'Facebook ad', 'facebook', 'paid_social'], ['li-page', 'LinkedIn page', 'linkedin', 'page'], ['li-post', 'LinkedIn post', 'linkedin', 'post'], ['li-ad', 'LinkedIn ad', 'linkedin', 'paid_social'], ['whatsapp', 'WhatsApp', 'whatsapp', 'message'], ['email', 'E-mail', 'email', 'email'], ['x', 'X', 'x', 'post']];
+  /* campaign names already in use keep their name, so earlier numbers stay in the same rows of "By campaign" */
+  var SL_KEEP = { 'home|fb-page': 'profile-button', 'home|li-page': 'profile-button', 'welcome|fb-ad': 'eg-sap-consultants-fb', 'jobs|fb-page': 'eg-sap-jobs', 'jobs|fb-group': 'eg-sap-jobs' };
+  function slClean(c) { return String(c || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+  function slBuild(pageKey, ch, camp, other) {
+    var pg = SL_PAGES.filter(function (x) { return x[0] === pageKey; })[0] || SL_PAGES[0];
+    var base = 'https://arnour.com' + pg[2] + (pg[3] || '');
+    if (pageKey === 'other') {
+      var t = String(other || '').trim();
+      if (!t) return { err: 'Paste an arnour.com link (a role page, a shared search or any page).' };
+      try { base = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t).href; } catch (e) { return { err: 'That is not a link.' }; }
+      var host = (/^https:\/\/([^\/?#:]+)/i.exec(base) || [])[1] || '';
+      if (!/^(www\.)?arnour\.com$/i.test(host)) return { err: 'Only arnour.com links can be tagged.' };
+    }
+    var hi = base.indexOf('#'), hash = hi >= 0 ? base.slice(hi) : '', rest = hi >= 0 ? base.slice(0, hi) : base, qi = rest.indexOf('?');
+    var path = (qi >= 0 ? rest.slice(0, qi) : rest).replace(/^https:\/\/www\./i, 'https://'), q = qi >= 0 ? rest.slice(qi + 1).split('&').filter(function (kv) { return kv && !/^utm_/i.test(kv); }) : [];
+    var chn = SL_CHANNELS.filter(function (x) { return x[0] === ch; })[0] || SL_CHANNELS[0];
+    var cc = slClean(camp) || SL_KEEP[pageKey + '|' + ch] || pg[4];
+    q.push('utm_source=' + chn[2], 'utm_medium=' + chn[3], 'utm_campaign=' + cc);
+    return { url: path + '?' + q.join('&') + hash, campaign: cc, label: pg[1] + ' · ' + chn[1] };
+  }
+  function vShareLinks() {
+    var S = A.sl;
+    if (A.data.sharelinks === undefined && !A.loading.sharelinks && !A.err.sharelinks) load('sharelinks', 'admin_share_links');
+    var pg = SL_PAGES.map(function (x) { return '<button type="button" class="chip' + (S.page === x[0] ? ' chip-on' : '') + '" data-action="adm-sl-page" data-p="' + x[0] + '">' + h(x[1]) + '</button>'; }).join('');
+    var rows = '';
+    if (S.page === 'other' && !String(S.other || '').trim()) rows = '<p class="muted small">Paste the link below and the links for every channel appear here.</p>';
+    else SL_CHANNELS.forEach(function (c) {
+      var b = slBuild(S.page, c[0], S.camp, S.other);
+      if (b.err) { if (!rows) rows = '<p class="sl-err">' + h(b.err) + '</p>'; return; }
+      rows += '<div class="sl-row"><div class="sl-top"><strong>' + h(c[1]) + '</strong><span class="muted small">campaign ' + h(b.campaign) + '</span></div>' +
+        '<input class="input sl-url" readonly value="' + h(b.url) + '" aria-label="Link for ' + h(c[1]) + '">' +
+        '<div class="adm-actions"><button type="button" class="btn btn-primary btn-sm" data-action="adm-sl-copy" data-url="' + h(b.url) + '">Copy</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="adm-sl-keep" data-name="' + h(b.label + ' · ' + b.campaign) + '" data-url="' + h(b.url) + '">Keep</button></div></div>';
+    });
+    var kept = A.data.sharelinks, keptHtml;
+    if (A.err.sharelinks) keptHtml = '<p class="muted small">Kept links need release 63 (the SQL file). Until it is run, copy the links above each time.</p>';
+    else if (!kept) keptHtml = '<p class="muted small">Loading…</p>';
+    else if (!kept.length) keptHtml = '<p class="muted small">Nothing kept yet. Press <strong>Keep</strong> on a link above and it stays here, so you can copy it any time.</p>';
+    else keptHtml = kept.map(function (k) {
+      return '<div class="sl-row"><div class="sl-top"><strong>' + h(k.name) + '</strong></div><input class="input sl-url" readonly value="' + h(k.url) + '" aria-label="Kept link">' +
+        '<div class="adm-actions"><button type="button" class="btn btn-primary btn-sm" data-action="adm-sl-copy" data-url="' + h(k.url) + '">Copy</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="adm-sl-del" data-id="' + h(k.id) + '">Remove</button></div></div>';
+    }).join('');
+    return '<div class="adm-card sl-box" id="adm-sharelinks"><div class="chip-wrap mb16">' + pg + '</div>' +
+      (S.page === 'other' ? '<label class="field"><span class="label">Arnour link (a role page, a shared search, any page)</span><input class="input" id="sl-other" value="' + h(S.other) + '" placeholder="https://arnour.com/job/…" autocomplete="off"></label>' : '') +
+      '<label class="field"><span class="label">Campaign name <span class="muted">(leave empty for the usual one)</span></span><input class="input" id="sl-camp" value="' + h(S.camp) + '" placeholder="e.g. eg-sap-jobs" autocomplete="off" maxlength="60"></label>' +
+      rows + '<h3 class="sl-h">Kept links</h3>' + keptHtml +
+      '<p class="muted small">The channel becomes “Where they came from”, the campaign name appears in “By campaign” below. Use one link per place you post, so the numbers stay separate.</p></div>';
+  }
+
   function vTraffic() {
     var days = A.trafficDays || 14, hrs = days === 'h24';
     var w = need('traffic:' + days, hrs ? 'admin_traffic_hours' : 'admin_traffic', hrs ? {} : { p_days: days }); if (w) return w;
@@ -600,7 +654,7 @@
     }).join('') + '</tbody></table><p class="muted small">Counts taps, not people: someone who goes back and forth counts twice. “Save and finish later” is offered from the Privacy step on. The step after Specialties creates the profile, so it is counted in the funnel above. “Finish your profile” taps (dashboard, roles list, role page): ' + [['dash', 'dashboard'], ['jobs', 'roles list'], ['job', 'role page'], ['card', 'grey pill on a role card']].map(function (r) { return h(r[1]) + ' ' + (tot['fp:go:' + r[0]] || 0); }).join(', ') + '.</p>' : '<div class="empty">No sign-up step counted yet.</div>';
     var pv = Object.keys(tot).filter(function (k) { return /^v:/.test(k) && k !== 'v:admin'; }).sort(function (a, b) { return tot[b] - tot[a]; });
     var pvTable = pv.length ? '<table class="adm-table adm-table-num"><thead><tr><th>Page</th><th>Views</th></tr></thead><tbody>' + pv.map(function (k) { return '<tr><td>' + h(usageLabel(k).replace(/ — views$/, '')) + '</td><td>' + tot[k] + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">No data yet.</div>';
-    return '<h1>Traffic</h1><div class="chip-wrap mb16">' + chips + '</div>' +
+    return '<h1>Traffic</h1><h2>Share links</h2>' + vShareLinks() + '<h2>Visitors</h2><div class="chip-wrap mb16">' + chips + '</div>' +
       (hrs ? '<p class="muted small">The last 24 hours, hour by hour, in Dubai time (the current hour is still filling). Anonymous counters: no cookies, no names. A “page view” is one page opened, so one person can add several.' +
           (T.since && new Date(T.since) > new Date(T.start) ? ' Hourly counting started at ' + hourLabel(T.since) + ', so earlier hours show only accounts.' : '') + '</p>'
         : '<p class="muted small">Anonymous counters: no cookies, no names. Days are counted in UTC (Dubai is 4 hours ahead). A “page view” is one page opened, so one person can add several. Your own visits stop being counted from this release; earlier days still include them (except the Admin row, which is hidden here).</p>') +
@@ -1140,6 +1194,16 @@
         APP.openDialog({ title: 'Send ' + ids.length + ' reminder' + (ids.length === 1 ? '' : 's') + '?', sub: 'Each person gets the reminder e-mail now.', confirmLabel: 'Send all', body: '', onConfirm: function () { act('admin_reminder_decide', { p_ids: ids, p_action: 'approve' }, 'Sent ✓', ['reminders', 'remN', 'unfinished']); } });
         break;
       }
+      case 'adm-sl-page': A.sl.page = d.p; A.sl.camp = ''; APP.render(); break;
+      case 'adm-sl-copy': APP._copyText(d.url); APP.toast('Link copied ✓'); break;
+      case 'adm-sl-keep':
+        if (A.sl.busy) break; A.sl.busy = true;
+        B.rpc('admin_share_link_save', { p_name: d.name, p_url: d.url }).then(function () { A.sl.busy = false; reload('sharelinks'); delete A.err.sharelinks; APP.toast('Kept ✓'); APP.render(); },
+          function (e) { A.sl.busy = false; APP.toast('Could not keep it: ' + String((e && e.message) || 'error')); });
+        break;
+      case 'adm-sl-del':
+        B.rpc('admin_share_link_delete', { p_lid: String(d.id) }).then(function () { reload('sharelinks'); APP.toast('Removed'); APP.render(); }, function (e) { APP.toast('Could not remove it: ' + String((e && e.message) || 'error')); });
+        break;
       case 'adm-traffic-days': A.trafficDays = d.n === 'h24' ? 'h24' : (Number(d.n) || 14); if (d.n === 'h24') reload('traffic:h24'); APP.render(); break;
       case 'adm-close-conv': A.conv = null; APP.render(); break;
       case 'adm-read-conv':
@@ -1479,6 +1543,12 @@
     if (e.type === 'change' && t.name === 'who') { if (v.who !== 'pros') v.role_type = ''; APP.render(); }
   }
   document.addEventListener('input', annKeep);
+  /* share links: the campaign name or pasted link is read when you leave the box or press Enter */
+  document.addEventListener('change', function (e) {
+    var el = e.target; if (!el || (el.id !== 'sl-camp' && el.id !== 'sl-other')) return;
+    if (el.id === 'sl-camp') A.sl.camp = el.value; else A.sl.other = el.value;
+    APP.render();
+  });
   document.addEventListener('change', annKeep);
   function lstKeep(e) {
     var t = e.target, f = t && t.closest ? t.closest('form[data-form="adm-lst-ed"]') : null;
