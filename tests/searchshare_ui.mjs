@@ -57,7 +57,8 @@ async function open(vp,who,urlPath){
 }
 const titles=(p)=>p.evaluate(()=>[...document.querySelectorAll('#tf-results .job-title, #tf-results h3')].map(e=>e.textContent.trim()).filter(Boolean));
 const loc=(p)=>p.evaluate(()=>({path:location.pathname,search:location.search,hash:location.hash}));
-const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.af-chip')].map(e=>e.textContent.replace('✕','').trim()));
+/* product, module and country chips sit inside the search box; the other filters keep their own row */
+const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.rb-search .rb-chip, .af-chip')].map(e=>e.textContent.replace('✕','').trim()));
 
 /* ================= a visitor opens a shared link ================= */
 { const p=await open({width:1280,height:900},null,'/jobs?country=eg&product=s4public&module=sd&utm_source=linkedin&utm_medium=share');
@@ -84,7 +85,7 @@ const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.af-chip')].map(e
   const cp2=await p.evaluate(()=>window.__copied);
   t('Copy link (main button) copies the tagged link and closes the sheet',cp2.length===2&&cp2[1]===ORIGIN+'/jobs?country=eg&product=s4public&module=sd&utm_source=copy&utm_medium=share'&&await p.locator('#dlg-root').count()===0,cp2);
   /* the link follows the filters on screen */
-  await p.click('.af-chip:has-text("Egypt")'); await p.waitForTimeout(300);
+  await p.click('.rb-chip:has-text("Egypt")'); await p.waitForTimeout(300);
   await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
   t('after removing Egypt the link and words drop it',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs?product=s4public&module=sd')&&/^Open SAP S\/4HANA Public Cloud SD roles on Arnour$/.test(document.querySelector('.ss-text').textContent)));
   await p.keyboard.press('Escape'); await p.waitForTimeout(250);
@@ -94,7 +95,7 @@ const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.af-chip')].map(e
   t('a typed keyword is included without pressing Search',await p.evaluate(()=>/[?&]q=Cairo$/.test(document.getElementById('ss-link').value)&&/matching “Cairo”/.test(document.querySelector('.ss-text').textContent)),await p.evaluate(()=>document.getElementById('ss-link').value));
   await p.keyboard.press('Escape'); await p.waitForTimeout(250);
   /* no filters at all */
-  await p.click('.af-clear'); await p.waitForTimeout(250); await p.fill('form[data-form="job-q"] input[name="q"]',''); await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
+  await p.locator('[data-action="filters-reset"]:visible').first().click(); await p.waitForTimeout(250); await p.fill('form[data-form="job-q"] input[name="q"]',''); await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
   t('no filters: the link is just /jobs and the words say so',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs')&&document.querySelector('.ss-text').textContent==='Open SAP roles on Arnour'));
   await p.keyboard.press('Escape');
   await p.context().close(); }

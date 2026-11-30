@@ -373,13 +373,14 @@ APP.jobSearchHtml = function (o) {
     ? '<label class="rb-sort"><span>Sort</span><select name="sort" class="input rb-sort-sel" aria-label="Sort roles"><option value="match"' + (f.sort !== 'newest' ? ' selected' : '') + '>Best match</option><option value="newest"' + (f.sort === 'newest' ? ' selected' : '') + '>Newest</option></select></label>' : '';
   const bar =
     '<form data-form="job-q" class="results-bar">' +
-    '<div class="rb-search"><span class="nav-search-ico">' + APP.icon('search') + '</span><input name="q" type="search" value="' + APP.h(f.q) + '" placeholder="Search title, company or SAP module…" aria-label="Search roles"><button type="submit" class="btn btn-primary btn-sm">Search</button></div>' +
+    '<div class="rb-search"><span class="nav-search-ico">' + APP.icon('search') + '</span>' + active.filter(a => ['product', 'module', 'country'].indexOf(a[0]) !== -1).map(a => '<button type="button" class="chip chip-on rb-chip" data-action="filter-remove" data-key="' + a[0] + '" data-value="' + APP.h(a[1]) + '" aria-label="Remove filter ' + APP.h(a[2]) + '">' + APP.h(a[2].split(a[0] === 'product' ? ' / ' : ' (')[0]) + ' <span aria-hidden="true">✕</span></button>').join('') + '<input name="q" type="search" value="' + APP.h(f.q) + '" placeholder="Search title, company or SAP module…" aria-label="Search roles"><button type="submit" class="btn btn-primary btn-sm">Search</button></div>' +
     '<div class="rb-row"><button type="button" class="btn btn-outline btn-sm tf-mobile-btn" data-action="tf-toggle" aria-controls="tf-panel" aria-expanded="' + (APP.state.tfMobile ? 'true' : 'false') + '">Filters' + (active.length ? ' (' + active.length + ')' : '') + '</button>' +
     '<span class="rb-count" role="status" aria-live="polite"><strong>' + n + '</strong> open role' + (n === 1 ? '' : 's') + (o.ranked ? ' · ranked by fit with your profile' : '') + '</span>' +
     '<span class="grow"></span><button type="button" class="btn btn-ghost btn-sm rb-share" data-action="share-search" aria-label="Share this search" title="Share this search">' + APP.shareIcon('native', 16) + ' Share</button>' + sortSel + '</div></form>';
-  const chipsBar = active.length
+  const rest = active.filter(a => ['product', 'module', 'country'].indexOf(a[0]) === -1);
+  const chipsBar = rest.length
     ? '<div class="af-bar" role="region" aria-label="Active filters"><span class="af-label">Active filters</span>' +
-      active.map(a => '<button type="button" class="chip chip-on af-chip" data-action="filter-remove" data-key="' + a[0] + '" data-value="' + APP.h(a[1]) + '" aria-label="Remove filter ' + APP.h(a[2]) + '">' + APP.h(a[2]) + ' <span aria-hidden="true">✕</span></button>').join('') +
+      rest.map(a => '<button type="button" class="chip chip-on af-chip" data-action="filter-remove" data-key="' + a[0] + '" data-value="' + APP.h(a[1]) + '" aria-label="Remove filter ' + APP.h(a[2]) + '">' + APP.h(a[2]) + ' <span aria-hidden="true">✕</span></button>').join('') +
       '<button type="button" class="link af-clear" data-action="filters-reset">Clear all</button></div>' : '';
   return (o.head || '') +
     '<div class="search-layout">' + APP.jobFilterPanelHtml(f, active, n) +

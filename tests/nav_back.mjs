@@ -16,9 +16,9 @@ const ids=await p.evaluate(()=>{ const c=Object.values(APP.db.consultants).find(
 await go('#/c/dashboard'); if(process.env.SHOT){ await p.mouse.move(700,450); await p.waitForTimeout(200); await p.screenshot({path:process.env.SHOT}); }
 const jt=p.locator('#main .job-card .card-title a').first();
 const col=await jt.evaluate(e=>getComputedStyle(e).color);
-t('role titles look like links (blue)',col==='rgb(3, 105, 161)',col);
+t('role titles look like links (blue)',col==='rgb(31, 69, 151)',col);
 const coCol=await p.evaluate(()=>{const e=document.querySelector('#main .job-card a.co-link'); return e?getComputedStyle(e).color:'none';});
-t('company names look like links (blue)',coCol==='rgb(3, 105, 161)'||coCol==='none',coCol);
+t('company names look like links (blue)',coCol==='rgb(31, 69, 151)'||coCol==='none',coCol);
 await jt.click(); await p.waitForTimeout(400);
 const jobHash=await hash();
 t('opened the role',/^#\/job\//.test(jobHash),jobHash);

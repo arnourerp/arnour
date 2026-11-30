@@ -1931,26 +1931,20 @@ APP.matchPillHtml = function (score, cid, jid) {
 APP.pillsHtml = function (labels, n, href) {
   if (!labels.length) return '<span class="muted small">No skills tagged yet</span>';
   const top = labels.slice(0, n || 4), rest = labels.length - top.length;
-  return top.map(l => '<span class="chip' + (l.anyOf ? ' req-or' : '') + '" title="' + APP.h(l.title || l.text) + '">' + APP.h(l.text) + '</span>').join('') +
+  return top.map(l => '<span class="chip skill' + (l.anyOf ? ' req-or' : '') + '" title="' + APP.h(l.title || l.text) + '">' + APP.h(l.text) + '</span>').join('') +
     (rest > 0 ? (href ? '<button type="button" class="more-link" data-action="go" data-href="' + APP.h(href) + '">+' + rest + ' more</button>' : '<span class="more-link">+' + rest + ' more</span>') : '');
 };
 APP.productTiny = function (id) {
   return APP.productShort(id).replace(/^S\/4HANA Private Cloud.*$/, 'S/4 Private').replace(/^S\/4HANA Public Cloud.*$/, 'S/4 Public').replace(/ \/ On-Prem$/, '');
 };
-/* A professional's skills for cards: the product once, first, then its modules ("S/4 Private · FI ✓ + CO ✓ + MM").
+/* A professional's skills as card tags, one per module: "S/4 Private · FI · 12 projects ✓".
    Products and modules most relevant to the role come first, then the ones with most projects. */
-APP.SKILL_PILL_MODS = 5;
 APP.skillPillLabels = function (skills, job) {
   const rel = (k) => (job && (job.requires || []).some(r => r.productId === k.productId && (r.moduleId === '*' || r.moduleId === k.moduleId))) ? 0 : 1;
-  const sorted = (skills || []).slice().sort((a, b) => rel(a) - rel(b) || (Number(b.projects) || 0) - (Number(a.projects) || 0));
-  const groups = [];
-  sorted.forEach(k => { let g = groups.find(x => x.p === k.productId); if (!g) { g = { p: k.productId, k: [] }; groups.push(g); } g.k.push(k); });
-  return groups.map(g => {
-    const shown = g.k.slice(0, APP.SKILL_PILL_MODS), rest = g.k.length - shown.length;
-    return {
-      text: APP.productTiny(g.p) + ' · ' + shown.map(k => APP.moduleShort(APP.skillName(k.productId, k.moduleId)) + (k.certified ? ' ✓' : '')).join(' + ') + (rest > 0 ? ' +' + rest + ' more' : ''),
-      title: g.k.map(k => APP.skillLabel(k) + ' — ' + (Number(k.projects) || 0) + ' project' + ((Number(k.projects) || 0) === 1 ? '' : 's') + (k.certified ? ', certified' : '')).join('\n')
-    };
+  return (skills || []).slice().sort((a, b) => rel(a) - rel(b) || (Number(b.projects) || 0) - (Number(a.projects) || 0)).map(k => {
+    const n = Number(k.projects) || 0;
+    const t = APP.productTiny(k.productId) + ' · ' + APP.moduleShort(APP.skillName(k.productId, k.moduleId)) + (n ? ' · ' + n + ' project' + (n === 1 ? '' : 's') : '') + (k.certified ? ' ✓' : '');
+    return { text: t, title: APP.skillLabel(k) + (k.certified ? ', certified' : '') };
   });
 };
 
@@ -2033,14 +2027,11 @@ APP.photoFieldHtml = function (sc, cur, name, kind) {
     '<p class="muted small">JPG, PNG or WebP — we resize it for you. ' + (logo ? 'If your company is confidential, the logo stays hidden until you reveal it.' : 'If your profile is private, your photo stays hidden until you accept an introduction.') + '</p></div></div></div>';
 };
 
-APP.skillChipsHtml = function (skills, n) {
-  const top = (skills || []).slice(0, n || 4);
-  if (!top.length) return '<span class="muted small">No skills tagged yet</span>';
-  return top.map(k =>
-    '<span class="chip" title="' + APP.h(APP.skillLabel(k)) + (Number(k.projects) > 0 ? ' — ' + Number(k.projects) + ' project' + (Number(k.projects) === 1 ? '' : 's') : ' — no projects yet') + '">' +
-    APP.h(APP.productShort(k.productId)) + ': ' + APP.h(APP.skillName(k.productId, k.moduleId)) +
-    ((k.certified || Number(k.projects) > 0) ? '<em>' + (k.certified ? '✓ ' : '') + (Number(k.projects) > 0 ? Number(k.projects) + '×' : '') + '</em>' : '') + '</span>'
-  ).join('');
+APP.skillChipsHtml = function (skills) {
+  const all = APP.skillPillLabels(skills);
+  if (!all.length) return '<span class="muted small">No skills tagged yet</span>';
+  return all.slice(0, 4).map(l => '<span class="chip skill" title="' + APP.h(l.title) + '">' + APP.h(l.text) + '</span>').join('') +
+    (all.length > 4 ? '<span class="more-link">+' + (all.length - 4) + '</span>' : '');
 };
 
 APP.countryName = (id) => (APP.countriesById[id] || {}).name || '';
@@ -2050,6 +2041,12 @@ APP.locText = function (o, fallback) {
   return parts.length ? parts.join(', ') : (fallback === undefined ? 'Location not specified' : fallback);
 };
 
+APP.niceTagsHtml = function (job) {
+  const nice = APP.reqGroups(job, 'nice').map(g => g.map(r => APP.productTiny(r.productId) + (r.moduleId === '*' ? '' : ' · ' + APP.reqLabel(r))).join(' or '));
+  if (job.certification && job.certification !== 'required') nice.push('SAP certification');
+  if (!nice.length) return '';
+  return '<div class="card-pills nice"><span class="req-label">Nice to have</span>' + nice.slice(0, 4).map(t => '<span class="chip nice-tag">' + APP.h(t) + '</span>').join('') + (nice.length > 4 ? '<span class="more-link">+' + (nice.length - 4) + '</span>' : '') + '</div>';
+};
 APP.jobCard = function (job, score, actionsHtml, link) {
   const co = APP.coFor(APP.company(job.companyId), job);
   const isExt = !!job.external;
@@ -2079,7 +2076,8 @@ APP.jobCard = function (job, score, actionsHtml, link) {
     '<div class="card-side">' + (fitC && !APP.profileReady(fitC) ? APP.matchLockedHtml() : APP.matchPillHtml(score, canBreak ? fitC.id : '', job.id)) + (APP.SHOW_RATES ? '<span class="card-rate">' + APP.h(APP.fmtRange(job)) + '</span>' : '') + '</div>' +
     '</div>' +
     meta +
-    '<div class="card-pills">' + APP.pillsHtml(reqLabels, 4, link) + '</div>' +
+    (reqLabels.length ? '<div class="card-pills"><span class="req-label">Must have</span>' + APP.pillsHtml(reqLabels, 4, link) + '</div>' : '') +
+    APP.niceTagsHtml(job) +
     '<div class="card-foot"><span class="muted small">Posted ' + APP.timeAgo(job.postedTs) + '</span><span class="grow"></span>' +
     (job.status === 'open' ? APP.shareIconBtn({ title: job.title, url: APP.shareUrl('#/job/' + job.id), text: job.title + (isExt ? (coName ? ' at ' + coName : '') : co && !co._anon ? ' at ' + co.name : '') + ' — hiring on Arnour, the SAP talent network.', tags: '#SAP #SAPJobs #Hiring' }) : '') +
     (canBreak ? '<button type="button" class="link" data-action="match-drawer" data-cid="' + fitC.id + '" data-jid="' + job.id + '">Match breakdown</button>' : '') +
@@ -2113,6 +2111,16 @@ APP.talentContactHtml = function (c, size) {
   if (i && i.status === 'pending' && i.from === 'c') return '<button class="btn btn-primary btn-sm" data-action="intro-accept" data-id="' + i.id + '">Accept and reveal</button>' + msg;
   return msg;
 };
+APP.moduleTableHtml = function (c, job, href) {
+  const rel = (k) => (job && (job.requires || []).some(r => r.productId === k.productId && (r.moduleId === '*' || r.moduleId === k.moduleId))) ? 0 : 1;
+  const all = (c.skills || []).slice().sort((a, b) => rel(a) - rel(b) || (Number(b.projects) || 0) - (Number(a.projects) || 0));
+  if (!all.length) return '<div class="card-pills"><span class="muted small">No skills tagged yet</span></div>';
+  const rows = all.slice(0, 4).map(k => '<tr><td><b>' + APP.h(APP.productTiny(k.productId)) + ' · ' + APP.h(APP.moduleShort(APP.skillName(k.productId, k.moduleId))) + '</b></td><td>' + (Number(k.projects) || 0) + '</td></tr>').join('');
+  const tags = (all.some(k => k.certified) ? '<span class="chip cert">' + APP.icon('check', 12) + ' SAP certification</span>' : '') +
+    (c.languages || []).map(l => '<span class="chip">' + APP.h(l) + '</span>').join('') +
+    (all.length > 4 ? '<button type="button" class="more-link" data-action="go" data-href="' + APP.h(href) + '">+' + (all.length - 4) + ' more modules</button>' : '');
+  return '<table class="mod-table"><thead><tr><th>Product · module</th><th>Projects</th></tr></thead><tbody>' + rows + '</tbody></table><div class="card-pills">' + tags + '</div>';
+};
 APP.talentCard = function (c, opts) {
   opts = opts || {};
   c = APP.cv(c);
@@ -2134,7 +2142,7 @@ APP.talentCard = function (c, opts) {
     '<div class="card-side">' + (hasScore ? APP.matchPillHtml(opts.score, c.id, opts.job.id) : '') + (APP.SHOW_RATES ? '<span class="card-rate">' + APP.rateHtml(c) + '</span>' : '') + '</div>' +
     '</div>' +
     meta +
-    '<div class="card-pills">' + APP.pillsHtml(APP.skillPillLabels(c.skills, opts.job), 4, profile) + '</div>' +
+    APP.moduleTableHtml(c, opts.job, profile) +
     (opts.quote || '') +
     '<div class="card-foot"><span class="grow"></span>' +
     (hasScore ? '<button type="button" class="link" data-action="match-drawer" data-cid="' + c.id + '" data-jid="' + opts.job.id + '">Match breakdown</button>' : '') +

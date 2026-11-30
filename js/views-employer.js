@@ -319,7 +319,8 @@ APP.sortTalent = function (list, f) {
 };
 APP.TF_SORTS = [['best', 'Best match'], ['years', 'Years of experience'], ['active', 'Recently active']];
 
-APP.activeFilterBarHtml = function (active) {
+APP.activeFilterBarHtml = function (all) {
+  const active = all.filter(a => ['product', 'module', 'country'].indexOf(a[0]) === -1);
   if (!active.length) return '';
   return '<div class="af-bar" role="region" aria-label="Active filters"><span class="af-label">Active filters</span>' +
     active.map(a => '<button type="button" class="chip chip-on af-chip" data-action="tf-remove" data-key="' + a[0] + '" data-value="' + APP.h(a[1]) + '" aria-label="Remove filter ' + APP.h(a[2]) + '">' + APP.h(a[2]) + ' <span aria-hidden="true">✕</span></button>').join('') +
@@ -376,7 +377,7 @@ APP.views['e-talent'] = function () {
   const sortSel = '<select name="sort" class="input rb-sort-sel" aria-label="Sort professionals">' + APP.TF_SORTS.map(s => '<option value="' + s[0] + '"' + ((f.sort || 'best') === s[0] ? ' selected' : '') + '>' + s[1] + '</option>').join('') + '</select>';
   const bar =
     '<form data-form="talent-q" class="results-bar">' +
-    '<div class="rb-search"><span class="nav-search-ico">' + APP.icon('search') + '</span><input name="q" value="' + APP.h(f.q) + '" placeholder="Search name, headline or skill…" aria-label="Search professionals"><button type="submit" class="btn btn-primary btn-sm">Search</button></div>' +
+    '<div class="rb-search"><span class="nav-search-ico">' + APP.icon('search') + '</span>' + active.filter(a => ['product', 'module', 'country'].indexOf(a[0]) !== -1).map(a => '<button type="button" class="chip chip-on rb-chip" data-action="tf-remove" data-key="' + a[0] + '" data-value="' + APP.h(a[1]) + '" aria-label="Remove filter ' + APP.h(a[2]) + '">' + APP.h(a[2].split(a[0] === 'product' ? ' / ' : ' (')[0]) + ' <span aria-hidden="true">✕</span></button>').join('') + '<input name="q" value="' + APP.h(f.q) + '" placeholder="Search name, headline or skill…" aria-label="Search professionals"><button type="submit" class="btn btn-primary btn-sm">Search</button></div>' +
     '<div class="rb-row"><button type="button" class="btn btn-outline btn-sm tf-mobile-btn" data-action="tf-toggle" aria-controls="tf-panel" aria-expanded="' + (APP.state.tfMobile ? 'true' : 'false') + '">Filters' + (active.length ? ' (' + active.length + ')' : '') + '</button>' +
     '<span class="rb-count" role="status" aria-live="polite">Showing <strong>' + results.length + '</strong>' + (results.length !== all.length ? ' of ' + all.length : '') + ' SAP professional' + (results.length === 1 ? '' : 's') + '</span>' +
     '<span class="grow"></span><label class="rb-sort"><span>Sort</span>' + sortSel + '</label></div>' +

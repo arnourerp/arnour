@@ -355,7 +355,7 @@ APP.views['wiz-c'] = function () {
 
   /* handle cv-clear (non-submit) here too */
   return '<div class="wizard-wrap wizard-wide">' +
-    '<div class="wizard-top"><a class="link" href="#/login">← Back to sign in</a><span class="brand sm">A Arnour</span></div>' +
+    '<div class="wizard-top"><a class="link" href="#/login">← Back to sign in</a><span class="brand sm">Arnour</span></div>' +
     '<div class="card wizard-card wiz-flat">' +
     '<div class="wiz-progress" role="list" aria-label="Sign-up steps">' + progress + '</div>' +
     APP.wizBarHtml(vis.indexOf(step) + 1, vis.length, APP.wizStepTitle(step, d)) +
@@ -509,7 +509,7 @@ APP.views['wiz-e'] = function () {
   }
 
   return '<div class="wizard-wrap">' +
-    '<div class="wizard-top"><a class="link" href="#/login">← Back to sign in</a><span class="brand sm">A Arnour</span></div>' +
+    '<div class="wizard-top"><a class="link" href="#/login">← Back to sign in</a><span class="brand sm">Arnour</span></div>' +
     '<div class="card wizard-card' + (isPt && (step === 2 || step === 3) ? ' wiz-flat' : '') + '">' +
     '<div class="wiz-progress" role="list" aria-label="Sign-up steps">' + progress + '</div>' +
     APP.wizBarHtml(step, stepNames.length, stepNames[step - 1]) +
@@ -650,8 +650,8 @@ APP.jobSections = function (job, me, opts) {
 
   const reqSection = (must.length || nice.length)
     ? '<section class="jd-sec"><h2>' + E(opts.heading || 'Requirements') + '</h2>' +
-      (must.length ? '<h3>Must have</h3><ul class="jd-reqs">' + must.join('') + '</ul>' : '') +
-      (nice.length ? '<h3>Nice to have</h3><ul class="jd-reqs">' + nice.join('') + '</ul>' : '') + '</section>'
+      (must.length ? '<h3>Must have</h3><ul class="jd-reqs jd-must">' + must.join('') + '</ul>' : '') +
+      (nice.length ? '<h3>Nice to have</h3><ul class="jd-reqs jd-nice">' + nice.join('') + '</ul>' : '') + '</section>'
     : '';
 
   /* ---- role details grid ---- */
