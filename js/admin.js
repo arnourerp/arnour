@@ -42,7 +42,7 @@
   /* ---------- views ---------- */
   /* sidebar groups: [group title, [[tab id, label, one-line hint], ...]] */
   var GROUPS = [
-    ['Overview', [['overview', 'Dashboard', 'Numbers at a glance'], ['traffic', 'Traffic', 'Visitors, sign-ups and what people did'], ['health', 'Health', 'Errors and email delivery']]],
+    ['Overview', [['overview', 'Dashboard', 'Numbers at a glance'], ['traffic', 'Traffic', 'Visitors, sign-ups and what people did'], ['sharelinks', 'Share links', 'Tagged links to copy for Facebook, LinkedIn, WhatsApp, e-mail and X'], ['health', 'Health', 'Errors and email delivery']]],
     ['People & roles', [['people', 'People', 'Professionals and companies'], ['unfinished', 'Unfinished', 'Accounts without a profile and professional profiles saved without SAP skills'], ['certs', 'Certifications', 'Badges professionals added from Credly: open them, and remove one if it is wrong'], ['roles', 'Roles', 'Posted and imported roles'], ['reports', 'Reports', 'Content people reported'], ['community', 'Community', 'Questions, answers, articles']]],
     ['Content', [['catalog', 'SAP catalog', 'Products, modules, specialties'], ['lists', 'Countries & languages', 'Countries, cities, regions, nationalities, languages'], ['import', 'Import jobs', 'Add roles from company career pages'], ['feeds', 'Job feeds', 'Check a company careers page every day and bring its SAP roles in as drafts']]],
     ['Communicate', [['messages', 'Messages', 'Write to people as the Arnour team, and read their replies'], ['reminders', 'Reminders', 'Follow-up e-mails to people who did not finish their profile, waiting for your approval'], ['announce', 'Announcements', 'Banner, bell and email to users'], ['feedback', 'Feedback', 'What people sent you']]],
@@ -580,6 +580,11 @@
       '<p class="muted small">The channel becomes “Where they came from”, the campaign name appears in “By campaign” below. Use one link per place you post, so the numbers stay separate.</p></div>';
   }
 
+  function vShareTab() {
+    return '<h1>Share links</h1><p class="muted small">Links with a tag, so Traffic shows where each visit came from. Pick the page, copy the link for the place you post it. Press Keep to save a link here for later.</p>' + vShareLinks() +
+      '<p class="muted small">The results are in <a class="link" href="#/admin/traffic">Traffic</a>: “Where people came from” shows the channel, “By campaign” the campaign name.</p>';
+  }
+
   function vTraffic() {
     var days = A.trafficDays || 14, hrs = days === 'h24';
     var w = need('traffic:' + days, hrs ? 'admin_traffic_hours' : 'admin_traffic', hrs ? {} : { p_days: days }); if (w) return w;
@@ -654,7 +659,7 @@
     }).join('') + '</tbody></table><p class="muted small">Counts taps, not people: someone who goes back and forth counts twice. “Save and finish later” is offered from the Privacy step on. The step after Specialties creates the profile, so it is counted in the funnel above. “Finish your profile” taps (dashboard, roles list, role page): ' + [['dash', 'dashboard'], ['jobs', 'roles list'], ['job', 'role page'], ['card', 'grey pill on a role card']].map(function (r) { return h(r[1]) + ' ' + (tot['fp:go:' + r[0]] || 0); }).join(', ') + '.</p>' : '<div class="empty">No sign-up step counted yet.</div>';
     var pv = Object.keys(tot).filter(function (k) { return /^v:/.test(k) && k !== 'v:admin'; }).sort(function (a, b) { return tot[b] - tot[a]; });
     var pvTable = pv.length ? '<table class="adm-table adm-table-num"><thead><tr><th>Page</th><th>Views</th></tr></thead><tbody>' + pv.map(function (k) { return '<tr><td>' + h(usageLabel(k).replace(/ — views$/, '')) + '</td><td>' + tot[k] + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">No data yet.</div>';
-    return '<h1>Traffic</h1><h2>Share links</h2>' + vShareLinks() + '<h2>Visitors</h2><div class="chip-wrap mb16">' + chips + '</div>' +
+    return '<h1>Traffic</h1><div class="chip-wrap mb16">' + chips + '</div>' +
       (hrs ? '<p class="muted small">The last 24 hours, hour by hour, in Dubai time (the current hour is still filling). Anonymous counters: no cookies, no names. A “page view” is one page opened, so one person can add several.' +
           (T.since && new Date(T.since) > new Date(T.start) ? ' Hourly counting started at ' + hourLabel(T.since) + ', so earlier hours show only accounts.' : '') + '</p>'
         : '<p class="muted small">Anonymous counters: no cookies, no names. Days are counted in UTC (Dubai is 4 hours ahead). A “page view” is one page opened, so one person can add several. Your own visits stop being counted from this release; earlier days still include them (except the Admin row, which is hidden here).</p>') +
@@ -1163,7 +1168,7 @@
     if (A.data.staffN === undefined && !A.err.staffN) load('staffN', 'admin_staff_unread');
     if (A.data.remN === undefined && !A.err.remN) load('remN', 'admin_reminders_count');
     if (A.data.unfN === undefined && !A.err.unfN) load('unfN', 'admin_unfinished_count');
-    var body = tab === 'reports' ? vReports() : tab === 'people' ? vPeople(rest) : tab === 'roles' ? vRoles() : tab === 'import' ? vImport() : tab === 'feeds' ? vFeeds() : tab === 'catalog' ? vCatalog() : tab === 'lists' ? vLists() : tab === 'messages' ? vMessages() : tab === 'announce' ? vAnnounce() : tab === 'feedback' ? vFeedback() : tab === 'health' ? vHealth() : tab === 'traffic' ? vTraffic() : tab === 'reminders' ? vReminders() : tab === 'unfinished' ? vUnfinished() : tab === 'certs' ? vCerts() : tab === 'community' ? vCommunity() : tab === 'settings' ? vSettings() : tab === 'log' ? vLog() : (tab = 'overview', vOverview());
+    var body = tab === 'reports' ? vReports() : tab === 'people' ? vPeople(rest) : tab === 'roles' ? vRoles() : tab === 'import' ? vImport() : tab === 'feeds' ? vFeeds() : tab === 'catalog' ? vCatalog() : tab === 'lists' ? vLists() : tab === 'messages' ? vMessages() : tab === 'announce' ? vAnnounce() : tab === 'feedback' ? vFeedback() : tab === 'health' ? vHealth() : tab === 'sharelinks' ? vShareTab() : tab === 'traffic' ? vTraffic() : tab === 'reminders' ? vReminders() : tab === 'unfinished' ? vUnfinished() : tab === 'certs' ? vCerts() : tab === 'community' ? vCommunity() : tab === 'settings' ? vSettings() : tab === 'log' ? vLog() : (tab = 'overview', vOverview());
     return shell(tab, body);
   };
 

@@ -30,10 +30,10 @@ async function page(who){
 const go=async(p,h)=>{ await p.evaluate(x=>{location.hash=x},h); await p.waitForTimeout(600); };
 const A=await page('adm');
 await A.evaluate(()=>{ window.__copied=[]; });
-await go(A,'#/admin/traffic'); await A.waitForSelector('#adm-sharelinks',{timeout:10000});
+await go(A,'#/admin/sharelinks'); await A.waitForSelector('#adm-sharelinks',{timeout:10000});
 const rows=()=>A.evaluate(()=>[...document.querySelectorAll('#adm-sharelinks .sl-row')].map(r=>({n:r.querySelector('strong').textContent,u:(r.querySelector('.sl-url')||{}).value,k:!!r.querySelector('[data-action=adm-sl-keep]')})).filter(x=>x.k));
 let R=await rows();
-t('Share links is the first section of Traffic',await A.evaluate(()=>document.querySelector('.adm-main h2').textContent==='Share links'));
+t('Share links is its own tab, in the menu, and no longer on Traffic',await A.evaluate(()=>document.querySelector('.adm-main h1').textContent==='Share links'&&!![...document.querySelectorAll('.adm-tab')].find(a=>/Share links/.test(a.textContent))));
 t('nine channels',R.length===9&&['Facebook page','Facebook group','Facebook ad','LinkedIn page','LinkedIn post','LinkedIn ad','WhatsApp','E-mail','X'].every((n,i)=>R[i].n===n),R.map(r=>r.n));
 t('home + Facebook page keeps the name profile-button',R[0].u==='https://arnour.com/?utm_source=facebook&utm_medium=page&utm_campaign=profile-button',R[0]);
 t('home + LinkedIn post uses the page default',R[4].u==='https://arnour.com/?utm_source=linkedin&utm_medium=post&utm_campaign=arnour-home',R[4]);
@@ -72,11 +72,12 @@ t('nothing kept at first',/Nothing kept yet/.test(await A.textContent('#adm-shar
 await A.locator('[data-action=adm-sl-keep]').nth(2).click(); await A.waitForFunction(()=>!/Nothing kept yet/.test(document.getElementById('adm-sharelinks').textContent),null,{timeout:8000});
 const kept=await A.evaluate(()=>[...document.querySelectorAll('#adm-sharelinks .sl-row')].filter(r=>r.querySelector('[data-action=adm-sl-del]')).map(r=>({n:r.querySelector('strong').textContent,u:r.querySelector('.sl-url').value})));
 t('Keep stores the link with a plain name',kept.length===1&&/^Home page · Facebook ad/.test(kept[0].n)&&kept[0].u.includes('paid_social'),kept);
-await go(A,'#/admin/health'); await go(A,'#/admin/traffic'); await A.waitForSelector('#adm-sharelinks');
+await go(A,'#/admin/health'); await go(A,'#/admin/sharelinks'); await A.waitForSelector('#adm-sharelinks');
 await A.waitForFunction(()=>document.querySelectorAll('#adm-sharelinks [data-action=adm-sl-del]').length===1,null,{timeout:8000}).catch(()=>{});
 t('the kept link is still there after leaving the page',await A.evaluate(()=>document.querySelectorAll('#adm-sharelinks [data-action=adm-sl-del]').length===1));
 await A.click('[data-action=adm-sl-del]'); await A.waitForFunction(()=>/Nothing kept yet/.test(document.getElementById('adm-sharelinks').textContent),null,{timeout:8000});
 t('Remove deletes it',true);
-t('the visitor numbers are still on the page',await A.evaluate(()=>/From visit to profile/.test(document.querySelector('.adm-main').textContent)));
+await go(A,'#/admin/traffic'); await A.waitForSelector('.adm-total',{timeout:10000});
+t('Traffic no longer carries the link builder, numbers still there',await A.evaluate(()=>!document.getElementById('adm-sharelinks')&&/From visit to profile/.test(document.querySelector('.adm-main').textContent)));
 t('no page errors',errors.length===0,errors);
 await browser.close(); console.log(fails?'FAILED':'ALL OK'); process.exit(fails?1:0);
