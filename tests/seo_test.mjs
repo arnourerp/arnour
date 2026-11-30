@@ -5,7 +5,7 @@ let fails = 0; const t = (n, ok, x) => { if (!ok) { fails++; console.log('FAIL',
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const SITE = 'https://arnour.com';
 const idx = rd('index.html');
-t('index: title with brand and SAP', /<title>Arnour — SAP Talent &amp; Consulting Network/.test(idx));
+t('index: title with brand and SAP', /<title>Arnour — SAP Jobs in the Middle East/.test(idx));
 t('index: description + canonical', /<meta name="description" content="[^"]{80,}/.test(idx) && idx.includes('<link rel="canonical" href="https://arnour.com/" />'));
 t('index: og + twitter tags', ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:title', 'twitter:description', 'twitter:image'].every(k => idx.includes(k)));
 const ld = idx.match(/application\/ld\+json">(.*?)<\/script>/s); let g = null; try { g = JSON.parse(ld[1])['@graph']; } catch (e) {}

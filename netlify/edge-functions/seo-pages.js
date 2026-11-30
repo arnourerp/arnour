@@ -3,8 +3,8 @@
 // opened on its usual #/ route with no redirect, and any ?utm_… / gclid in the link is kept.
 import { SITE, loadFeeds, jobIndexable, jobPostingLd, jobMeta, jobFallbackHtml, partnerIndexable, partnerMeta, partnerLd, partnerFallbackHtml, buildPage, esc, cut } from '../edge-lib/seo.mjs';
 
-const DEFAULT_TITLE = 'Arnour — SAP Talent & Consulting Network (MENA & Global)';
-const DEFAULT_DESC = 'Arnour is the SAP talent network for consultants, architects and employers: anonymous until both sides say yes, matched on exact SAP product and module expertise.';
+const DEFAULT_TITLE = 'Arnour — SAP Jobs in the Middle East, Matched by Module';
+const DEFAULT_DESC = 'Find SAP jobs that match your modules. The SAP-only job site for the Middle East: browse free, add your skills and see how well each job fits you.';
 /* Company pages stay out of search results until real employers (not the Jobs on Arnour board) have public pages. */
 const INDEX_COMPANIES = false;
 
