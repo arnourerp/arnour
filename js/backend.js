@@ -1257,7 +1257,7 @@
       '<nav aria-label="Footer">' + (B.user ? '<a href="#/home">Home page</a>' : '') + '<a href="#/jobs">Open roles</a><a href="#/community">Community</a>' +
       (B.user ? '<a href="#/account">Account</a>' : '<a href="#/login">Sign in</a><a href="#/register">Join</a>') +
       '<a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="mailto:contact@arnour.com">Contact</a><a href="#" data-action="fb-open">Report a problem</a>' + (window.ArnourConsent && ArnourConsent.on() ? '<a href="#" data-action="consent-open">Measurement choice</a>' : '') + '</nav>' +
-      '<small>© Arnour. The talent network for the SAP ecosystem.</small></div></footer>';
+      '<small>© Arnour. The SAP-only job site for the Middle East.</small></div></footer>';
   };
 
   /* ------------------------------ actions & forms ------------------------------ */
