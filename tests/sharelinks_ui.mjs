@@ -42,6 +42,12 @@ await A.click('[data-action=adm-sl-page][data-p=welcome]'); await A.waitForTimeo
 t('welcome page + Facebook ad: the tag comes before #/welcome and keeps the ad campaign name',R[2].u==='https://arnour.com/?utm_source=facebook&utm_medium=paid_social&utm_campaign=eg-sap-consultants-fb#/welcome',R[2]);
 await A.click('[data-action=adm-sl-page][data-p=jobs]'); await A.waitForTimeout(300); R=await rows();
 t('jobs in Egypt keeps its filter and tags',R[1].u==='https://arnour.com/jobs?country=eg&utm_source=facebook&utm_medium=group&utm_campaign=eg-sap-jobs',R[1]);
+await A.click('[data-action=adm-sl-page][data-p=jobsall]'); await A.waitForTimeout(300); R=await rows();
+t('all jobs: /jobs with tags, no country',R[0].u==='https://arnour.com/jobs?utm_source=facebook&utm_medium=page&utm_campaign=all-sap-jobs',R[0]);
+await A.click('[data-action=adm-sl-page][data-p=jobsae]'); await A.waitForTimeout(300); R=await rows();
+t('UAE jobs',R[3].u==='https://arnour.com/jobs?country=ae&utm_source=linkedin&utm_medium=page&utm_campaign=ae-sap-jobs',R[3]);
+await A.click('[data-action=adm-sl-page][data-p=jobssa]'); await A.waitForTimeout(300); R=await rows();
+t('Saudi Arabia jobs',R[6].u==='https://arnour.com/jobs?country=sa&utm_source=whatsapp&utm_medium=message&utm_campaign=sa-sap-jobs',R[6]);
 await A.click('[data-action=adm-sl-page][data-p=signup]'); await A.waitForTimeout(300); R=await rows();
 t('sign-up link goes to #/onboard',/#\/onboard$/.test(R[0].u)&&R[0].u.includes('utm_campaign=signup'),R[0]);
 // own campaign name

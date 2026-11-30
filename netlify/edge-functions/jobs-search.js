@@ -38,7 +38,7 @@ export default async (request, context) => {
   const self = SITE + '/jobs' + (q ? '?' + q : '');
   let page = { title: DEFAULT_TITLE, desc: DEFAULT_DESC, canonical: self, robots: 'noindex,follow', ld: [], fallback: null, path: url.pathname };
   try {
-    if (any) {
+    { // a link with no filters (all roles) gets a live count too
       const [res, catalog, lists] = await Promise.all([
         rpc('list_jobs_page', { p_f: f, p_sort: 'newest', p_limit: 1, p_offset: 0 }),
         rpc('get_catalog'),

@@ -528,7 +528,7 @@
 
 
   /* ---------- Traffic: share links (tagged links you can copy for every channel) ---------- */
-  var SL_PAGES = [['home', 'Home page', '/', '', 'arnour-home'], ['welcome', 'Welcome page (ads)', '/', '#/welcome', 'welcome'], ['jobs', 'Jobs in Egypt', '/jobs?country=eg', '', 'eg-sap-jobs'], ['signup', 'Sign-up', '/', '#/onboard', 'signup'], ['other', 'Another page or role…', '', '', 'share']];
+  var SL_PAGES = [['home', 'Home page', '/', '', 'arnour-home'], ['welcome', 'Welcome page (ads)', '/', '#/welcome', 'welcome'], ['jobsall', 'All jobs', '/jobs', '', 'all-sap-jobs'], ['jobs', 'Jobs in Egypt', '/jobs?country=eg', '', 'eg-sap-jobs'], ['jobsae', 'Jobs in UAE', '/jobs?country=ae', '', 'ae-sap-jobs'], ['jobssa', 'Jobs in Saudi Arabia', '/jobs?country=sa', '', 'sa-sap-jobs'], ['signup', 'Sign-up', '/', '#/onboard', 'signup'], ['other', 'Another page or role…', '', '', 'share']];
   var SL_CHANNELS = [['fb-page', 'Facebook page', 'facebook', 'page'], ['fb-group', 'Facebook group', 'facebook', 'group'], ['fb-ad', 'Facebook ad', 'facebook', 'paid_social'], ['li-page', 'LinkedIn page', 'linkedin', 'page'], ['li-post', 'LinkedIn post', 'linkedin', 'post'], ['li-ad', 'LinkedIn ad', 'linkedin', 'paid_social'], ['whatsapp', 'WhatsApp', 'whatsapp', 'message'], ['email', 'E-mail', 'email', 'email'], ['x', 'X', 'x', 'post']];
   /* campaign names already in use keep their name, so earlier numbers stay in the same rows of "By campaign" */
   var SL_KEEP = { 'home|fb-page': 'profile-button', 'home|li-page': 'profile-button', 'welcome|fb-ad': 'eg-sap-consultants-fb', 'jobs|fb-page': 'eg-sap-jobs', 'jobs|fb-group': 'eg-sap-jobs' };

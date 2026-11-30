@@ -131,7 +131,7 @@ t('cached at the edge, never stale in the browser',/s-maxage=300/.test(r.headers
 total=1; r=await call('/jobs?country=eg'); body=await r.text(); t('one role: singular title',body.includes('<title>1 open SAP role in Egypt | Arnour</title>'),body.match(/<title>.*?<\/title>/)[0]);
 total=0; r=await call('/jobs?country=eg'); body=await r.text(); t('no open roles: no count in the title',body.includes('<title>SAP roles in Egypt | Arnour</title>')&&!/ open: /.test(body.match(/<meta name="description" content="[^"]*"/)[0]),body.match(/<title>.*?<\/title>/)[0]); total=12;
 r=await call('/jobs?utm_source=whatsapp'); body=await r.text();
-t('no filters: the general roles preview, no database call for a count, still noindex',body.includes('<title>Open SAP roles | Arnour</title>')&&body.includes('noindex,follow')&&body.includes('rel="canonical" href="https://arnour.com/jobs"'));
+t('no filters (all roles): the title carries the live count, still noindex, canonical is /jobs',body.includes('<title>12 open SAP roles | Arnour</title>')&&/ open: /.test(body.match(/<meta name="description" content="[^"]*"/)[0])&&body.includes('noindex,follow')&&body.includes('rel="canonical" href="https://arnour.com/jobs"'),body.match(/<title>.*?<\/title>/)[0]);
 r=await call('/jobs/'); t('the trailing-slash address works too',r.status===200);
 r=await call('/jobs?q='+encodeURIComponent('<script>alert(1)</script>')+'&country=eg'); body=await r.text();
 t('a keyword cannot inject markup into the page',!body.includes('<script>alert(1)')&&body.includes('&lt;script&gt;'),body.match(/<title>.*?<\/title>/)[0]);
