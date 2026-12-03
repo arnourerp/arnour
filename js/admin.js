@@ -224,9 +224,13 @@
         else if (r.moduleId !== '*' && !p.modules.some(function (m) { return m.id === r.moduleId; })) w.push('Unknown module “' + r.moduleId + '” in ' + p.name);
       });
       if (String(j.description || '').length > 8000) w.push('Description is over 8,000 characters and will be cut');
+      /* a Functional role is matched on exact modules: a product alone is not accepted (every other role type may name a product only) */
+      if (j.roleType === 'functional') {
+        var bare = []; req.forEach(function (r) { if (r && r.moduleId === '*') { var pn = (APP.product(r.productId) || {}).name || r.productId; if (bare.indexOf(pn) === -1) bare.push(pn); } });
+        if (bare.length) w.push('A Functional role needs a module for every product: add one for ' + bare.join(', '));
+      }
       /* non-blocking notes: weak skill mapping the admin should look at before importing */
       var nt = [];
-      if (req.length && req.every(function (r) { return r && r.moduleId === '*'; }) && ['functional', 'technical'].indexOf(j.roleType) !== -1) nt.push('Skills are “any module” only. If the posting names modules, list them (use alternatives) instead.');
       if (/recruit|agency|staffing/i.test(String(j.extEmployer || '')) && !/recruiter|agency/i.test(String(j.extSource || ''))) nt.push('Looks like a recruiter or agency: the source label should say so.');
       out.push({ job: j, warn: w, note: nt });
     });

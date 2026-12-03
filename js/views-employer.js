@@ -201,7 +201,7 @@ APP.applyTalentFilters = function (list) {
   return list.filter(c0 => {
     const c = APP.cv(c0);
     if (f.q) {
-      const hay = (APP.consultantFullName(c) + ' ' + c.headline + ' ' + (c.summary || '') + ' ' + APP.roleTypeLine(c) + ' ' + (c.skills || []).map(k => APP.productShort(k.productId) + ' ' + APP.skillName(k.productId, k.moduleId)).join(' ') + ' ' + APP.tagList(c.otherSkills || '').join(' ') + ' ' + APP.tagList(c.otherTools || '').join(' ') + ' ' + (c.specialties || []).map(id => { const x = APP.SPECIAL_IDX[id] || {}; return APP.specialtyName(id) + ' ' + (x.name || '') + ' ' + (x.category || ''); }).join(' ')).toLowerCase();
+      const hay = (APP.consultantFullName(c) + ' ' + c.headline + ' ' + (c.summary || '') + ' ' + APP.roleTypeLine(c) + ' ' + (c.skills || []).map(k => APP.productShort(k.productId) + ' ' + APP.skillSearchName(k.productId, k.moduleId)).join(' ') + ' ' + APP.tagList(c.otherSkills || '').join(' ') + ' ' + APP.tagList(c.otherTools || '').join(' ') + ' ' + (c.specialties || []).map(id => { const x = APP.SPECIAL_IDX[id] || {}; return APP.specialtyName(id) + ' ' + (x.name || '') + ' ' + (x.category || ''); }).join(' ')).toLowerCase();
       if (!hay.includes(f.q.toLowerCase())) return false;
     }
     if (f.product && !(c.skills || []).some(k => k.productId === f.product)) return false;
@@ -752,11 +752,11 @@ APP.jobFormView = function (mode) {
       '<button type="button" data-action="job-step" data-step="' + n + '"><span class="wn">' + (n < step ? APP.icon('check', 13) : n) + '</span><span class="wl">' + l + '</span></button></li>';
   }).join('') + '</ol>';
   const card = (title, sub, body, cls) => '<section class="card form-sec' + (cls ? ' ' + cls : '') + '"><div class="sec-h"><div><h3>' + title + (sub ? APP.hintHtml(sub) : '') + '</h3></div></div>' + body + '</section>';
-  const pl = APP.rtProductLevel(d.roleType);
+  const pl = APP.rtProductFirst(d.roleType), pa = APP.rtProductLevel(d.roleType) && !pl;
   const pv = APP.jobPreviewObj(d, co);
   const s1 = card('The role', '', basics) + (!APP.SHOW_RATES ? '' : card('Pay <span class="muted">(optional)</span>', 'Roles with a pay range get noticeably more applications.', pay));
   const s2 = (leadJ ? card('What expertise do you need?', 'Specialties and industries rank the role higher for professionals who have them — they never hide it.', expertise) : '') +
-    card((pl ? 'Must have: which SAP products?' : 'Must have: what SAP experience?') + ' ' + tag('must'), MUST_HINT + (pl ? ' For this role the product matters more than individual modules: pick modules only if they are essential.' : ''), mustBox, 'box-must') +
+    card((pl ? 'Must have: which SAP products?' : 'Must have: what SAP experience?') + ' ' + tag('must'), MUST_HINT + (pl ? ' For this role the product matters more than individual modules: pick modules only if they are essential.' : pa ? ' For this role type a product alone is fine (tick “Product only”). Name modules when the job really needs them.' : ''), mustBox, 'box-must') +
     (hasNice ? card('Nice to have: SAP products ' + tag('nice'), NICE_HINT, niceBox, 'box-nice') : '<div class="add-nice-wrap">' + addNice + '</div>') +
     card('About the candidate', CRIT_HINT, crit);
   const s3 = card('Description <span class="muted">(optional)</span>', 'Scope, team and what success looks like.', desc) +

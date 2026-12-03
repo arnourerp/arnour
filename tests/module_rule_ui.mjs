@@ -25,11 +25,24 @@ t('functional: the product-only row was turned into an empty placeholder',await 
 await go('functional',[{productId:'s4onprem',moduleId:'',projects:0,certified:false}]);
 await submit();
 t('functional: product without module refused',await step()===3);
-// 4. support and key user need modules too
+// 4. since 2026-12-03 only a primary Functional role must pick modules: Technical, Support and Key user may keep a product alone
 for(const rt of ['support','keyuser','technical']){
-  await go(rt,[{productId:'s4onprem',moduleId:'',projects:0,certified:false}]); await submit();
-  t(rt+': product without module refused',await step()===3);
+  await go(rt,[{productId:'s4onprem',moduleId:'',projects:0,certified:false}]);
+  const labT=await ev(()=>Array.from(document.querySelectorAll('.prod-card .field > .label')).map(x=>x.textContent).join('|'));
+  t(rt+': label says modules are optional',/optional, choose any/.test(labT),labT);
+  await submit();
+  t(rt+': product without module is accepted',await step()!==3);
+  t(rt+': it is kept as a product-only row',await ev(()=>(APP.wizC.data.skills||[]).some(k=>k.productId==='s4onprem'&&k.moduleId==='*')),await ev(()=>APP.wizC.data.skills));
 }
+await go('technical',[{productId:'s4onprem',moduleId:'',projects:0,certified:false}]);
+t('technical: a hint explains that module roles need ticked modules',await ev(()=>!!document.querySelector('.prod-card .hint-pop')&&/ask for the product alone/.test(document.querySelector('.prod-card .hint-pop').textContent)));
+await go('architect',[{productId:'s4onprem',moduleId:'',projects:0,certified:false}]);
+t('architect: no module hint (product-level matching)',await ev(()=>!document.querySelector('.prod-card .hint-pop')));
+// the rule follows the FIRST role only
+await ev(()=>{ APP.rtSet(APP.wizC.data,['technical','functional']); APP.wizC.data.skills=[{productId:'s4onprem',moduleId:'',projects:0,certified:false}]; });
+t('technical first, functional second: modules optional',await ev(()=>APP.needsModules(APP.wizC.data)===false&&APP.modulesOptional(APP.wizC.data)===true));
+await ev(()=>{ APP.rtSet(APP.wizC.data,['functional','technical']); });
+t('functional first, technical second: modules required',await ev(()=>APP.needsModules(APP.wizC.data)===true&&APP.modulesOptional(APP.wizC.data)===false));
 // 5. junior and basis stay product-only
 for(const rt of ['junior','basis']){
   await go(rt,[{productId:'s4onprem',moduleId:'*',projects:0,certified:false}]); await submit();

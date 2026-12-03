@@ -44,10 +44,17 @@ t('good row -> import button',await p.locator('[data-action=adm-imp-run]').count
 await p.click('[data-action=adm-imp-run]'); await p.waitForTimeout(400);
 t('import RPC called and result shown',await p.evaluate(()=>window.__calls.some(c=>c[0]==='admin_import_external_jobs'&&c[1].p_jobs.length===1))&&/Imported 1/.test(await p.locator('.adm-main').innerText()));
 
-// weak-mapping notes (non-blocking)
+// since 2026-12-03 a Functional role must name a module; every other role type may name a product alone
 good.requires=[{productId:pid.id,moduleId:'*'}];
 await p.fill('#imp-text',JSON.stringify([good])); await p.click('[data-action=adm-imp-check]');
-t('wildcard-only functional role gets a note but can still import',/any module/.test(await p.locator('.adm-main').innerText())&&await p.locator('[data-action=adm-imp-run]').count()===1,await p.locator('.adm-main').innerText());
+t('product-only functional role is blocked with a clear message',/needs a module for every product/.test(await p.locator('.adm-main').innerText())&&await p.locator('[data-action=adm-imp-run]').count()===0,await p.locator('.adm-main').innerText());
+good.roleType='delivery';
+await p.fill('#imp-text',JSON.stringify([good])); await p.click('[data-action=adm-imp-check]');
+t('product-only delivery role can be imported, no warning',!/needs a module/.test(await p.locator('.adm-main').innerText())&&await p.locator('[data-action=adm-imp-run]').count()===1,await p.locator('.adm-main').innerText());
+good.roleType='technical';
+await p.fill('#imp-text',JSON.stringify([good])); await p.click('[data-action=adm-imp-check]');
+t('product-only technical role can be imported',await p.locator('[data-action=adm-imp-run]').count()===1,await p.locator('.adm-main').innerText());
+good.roleType='functional';
 good.requires=[{productId:pid.id,moduleId:pid.mod}];
 
 // forgiving paste: raw line breaks inside a value, code fences, truncated text

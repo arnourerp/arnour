@@ -116,7 +116,8 @@ const m=await ev(()=>{ const c={roleType:'support',roleTypes:['support'],skills:
   const j2=Object.assign({},job,{roleType:'support'});
   return {support:APP.reqFit(c,job.requires[0],'support').credit, functional:APP.reqFit(full,job.requires[0],'functional').credit,tracked:[APP.countsTracked(c),APP.countsTracked(full)]}; });
 t('min-projects ignored for a Support profile, enforced for Functional',m.support===1&&Math.abs(m.functional-0.55)<1e-9,m);
-t('product-level job form for Basis / Junior',await ev(()=>APP.rtProductLevel('basis')&&APP.rtProductLevel('junior')&&!APP.rtProductLevel('support')));
+t('product alone allowed for every role type except Functional (2026-12-03)',await ev(()=>['basis','junior','support','keyuser','technical','architect','delivery'].every(r=>APP.rtProductLevel(r))&&!APP.rtProductLevel('functional')));
+t('product-first wording only for Basis / Junior / Architect / Delivery',await ev(()=>APP.rtProductFirst('basis')&&APP.rtProductFirst('junior')&&APP.rtProductFirst('architect')&&APP.rtProductFirst('delivery')&&!APP.rtProductFirst('support')&&!APP.rtProductFirst('technical')));
 t('job form hides min-projects for a Delivery role',await ev(()=>{ APP.jobNewDraft={roleType:'delivery',requires:[{productId:'s4onprem',moduleId:'*',minProjects:0,orPrev:false}]}; return APP.jobReqRowsHtml(APP.jobNewDraft.requires).indexOf('data-req-min')===-1; }));
 t('job form keeps min-projects for a Functional role',await ev(()=>{ APP.jobNewDraft={roleType:'functional',requires:[{productId:'s4onprem',moduleId:'fi',minProjects:0,orPrev:false}]}; return APP.jobReqRowsHtml(APP.jobNewDraft.requires).indexOf('data-req-min')!==-1; }));
 // Match v19 edge cases

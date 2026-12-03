@@ -300,7 +300,7 @@ APP.applyJobFilters = function (c, jobs) {
     const q = f.q.toLowerCase();
     out = out.filter(j => {
       const co = APP.coFor(APP.company(j.companyId), j);
-      const hay = (j.title + ' ' + (j.external ? (j.extEmployer || '') : (co && !co._anon ? co.name : '')) + ' ' + (j.requires || []).map(r => APP.productShort(r.productId) + ' ' + APP.skillName(r.productId, r.moduleId)).join(' ') + ' ' + (j.city || '') + ' ' + (APP.countryName ? APP.countryName(j.country) : '')).toLowerCase();
+      const hay = (j.title + ' ' + (j.external ? (j.extEmployer || '') : (co && !co._anon ? co.name : '')) + ' ' + (j.requires || []).map(r => APP.productShort(r.productId) + ' ' + APP.skillSearchName(r.productId, r.moduleId)).join(' ') + ' ' + (j.city || '') + ' ' + (APP.countryName ? APP.countryName(j.country) : '')).toLowerCase();
       return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w)); /* every word, in any order; imported roles match their employer's name */
     });
   }

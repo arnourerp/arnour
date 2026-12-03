@@ -611,7 +611,7 @@ APP.jobSections = function (job, me, opts) {
     if ((me.skills || []).some(k => k.productId === r.productId)) return { cls: 'no', t: 'You know ' + APP.productShort(r.productId) + ', but not this module' };
     return { cls: 'no', t: 'Not on your profile' };
   };
-  const skillTxt = (r) => '<b>' + E(APP.productShort(r.productId)) + '</b> ' + E(APP.skillName(r.productId, r.moduleId)) + (r.minProjects ? ' <em>' + r.minProjects + '+ projects</em>' : '');
+  const skillTxt = (r) => '<b>' + E(APP.productShort(r.productId)) + '</b>' + (r.moduleId === '*' ? '' : ' ' + E(APP.skillName(r.productId, r.moduleId))) + (r.minProjects ? ' <em>' + r.minProjects + '+ projects</em>' : '');
   const RANKC = { ok: 3, mid: 2, no: 1, na: 0 };
   const reqLine = (g) => {
     if (g.length === 1) return lineHtml(skillTxt(g[0]), stSkill(g[0]));

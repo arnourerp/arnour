@@ -378,7 +378,7 @@
       var c = p.partner || {}, sk = c.skills || [];
       if (f.product && !sk.some(function (k) { return k.productId === f.product; })) return false;   /* the product is a must; the rest only ranks */
       if (q) {
-        var hay = [p.name, p.about, c.bestAt, sk.map(function (k) { return APP.productShort(k.productId) + ' ' + APP.skillName(k.productId, k.moduleId); }).join(' ')].join(' ').toLowerCase();
+        var hay = [p.name, p.about, c.bestAt, sk.map(function (k) { return APP.productShort(k.productId) + ' ' + APP.skillSearchName(k.productId, k.moduleId); }).join(' ')].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;

@@ -366,7 +366,11 @@ APP.normalizeLandscape = function (skills) {
 };
 /* Roles matched on exact modules (Functional, Technical, Support, Key user): every product needs at least one module.
    A product-only row ('*') can be left over from another role (e.g. Junior) after the role was changed. */
-APP.needsModules = function (d) { return !!d && !APP.isLeadRole(d) && APP.roleProfile(d).skills !== 'products'; };
+/* Since 2026-12-03 only a profile whose FIRST (primary) role is Functional must pick a module for every product;
+   every other primary role may leave a product without modules (stored as moduleId '*'). */
+APP.needsModules = function (d) { if (!d) return false; const rt = APP.rtList(d)[0] || d.roleType; return !rt || rt === 'functional'; };
+/* modules are optional: product-only rows are kept (leadership, Technical, Support, Key user; Basis and Junior record products only anyway) */
+APP.modulesOptional = function (d) { return !!d && !APP.needsModules(d) && APP.roleProfile(d).skills !== 'products'; };
 APP.isRealSkill = function (k) { return !!(k && k.productId && k.moduleId && k.moduleId !== '*'); };
 /* product-only rows become empty placeholders (the product card stays on screen) or go when the product has real modules */
 APP.wildToPlaceholder = function (skills) {
@@ -940,7 +944,7 @@ APP.toggleUpvote = function (kind, id, answerId) {
 
 APP.product = (pid) => CAT_INDEX.byId[pid] || { id: pid, name: pid, modules: [] };
 APP.skillName = (pid, mid) => {
-  if (mid === '*') return 'Any module';
+  if (mid === '*') return 'Product only';
   const m = CAT_INDEX.mods[pid + ':' + mid];
   return m ? m.name : mid;
 };
@@ -1423,7 +1427,12 @@ APP.jobRoleType = function (job) {
   return 'functional';
 };
 /* Product-level types: the SAP product matters, not each module */
-APP.rtProductLevel = function (rt) { return rt === 'architect' || rt === 'delivery' || rt === 'basis' || rt === 'junior'; };
+/* Job roles: a product alone ("product only", stored as module '*') is a valid requirement for every role type except Functional. */
+/* text used by the free-text search boxes; the database search (030/031) still calls a product-only row 'Any module', so the website search keeps that word to give the same results */
+APP.skillSearchName = function (pid, mid) { return mid === '*' ? 'Any module' : APP.skillName(pid, mid); };
+APP.rtProductLevel = function (rt) { return !!rt && rt !== 'functional'; };
+/* Role types where the product usually matters more than single modules (the form words its hint that way) */
+APP.rtProductFirst = function (rt) { return rt === 'architect' || rt === 'delivery' || rt === 'basis' || rt === 'junior'; };
 /* ---- Match v19: every role type has its own calculation ----
    Score = Skills × Role type × Experience & seniority × Context factor   (0–100)
    - Skills: product AND module always act together. For Functional, Technical, Basis, Support and Key User a different module
@@ -3092,7 +3101,7 @@ APP.skillRowsHtml = function (target, skills, withMin, withCert) {
 
 /* ---------------------------- job post: requirement rows, summary, wizard helpers ---------------------------- */
 /* ---- module chips (shared by job requirement cards and professional skill cards) ---- */
-APP.moduleChipsHtml = function (pid, selected, attrs, qKey, allowAny) {
+APP.moduleChipsHtml = function (pid, selected, attrs, qKey, allowAny, showSearch) {
   const mods = (CAT_INDEX.byId[pid] ? CAT_INDEX.byId[pid].modules : []).filter(m => !m.hidden || selected.indexOf(m.id) !== -1);
   const q = ((APP.state.modQ || {})[qKey] || '').toLowerCase();
   const one = function (id, name, title) {
@@ -3101,9 +3110,9 @@ APP.moduleChipsHtml = function (pid, selected, attrs, qKey, allowAny) {
     return '<button type="button" class="mchip' + (on ? ' on' : '') + '" data-action="mod-toggle" ' + attrs + ' data-mid="' + APP.h(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + APP.h(title) + '"' + (hide ? ' hidden' : '') + '>' + (on ? APP.icon('check', 12) + ' ' : '') + APP.h(name) + '</button>';
   };
   return '<div class="mod-wrap">' +
-    (allowAny && mods.length > 12 ? '<input type="search" class="input mod-q" data-mod-q="' + APP.h(qKey) + '" value="' + APP.h((APP.state.modQ || {})[qKey] || '') + '" placeholder="Filter ' + mods.length + ' modules…" aria-label="Filter modules">' : '') +
+    ((allowAny || showSearch) && mods.length > 12 ? '<input type="search" class="input mod-q" data-mod-q="' + APP.h(qKey) + '" value="' + APP.h((APP.state.modQ || {})[qKey] || '') + '" placeholder="Filter ' + mods.length + ' modules…" aria-label="Filter modules">' : '') +
     '<div class="chip-wrap mod-chips">' +
-    (allowAny ? one('*', 'Any module', 'Any module (general) — the product is what matters') : '') +
+    (allowAny ? one('*', 'Product only', 'Product only: no specific module needed') : '') +
     mods.map(m => one(m.id, APP.moduleShort(m.name), m.name)).join('') +
     '</div></div>';
 };
@@ -3171,9 +3180,9 @@ APP.jobReqRowsHtml = function (rows, box) {
       '<button type="button" class="seg' + (c.alt ? ' on' : '') + '" data-action="req-mode" data-idx="' + c.start + '" data-mode="or" aria-pressed="' + (c.alt ? 'true' : 'false') + '">Or instead</button></div>';
     const shut = !!(APP.state.reqShut && APP.state.reqShut[c.cid]) && sel.length > 0 && !err;
     if (shut) {
-      const mods = sel.map(m => m === '*' ? 'any module' : APP.moduleShort(APP.skillName(c.productId, m))).join(', ');
+      const mods = sel.filter(m => m !== '*').map(m => APP.moduleShort(APP.skillName(c.productId, m))).join(', ');
       return join + '<div class="req-card req-compact' + (c.alt ? ' is-alt' : '') + '" data-req-card="' + c.cid + '"><div class="req-card-h"><span class="req-n">' + (c.alt ? 'Alternative' : (nice ? 'Nice to have ' : 'Requirement ') + g) + '</span>' +
-        '<span class="rc-sum"><b>' + APP.h(APP.productShort(c.productId)) + '</b> · ' + APP.h(mods) + (c.min ? ' · ' + c.min + '+ projects' : '') + '</span>' +
+        '<span class="rc-sum"><b>' + APP.h(APP.productShort(c.productId)) + '</b>' + (mods ? ' · ' + APP.h(mods) : '') + (c.min ? ' · ' + c.min + '+ projects' : '') + '</span>' +
         '<button type="button" class="link" data-action="req-shut" data-cid="' + c.cid + '" data-open="1">Edit</button>' +
         (!c.alt && (nice || nMust > 1) ? '<button type="button" class="link req-move" data-action="req-nice" data-idx="' + c.start + '">' + (nice ? '↑ Must have' : '↓ Nice to have') + '</button>' : '') +
         ((nice || cards.length > 1) ? '<button type="button" class="icon-btn" data-action="req-rm" data-idx="' + c.start + '" title="Remove this requirement" aria-label="Remove this requirement">' + APP.icon('x', 15) + '</button>' : '') + '</div></div>';
@@ -3187,7 +3196,7 @@ APP.jobReqRowsHtml = function (rows, box) {
       (APP.rtCounts(APP.jobNewDraft && APP.jobNewDraft.roleType) || !(APP.jobNewDraft && APP.jobNewDraft.roleType) ? '<label class="field req-min"><span class="label">Min. projects <span class="muted">(optional)</span></span><input type="number" inputmode="numeric" min="0" max="99" class="input" data-req-min data-idx="' + c.start + '" value="' + (c.min ? Number(c.min) : '') + '" placeholder="Any"></label>' : '') +
       '</div>' +
       '<div class="field"><span class="label">Modules <span class="muted">— tick one or more</span></span>' +
-      APP.moduleChipsHtml(c.productId, sel, 'data-target="jobNew" data-idx="' + c.start + '"', 'jobNew:' + c.cid, true) + '</div>' +
+      APP.moduleChipsHtml(c.productId, sel, 'data-target="jobNew" data-idx="' + c.start + '"', 'jobNew:' + c.cid, APP.rtProductLevel(APP.jobNewDraft && APP.jobNewDraft.roleType), true) + '</div>' +
       (c.rows.length > 1 && !c.alt ?
         '<div class="req-anyall" role="group" aria-label="How many of these modules the professional needs">' +
         '<span class="muted small">The professional needs</span>' +
@@ -3208,7 +3217,9 @@ APP.skillCardsHtml = function (target, skills, mode) {
   const order = []; skills.forEach(k => { if (k.productId && order.indexOf(k.productId) === -1) order.push(k.productId); });
   const unused = CATALOG.products.filter(p => order.indexOf(p.id) === -1);
   let nMods = 0;
-  const leadT = APP.isLeadRole(target === 'wizC' ? (APP.wizC && APP.wizC.data) : APP.profileDraft); /* leadership: modules optional */
+  const dT = target === 'wizC' ? (APP.wizC && APP.wizC.data) : APP.profileDraft;
+  const leadT = APP.modulesOptional(dT); /* modules optional: leadership, and every primary role except Functional */
+  const strictT = leadT && !APP.isLeadRole(dT); /* Technical, Support, Key user: matched on exact modules */
   const cards = order.map(function (pid) {
     const idxs = []; skills.forEach((k, i) => { if (k.productId === pid) idxs.push(i); });
     const sel = idxs.filter(i => real(skills[i])).map(i => skills[i].moduleId); nMods += sel.length;
@@ -3233,7 +3244,7 @@ APP.skillCardsHtml = function (target, skills, mode) {
     return '<div class="prod-card" data-prod="' + APP.h(pid) + '">' +
       '<div class="req-card-h"><label class="field prod-sel"><span class="label">SAP product</span><select class="input" data-prod-sel data-target="' + target + '" data-pid="' + APP.h(pid) + '">' + opts + '</select></label>' +
       '<button type="button" class="icon-btn" data-action="prod-rm" data-target="' + target + '" data-pid="' + APP.h(pid) + '" title="Remove this product" aria-label="Remove this product">' + APP.icon('x', 15) + '</button></div>' +
-      '<div class="field"><span class="label">Modules ' + (mode === 'modules' ? 'you work with' : 'you\'ve delivered') + ' <span class="muted">(' + (leadT ? 'optional, choose any' : 'choose one or more') + ')</span></span>' +
+      '<div class="field"><span class="label">Modules ' + (mode === 'modules' ? 'you work with' : 'you\'ve delivered') + ' <span class="muted">(' + (leadT ? 'optional, choose any' : 'choose one or more') + ')</span>' + (strictT ? APP.hintHtml('Without modules you match only roles that ask for the product alone. Roles that name specific modules need you to tick them.') : '') + '</span>' +
       APP.moduleChipsHtml(pid, sel, 'data-target="' + target + '" data-pid="' + APP.h(pid) + '"', target + ':' + pid, false) + '</div>' +
       (lines ? '<div class="mod-lines"><div class="mod-lines-h">Projects delivered and SAP certification, per module' + (mode === 'optional' ? ' <span class="muted">(project numbers optional)</span>' : '') + '</div>' + lines + '</div>' : '') +
       (sel.length && !lines ? '<div class="cert-box"><div class="mod-lines-h"><b>SAP certification</b> <span class="muted">(optional)</span> <span class="muted small">— select the modules you\'re certified in</span></div><div class="chip-wrap">' + certChips + '</div></div>' : '') +
@@ -3281,9 +3292,9 @@ APP.jobReqSummary = function (d, short) {
     const byP = []; g.forEach(r => { let b = byP.find(x => x.p === r.productId); if (!b) { b = { p: r.productId, r: [] }; byP.push(b); } b.r.push(r); });
     return byP.map(b => {
       const any = b.r.some(r => r.moduleId === '*');
-      const mods = any ? 'any module' : b.r.map(r => APP.h(APP.moduleShort(APP.skillName(r.productId, r.moduleId)))).join(' or ');
+      const mods = any ? '' : b.r.map(r => APP.h(APP.moduleShort(APP.skillName(r.productId, r.moduleId)))).join(' or ');
       const min = Math.max.apply(null, b.r.map(r => +r.minProjects || 0));
-      return '<b>' + APP.h(APP.productShort(b.p)) + ' · ' + mods + '</b>' + (min ? ' (' + min + '+ projects)' : '');
+      return '<b>' + APP.h(APP.productShort(b.p)) + (mods ? ' · ' + mods : '') + '</b>' + (min ? ' (' + min + '+ projects)' : '');
     }).join(' or ');
   };
   const txt = groups.map(part).join(' <span class="and-w">and</span> ');
@@ -3291,13 +3302,13 @@ APP.jobReqSummary = function (d, short) {
   const niceTxt = niceG.length ? ' <span class="muted">Nice to have: ' + niceG.map(part).join(', ') + '.</span>' : '';
   const n = APP.jobMatchCount(d);
   const cnt = n == null ? '' : n === 0
-    ? '<span class="rs-warn">No strong matches yet</span> — try “Any module”, or add an alternative.'
+    ? '<span class="rs-warn">No strong matches yet</span> — try fewer modules, or add an alternative.'
     : '<b>' + n + '</b> professional' + (n === 1 ? '' : 's') + ' on Arnour already look like a good fit (50%+ match).';
   return short
     ? '<p class="muted small">' + cnt + '</p>'
     : '<div class="req-sum">' + APP.icon('spark', 14) + '<div><p>Looking for ' + txt + '.' + niceTxt + '</p><p class="muted small">' + cnt + '</p></div></div>';
 };
-/* Architect / Project Manager roles: a product alone is a valid requirement ("any module") */
+/* every role type except Functional: a product alone is a valid requirement ("product only") */
 APP.jobRowsAnyModule = function (d) {
   if (!d || !APP.rtProductLevel(d.roleType)) return d;
   (d.requires || []).forEach(r => { if (r.productId && !r.moduleId) r.moduleId = '*'; });
@@ -3319,6 +3330,13 @@ APP.jobStepErrors = function (d, step) {
     else {
       const half = []; rows.forEach((r, i) => { if ((r.productId && !r.moduleId) || (!r.productId && r.moduleId)) half.push(i); });
       if (half.length) { e.req = 'Finish or remove the requirement with no module selected'; e.rows = half; }
+      else if (d.roleType === 'functional') { /* Functional roles are matched on exact modules: a product alone is not enough */
+        const star = []; rows.forEach((r, i) => { if (r.productId && r.moduleId === '*') star.push(i); });
+        if (star.length) {
+          const names = star.map(i => APP.productShort(rows[i].productId)).filter((x, i, a) => a.indexOf(x) === i);
+          e.req = 'Pick at least one module for ' + names.join(', ') + ': a Functional role needs a module, not just the product'; e.rows = star;
+        }
+      }
     }
   }
   return e;
@@ -5322,7 +5340,7 @@ APP.onClick = function (el, e) {
       APP.syncFormsToDrafts(null);
       const wl = APP.wizC.data;
       if (APP.trackEvent) APP.trackEvent('wz:later:' + (APP.wizPos(APP.wizC.step) || 'x'));
-      if (APP.isLeadRole(wl)) wl.skills = APP.normalizeLandscape(wl.skills);
+      if (APP.modulesOptional(wl)) wl.skills = APP.normalizeLandscape(wl.skills);
       if (APP.needsModules(wl)) wl.skills = APP.wildToPlaceholder(wl.skills);
       APP.wizFinishC(wl, true);
       break;
@@ -5427,12 +5445,12 @@ APP.onSubmit = function (f) {
         d.level = APP.roleProfile(d).lvl ? (g('level') || 'Mid') : (d.roleType === 'junior' ? 'Junior' : APP.levelFromYears(d.yearsExp));
         d.availability = g('availability') || APP.availability[0];
       } else if (step === 3) {
-        const pm = APP.roleProfile(d).skills, lead = APP.isLeadRole(d), needM = APP.needsModules(d);
-        if (lead) d.skills = APP.normalizeLandscape(d.skills);
+        const pm = APP.roleProfile(d).skills, opt = APP.modulesOptional(d), needM = APP.needsModules(d);
+        if (opt) d.skills = APP.normalizeLandscape(d.skills);
         if (needM) d.skills = APP.wildToPlaceholder(d.skills);
         const ok = (d.skills || []).some(k => k.productId && k.moduleId && (+k.projects || 0) >= 0) && (!needM || ((d.skills || []).some(APP.isRealSkill) && !APP.productsMissingModule(d.skills).length));
         if (!ok) {
-          const msg = (pm === 'products' || lead) ? 'Pick at least one SAP product you work with' : APP.moduleMissingMsg(APP.productsMissingModule(d.skills));
+          const msg = (pm === 'products' || opt) ? 'Pick at least one SAP product you work with' : APP.moduleMissingMsg(APP.productsMissingModule(d.skills));
           APP.wizC.err = { skills: msg }; APP.toast(msg); APP._formSyncSkip = ['wiz-c']; APP.render();
           const el = document.querySelector('.wiz-sec.has-err'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
@@ -5543,8 +5561,8 @@ APP.onSubmit = function (f) {
         const miss = APP.productsMissingModule(APP.profileDraft.skills);
         if (miss.length || !(APP.profileDraft.skills || []).some(APP.isRealSkill)) { APP.toast(APP.moduleMissingMsg(miss)); APP._formSyncSkip = ['profile-edit']; APP.peJump('skills'); return; }
       }
-      if (APP.profileDraft) { d.skills = (APP.isLeadRole(d) ? APP.normalizeLandscape(APP.profileDraft.skills) : (APP.profileDraft.skills || [])).filter(k => k.productId && k.moduleId); d.industries = APP.profileDraft.industries || []; }
-      if (APP.isLeadRole(d) && !(d.skills || []).length) { APP.toast('Pick at least one SAP product you work with'); APP.peJump('skills'); return; }
+      if (APP.profileDraft) { d.skills = (APP.modulesOptional(d) ? APP.normalizeLandscape(APP.profileDraft.skills) : (APP.profileDraft.skills || [])).filter(k => k.productId && k.moduleId); d.industries = APP.profileDraft.industries || []; }
+      if (APP.modulesOptional(d) && !(d.skills || []).length) { APP.toast('Pick at least one SAP product you work with'); APP.peJump('skills'); return; }
       d.workPrefs = (APP.profileDraft && Array.isArray(APP.profileDraft.workPrefs) ? APP.profileDraft.workPrefs : user.workPrefs) || [];
       d.specialties = (APP.profileDraft && Array.isArray(APP.profileDraft.specialties) ? APP.profileDraft.specialties : user.specialties) || [];
       d.otherSkills = APP.tagList(g('otherSkills') || ((APP.profileDraft || user).otherSkills || ''));
