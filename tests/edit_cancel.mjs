@@ -55,14 +55,14 @@ t('company name unchanged',await p.evaluate(id=>APP.company(id).name!=='Renamed 
 // job edit
 const jid=await p.evaluate(co=>Object.values(APP.db.jobs).find(j=>j.companyId===co).id,co);
 await go('#/e/jobs/'+jid+'/edit');
-t('job edit bar names the role',/Editing role:/.test(await p.textContent('.edit-bar')));
+t('job edit bar names the job',/Editing job:/.test(await p.textContent('.edit-bar')));
 await p.click('.edit-foot [data-action=edit-cancel]'); await p.waitForTimeout(250);
-t('job: no changes cancel returns to the role',(await hash())==='#/e/jobs/'+jid&&await dlg()===0,await hash());
+t('job: no changes cancel returns to the job',(await hash())==='#/e/jobs/'+jid&&await dlg()===0,await hash());
 await go('#/e/jobs/'+jid+'/edit');
 await p.fill('form[data-form=job-post] input[name=title]','New title');
 await p.click('.edit-bar [data-action=edit-cancel]'); await p.waitForTimeout(200);
 t('job: asks to discard',await dlg()===1); await p.click('#dlg-ok'); await p.waitForTimeout(300);
-t('job: discard returns to the role',(await hash())==='#/e/jobs/'+jid,await hash());
+t('job: discard returns to the job',(await hash())==='#/e/jobs/'+jid,await hash());
 t('job title unchanged',await p.evaluate(id=>APP.job(id).title!=='New title',jid));
 // new role wizard
 await go('#/e/jobs/new');

@@ -33,7 +33,7 @@ const defs=[
  ['FI India','co',{country:'in',city:'Pune',roleType:'functional',requires:[{productId:'s4public',moduleId:'fi'}]}]];
 for(let i=0;i<24;i++) defs.push(['FI Analyst '+String(i).padStart(2,'0'),'co',{country:i%2?'ae':'eg',city:i%2?'Dubai':'Cairo',roleType:'functional',requires:[{productId:'ecc',moduleId:'fi'}]}]);
 const NOW=Date.now();
-for(let i=0;i<defs.length;i++){ const [title,owner,o]=defs[i]; const j=Object.assign({title,description:'Role text '+i,employmentType:'Full-time',level:'Senior'},o);
+for(let i=0;i<defs.length;i++){ const [title,owner,o]=defs[i]; const j=Object.assign({title,description:'Job text '+i,employmentType:'Full-time',level:'Senior'},o);
   await as(owner,`select save_job($1,$2::jsonb)`,['j'+String(i).padStart(2,'0'),JSON.stringify(j)]); await db.query(`update jobs set posted_ts=$2 where id=$1`,['j'+String(i).padStart(2,'0'),NOW-i*3600e3-60e3]); }
 await db.exec(`select public.match_scores_run(500);`);
 const openN=(await db.query(`select count(*)::int n from jobs where status='open'`)).rows[0].n;
@@ -65,7 +65,7 @@ const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.rb-search .rb-ch
   let l=await loc(p);
   t('the address is cleaned: tracking tags kept, filters gone, board on #/jobs',l.path==='/'&&l.search==='?utm_source=linkedin&utm_medium=share'&&l.hash==='#/jobs',l);
   t('the filters are on: Egypt, S/4HANA Public Cloud, SD',JSON.stringify(await chips(p))===JSON.stringify(['S/4HANA Public Cloud','Sales (SD)','Egypt'])||(await chips(p)).length===3,await chips(p));
-  const ts=await titles(p); t('only the matching roles are listed',ts.length===2&&sdEg.every(x=>ts.includes(x)),ts);
+  const ts=await titles(p); t('only the matching jobs are listed',ts.length===2&&sdEg.every(x=>ts.includes(x)),ts);
   t('the count says 2',await p.evaluate(()=>/\b2\b/.test(document.querySelector('.rb-count').textContent)));
   t('the filter panel shows the same choices',await p.evaluate(()=>document.querySelector('#tf-panel select[name=product]').value==='s4public'&&document.querySelector('#tf-panel select[name=module]').value==='sd'&&document.querySelector('#tf-panel select[name=country]').value==='eg'));
   t('Share button is in the results bar',await p.locator('.rb-row .rb-share').count()===1&&await p.locator('.rb-share').isVisible());
@@ -73,21 +73,21 @@ const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.rb-search .rb-ch
   await p.evaluate(()=>{ window.__copied=[]; APP._copyText=(x)=>{ window.__copied.push(x); }; window.__opened=[]; window.open=(u)=>{ window.__opened.push(u); return null; }; });
   await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
   const dl=await p.evaluate(()=>({title:document.getElementById('dlg-title').textContent,text:document.querySelector('.ss-text').textContent,link:document.getElementById('ss-link').value,icons:[...document.querySelectorAll('#dlg-root .share-ic')].map(e=>e.dataset.channel),pills:[...document.querySelectorAll('#dlg-root .share-pill')].map(e=>e.textContent.trim()),ok:document.getElementById('dlg-ok').textContent}));
-  t('sheet: title, words and the link',dl.title==='Share this search'&&dl.text==='Open SAP S/4HANA Public Cloud SD roles in Egypt on Arnour'&&dl.link===ORIGIN+'/jobs?country=eg&product=s4public&module=sd',dl);
+  t('sheet: title, words and the link',dl.title==='Share this search'&&dl.text==='Open SAP S/4HANA Public Cloud SD jobs in Egypt on Arnour'&&dl.link===ORIGIN+'/jobs?country=eg&product=s4public&module=sd',dl);
   t('sheet: LinkedIn, Facebook, WhatsApp, X, Telegram, Email and Copy post text',['linkedin','facebook','whatsapp','x','telegram','email'].every(c=>dl.icons.includes(c))&&dl.pills.some(x=>/Copy post text/.test(x))&&dl.ok==='Copy link',dl);
   await p.click('#dlg-root .share-linkedin'); await p.waitForTimeout(100);
   const op=await p.evaluate(()=>window.__opened);
   t('LinkedIn: opens its share page with the link tagged utm_source=linkedin&utm_medium=share, filters intact',op.length===1&&op[0].startsWith('https://www.linkedin.com/sharing/share-offsite/?url=')&&decodeURIComponent(op[0].split('url=')[1])===ORIGIN+'/jobs?country=eg&product=s4public&module=sd&utm_source=linkedin&utm_medium=share',op);
   await p.click('#dlg-root .share-pill:has-text("Copy post text")'); await p.waitForTimeout(100);
   const cp=await p.evaluate(()=>window.__copied);
-  t('Copy post text: words, tagged link and hashtags, ready for a comment',cp.length===1&&cp[0]==='Open SAP S/4HANA Public Cloud SD roles in Egypt on Arnour\n\n'+ORIGIN+'/jobs?country=eg&product=s4public&module=sd&utm_source=copy&utm_medium=share\n\n#SAP #SAPJobs #Egypt',cp);
+  t('Copy post text: words, tagged link and hashtags, ready for a comment',cp.length===1&&cp[0]==='Open SAP S/4HANA Public Cloud SD jobs in Egypt on Arnour\n\n'+ORIGIN+'/jobs?country=eg&product=s4public&module=sd&utm_source=copy&utm_medium=share\n\n#SAP #SAPJobs #Egypt',cp);
   await p.click('#dlg-ok'); await p.waitForTimeout(150);
   const cp2=await p.evaluate(()=>window.__copied);
   t('Copy link (main button) copies the tagged link and closes the sheet',cp2.length===2&&cp2[1]===ORIGIN+'/jobs?country=eg&product=s4public&module=sd&utm_source=copy&utm_medium=share'&&await p.locator('#dlg-root').count()===0,cp2);
   /* the link follows the filters on screen */
   await p.click('.rb-chip:has-text("Egypt")'); await p.waitForTimeout(300);
   await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
-  t('after removing Egypt the link and words drop it',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs?product=s4public&module=sd')&&/^Open SAP S\/4HANA Public Cloud SD roles on Arnour$/.test(document.querySelector('.ss-text').textContent)));
+  t('after removing Egypt the link and words drop it',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs?product=s4public&module=sd')&&/^Open SAP S\/4HANA Public Cloud SD jobs on Arnour$/.test(document.querySelector('.ss-text').textContent)));
   await p.keyboard.press('Escape'); await p.waitForTimeout(250);
   t('Escape closes the sheet',await p.locator('#dlg-root').count()===0);
   /* a keyword typed but not yet searched is part of the search */
@@ -96,7 +96,7 @@ const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.rb-search .rb-ch
   await p.keyboard.press('Escape'); await p.waitForTimeout(250);
   /* no filters at all */
   await p.locator('[data-action="filters-reset"]:visible').first().click(); await p.waitForTimeout(250); await p.fill('form[data-form="job-q"] input[name="q"]',''); await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
-  t('no filters: the link is just /jobs and the words say so',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs')&&document.querySelector('.ss-text').textContent==='Open SAP roles on Arnour'));
+  t('no filters: the link is just /jobs and the words say so',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs')&&document.querySelector('.ss-text').textContent==='Open SAP jobs on Arnour'));
   await p.keyboard.press('Escape');
   await p.context().close(); }
 
@@ -107,14 +107,14 @@ const chips=(p)=>p.evaluate(()=>[...document.querySelectorAll('.rb-search .rb-ch
 { const p=await open({width:1280,height:900},null,'/jobs?region=middle-east&type=Contract&q=cairo');
   const ts=await titles(p); t('several filters together: region, job type and keyword',ts.length===1&&ts[0]==='ABAP Developer Cairo',ts); await p.context().close(); }
 { const p=await open({width:1280,height:900},null,'/jobs?country=eg&product=s4public&module=sd&paged=1');
-  const ts=await titles(p); t('paged mode (?paged=1): the same two roles, the database does the filtering',await p.evaluate(()=>APP.PAGED===true)&&ts.length===2&&sdEg.every(x=>ts.includes(x))&&(await loc(p)).search==='?paged=1',[ts,await loc(p)]);
+  const ts=await titles(p); t('paged mode (?paged=1): the same two jobs, the database does the filtering',await p.evaluate(()=>APP.PAGED===true)&&ts.length===2&&sdEg.every(x=>ts.includes(x))&&(await loc(p)).search==='?paged=1',[ts,await loc(p)]);
   t('paged mode: the count in the bar is 2 of '+openN,await p.evaluate(()=>/\b2\b/.test(document.querySelector('.rb-count').textContent)));
   await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
   t('paged mode: the link has the filters only, not paged=1',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs?country=eg&product=s4public&module=sd')));
   await p.context().close(); }
 { const p=await open({width:1280,height:900},'pro','/jobs?country=eg&product=s4public&module=sd&utm_source=whatsapp&utm_medium=share');
   const l=await loc(p), ts=await titles(p);
-  t('a signed-in professional lands on their own Find roles with the filters',l.hash==='#/c/jobs'&&l.search==='?utm_source=whatsapp&utm_medium=share'&&ts.length===2&&sdEg.every(x=>ts.includes(x)),[l,ts]);
+  t('a signed-in professional lands on their own Find jobs with the filters',l.hash==='#/c/jobs'&&l.search==='?utm_source=whatsapp&utm_medium=share'&&ts.length===2&&sdEg.every(x=>ts.includes(x)),[l,ts]);
   t('they see their own match on the cards',await p.evaluate(()=>/% Match/.test(document.querySelector('#tf-results').textContent)));
   await p.click('.rb-share'); await p.waitForSelector('#dlg-root.open');
   t('their link has the filters and no sort or match data',await p.evaluate(()=>document.getElementById('ss-link').value.endsWith('/jobs?country=eg&product=s4public&module=sd')));

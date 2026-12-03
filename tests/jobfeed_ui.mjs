@@ -71,22 +71,22 @@ await A.waitForSelector('.feed-row',{timeout:6000}); await A.waitForTimeout(400)
 const feed=(await sql(`select * from job_feeds`))[0];
 t('the link got https:// and the feed is saved for the company',!!feed&&feed.url==='https://careers.acme.example/jobs'&&feed.filter==='sap',feed);
 t('the check was sent with the admin\'s sign-in and no lists',A.posts.length===1&&A.posts[0].body.action==='check'&&A.posts[0].body.feedId===feed.id&&/^Bearer /.test(A.posts[0].headers.authorization)&&!A.posts[0].body.lists,A.posts[0]);
-t('two SAP roles are listed to tick (all ticked), the store manager was set aside',await A.evaluate(()=>{ const r=[...document.querySelectorAll('.feed-row')]; return r.length===2&&r.every(x=>x.querySelector('input').checked)&&/SAP FICO Consultant/.test(r[0].textContent+r[1].textContent); })&&(await sql(`select state from job_feed_items where title='Store Manager'`))[0].state==='ignored');
-t('the card says what was found',/\d roles? on the page, \d new/.test(await text(A)),(await text(A)).slice(-600));
+t('two SAP jobs are listed to tick (all ticked), the store manager was set aside',await A.evaluate(()=>{ const r=[...document.querySelectorAll('.feed-row')]; return r.length===2&&r.every(x=>x.querySelector('input').checked)&&/SAP FICO Consultant/.test(r[0].textContent+r[1].textContent); })&&(await sql(`select state from job_feed_items where title='Store Manager'`))[0].state==='ignored');
+t('the card says what was found',/\d jobs? on the page, \d new/.test(await text(A)),(await text(A)).slice(-600));
 await A.click('[data-action=adm-feed-tick][data-k="1"]'); await A.waitForTimeout(200);
-t('unticking one changes the button to "Bring in 1 role as drafts"',await A.evaluate(()=>/Bring in 1 role as drafts/.test(document.querySelector('[data-action=adm-feed-bring]').textContent)));
+t('unticking one changes the button to "Bring in 1 job as drafts"',await A.evaluate(()=>/Bring in 1 job as drafts/.test(document.querySelector('[data-action=adm-feed-bring]').textContent)));
 await A.click('[data-action=adm-feed-bring]');
-await A.waitForFunction(()=>/Done: 1 role read/.test(document.querySelector('.adm-main').textContent),null,{timeout:15000});
+await A.waitForFunction(()=>/Done: 1 job read/.test(document.querySelector('.adm-main').textContent),null,{timeout:15000});
 const jobs=await sql(`select status,company_id,data->>'title' title from jobs where company_id=$1`,[feed.company_id]);
-t('one draft role was made for the company (not live)',jobs.length===1&&jobs[0].status==='draft'&&jobs[0].title==='SAP FICO Consultant',jobs);
-t('the unticked role was set aside and never offered again',(await sql(`select state from job_feed_items where title='SAP MM Consultant'`))[0].state==='ignored');
+t('one draft job was made for the company (not live)',jobs.length===1&&jobs[0].status==='draft'&&jobs[0].title==='SAP FICO Consultant',jobs);
+t('the unticked job was set aside and never offered again',(await sql(`select state from job_feed_items where title='SAP MM Consultant'`))[0].state==='ignored');
 t('the read calls carried the site\'s lists',A.posts.filter(x=>x.body.action==='read').length>=1&&A.posts.filter(x=>x.body.action==='read').every(x=>x.body.lists&&x.body.lists.products.length>0&&x.body.lists.countries.some(c=>c.id==='ae')));
 t('the company got one notice with a link to its jobs',await (async()=>{ const n=await sql(`select text,link from notifications where text like '%job feed%'`); return n.length===1&&n[0].link==='#/e/jobs'; })());
-t('the approval is remembered, so later roles come in by themselves',(await sql(`select approved from job_feeds`))[0].approved===true);
+t('the approval is remembered, so later jobs come in by themselves',(await sql(`select approved from job_feeds`))[0].approved===true);
 await A.waitForTimeout(500);
-t('the list of roles to tick is gone and the count of drafts shows',await A.evaluate(()=>!document.querySelector('.feed-row')&&/1 drafted/.test(document.querySelector('.adm-main').textContent)));
+t('the list of jobs to tick is gone and the count of drafts shows',await A.evaluate(()=>!document.querySelector('.feed-row')&&/1 drafted/.test(document.querySelector('.adm-main').textContent)));
 await A.click('[data-action=adm-feed-all]'); await A.waitForSelector('.feed-card table',{timeout:8000});
-t('"Show all roles" lists every role with its state',await A.evaluate(()=>{ const x=document.querySelector('.feed-card table').textContent; return /Draft created/.test(x)&&/Set aside/.test(x)&&/Store Manager/.test(x); }));
+t('"Show all jobs" lists every job with its state',await A.evaluate(()=>{ const x=document.querySelector('.feed-card table').textContent; return /Draft created/.test(x)&&/Set aside/.test(x)&&/Store Manager/.test(x); }));
 
 /* ---- switch off / on, disconnect ---- */
 await A.click('[data-action=adm-feed-toggle]'); await A.waitForTimeout(600);
@@ -94,7 +94,7 @@ t('Switch off turns the feed off',(await sql(`select enabled from job_feeds`))[0
 await A.click('[data-action=adm-feed-toggle]'); await A.waitForTimeout(600);
 t('Switch on turns it back on',(await sql(`select enabled from job_feeds`))[0].enabled===true);
 await A.click('[data-action=adm-feed-remove]'); await A.waitForSelector('#dlg-ok'); 
-t('Disconnect asks first and says drafts stay',await A.evaluate(()=>/Drafts and roles already made stay/.test(document.querySelector('.dlg').textContent)));
+t('Disconnect asks first and says drafts stay',await A.evaluate(()=>/Drafts and jobs already made stay/.test(document.querySelector('.dlg').textContent)));
 await A.click('.dlg-foot [data-action=dlg-cancel]'); await A.waitForTimeout(300);
 t('cancelling keeps the feed',(await sql(`select count(*)::int n from job_feeds`))[0].n===1);
 

@@ -44,7 +44,7 @@ for (const [label,role,vp] of [['phone jobs','c',{width:390,height:780}],['table
   t(label+': Filters button is back in view',(await box(p,'.tf-mobile-btn')).vis);
   /* open again, close with the Show button */
   await p.tap('.tf-mobile-btn'); await p.waitForTimeout(250);
-  t(label+': the Show button reads "Show N …"',/^Show \d+ (role|professional)s?$/.test((await p.locator('.tf-foot .tf-show').innerText()).trim()),await p.locator('.tf-foot .tf-show').innerText());
+  t(label+': the Show button reads "Show N …"',/^Show \d+ (job|professional)s?$/.test((await p.locator('.tf-foot .tf-show').innerText()).trim()),await p.locator('.tf-foot .tf-show').innerText());
   await p.tap('.tf-foot .tf-show'); await p.waitForTimeout(400);
   t(label+': Show closes the sheet',(await box(p,'#tf-panel')).vis===false);
   /* Back swipe / button closes the sheet first and stays on the page */

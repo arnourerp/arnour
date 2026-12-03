@@ -57,7 +57,7 @@ t('back to 14 days: day table again',await A.evaluate(()=>/Day by day/.test(docu
 
 /* plain labels in Health */
 await go(A,'#/admin/health'); await A.waitForSelector('.adm-table',{timeout:10000}); await A.waitForTimeout(500);
-t('Health usage table shows plain names next to the codes',await A.evaluate(()=>/Role pages — views/.test(document.querySelector('.adm-main').textContent)&&/New visitors from facebook/.test(document.querySelector('.adm-main').textContent)));
+t('Health usage table shows plain names next to the codes',await A.evaluate(()=>/Job pages — views/.test(document.querySelector('.adm-main').textContent)&&/New visitors from facebook/.test(document.querySelector('.adm-main').textContent)));
 
 /* the admin's own browsing is not counted */
 for(const h of ['#/home','#/admin/overview','#/admin/traffic']) await go(A,h);

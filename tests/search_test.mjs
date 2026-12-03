@@ -13,7 +13,7 @@ const secs=()=>p.evaluate(()=>[...document.querySelectorAll('.sr-sec h2')].map(h
 await go('#/');
 t('search box in the public header',await p.locator('header form[data-form=nav-search] input[name=q]').count()===1);
 await go('#/search?q=fico');
-t('visitor: no People section',!(await secs()).includes('People')&&(await secs())[0]==='Roles',await secs());
+t('visitor: no People section',!(await secs()).includes('People')&&(await secs())[0]==='Jobs',await secs());
 // set up: an imported role, a private professional, a confidential role
 const ids=await p.evaluate(()=>{
   const cs=Object.values(APP.db.consultants).filter(c=>(c.skills||[]).length); const me=cs[0], priv=cs[1];
@@ -33,14 +33,14 @@ t('suggestion highlights the words',await p.locator('#sr-sug mark').count()>0);
 await p.keyboard.press('Enter'); await p.waitForTimeout(400);
 t('Enter opens the results page',/^#\/search\?q=aramco/.test(await p.evaluate(()=>location.hash)),await p.evaluate(()=>location.hash));
 let tx=await main();
-t('imported role found by its employer',/SAP Basis Engineer/.test(tx));
+t('imported job found by its employer',/SAP Basis Engineer/.test(tx));
 t('imported employer listed under Companies',(await secs()).includes('Companies')&&/Hiring through its own career site/.test(tx),await secs());
 t('results highlight the match',await p.locator('.sr-item mark').count()>0);
 // professional order
 await go('#/search?q=fico');
 if(process.env.SHOT){ await p.screenshot({path:process.env.SHOT}); await p.fill('header form[data-form=nav-search] input[name=q]',''); await p.click('header form[data-form=nav-search] input[name=q]'); await p.keyboard.type('mm'); await p.waitForTimeout(400); await p.screenshot({path:process.env.SHOT.replace('.png','2.png'),clip:{x:0,y:0,width:1280,height:520}}); await p.keyboard.press('Escape'); await go('#/search?q=fico'); }
 const o=await secs();
-t('professional: Roles first',o[0]==='Roles',o);
+t('professional: Jobs first',o[0]==='Jobs',o);
 t('tabs with counts',await p.locator('.sr-tabs .seg-tab').count()>=4);
 // privacy
 await go('#/search?q=Zorro');
@@ -48,9 +48,9 @@ t('private professional never found by name',await p.locator('.sr-item').count()
 await go('#/search?q='+encodeURIComponent(ids.privMod)+'&t=people');
 t('private professional found by skill (anonymous)',await p.locator('.sr-item [href$="'+ids.priv+'"]').count()>0||await p.locator('.sr-item[data-card-href$="'+ids.priv+'"]').count()>0);
 await go('#/search?q='+encodeURIComponent(ids.coName)+'&t=roles');
-t('confidential role not found by the company name',!/Secret Treasury Lead/.test(await main()));
+t('confidential job not found by the company name',!/Secret Treasury Lead/.test(await main()));
 await go('#/search?q=treasury');
-t('confidential role found by its title',/Secret Treasury Lead/.test(await main()));
+t('confidential job found by its title',/Secret Treasury Lead/.test(await main()));
 // tab + filter
 await go('#/search?q=s/4hana&t=roles');
 const n0=await p.locator('.sr-item').count();

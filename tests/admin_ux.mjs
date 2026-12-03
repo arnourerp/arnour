@@ -39,7 +39,7 @@ t('professional pages bounce to Admin',await A.evaluate(()=>location.hash.indexO
 await go(A,'#/admin'); await A.waitForSelector('.adm-main h1');
 t('sidebar has the five groups',await A.locator('.adm-group').count()===5&&/Overview/.test(await A.textContent('.adm-group-t:first-child'))||await A.locator('.adm-group').count()===5);
 const groups=await A.evaluate(()=>[...document.querySelectorAll('.adm-group-t')].map(x=>x.textContent.trim()).join('|'));
-t('groups are named clearly',/Overview\|People & roles\|Content\|Communicate\|Settings/.test(groups),groups);
+t('groups are named clearly',/Overview\|People & jobs\|Content\|Communicate\|Settings/.test(groups),groups);
 t('settings are split: Site settings and Activity log',await A.locator('a.adm-tab:has-text("Site settings")').count()===1&&await A.locator('a.adm-tab:has-text("Activity log")').count()===1);
 await A.click('a.adm-tab:has-text("Activity log")'); await A.waitForFunction(()=>/Activity log/.test((document.querySelector('.adm-main h1')||{}).textContent||''),null,{timeout:15000});
 t('activity log page',/Activity log/.test(await A.textContent('.adm-main h1')));

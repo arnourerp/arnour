@@ -24,43 +24,43 @@ const save=async p=>{ await p.evaluate(()=>{ const f=[...document.querySelectorA
 { const {p,jid}=await open('e');
   await nav(p,'#/e/jobs'); await nav(p,'#/e/jobs/'+jid); await nav(p,'#/e/jobs/'+jid+'/edit');
   await save(p);
-  t('A: Save returns to the role page',await hash(p)==='#/e/jobs/'+jid,await hash(p));
+  t('A: Save returns to the job page',await hash(p)==='#/e/jobs/'+jid,await hash(p));
   const c=await clickCrumb(p);
-  t('A: the link says My roles and goes to My roles, not back to the edit form',c&&/My roles/.test(c.text)&&await hash(p)==='#/e/jobs',{c,h:await hash(p)});
+  t('A: the link says My jobs and goes to My jobs, not back to the edit form',c&&/My jobs/.test(c.text)&&await hash(p)==='#/e/jobs',{c,h:await hash(p)});
   await p.close(); }
 
 /* B: after Save the browser's own Back skips the edit form */
 { const {p,jid}=await open('e');
   await nav(p,'#/e/jobs'); await nav(p,'#/e/jobs/'+jid); await nav(p,'#/e/jobs/'+jid+'/edit');
   await save(p); await p.goBack(); await p.waitForTimeout(450);
-  t('B: browser Back after Save goes to My roles, not the edit form',await hash(p)==='#/e/jobs',await hash(p));
+  t('B: browser Back after Save goes to My jobs, not the edit form',await hash(p)==='#/e/jobs',await hash(p));
   await p.close(); }
 
 /* C: Cancel on the edit form leaves no edit entry behind */
 { const {p,jid}=await open('e');
   await nav(p,'#/e/jobs'); await nav(p,'#/e/jobs/'+jid); await nav(p,'#/e/jobs/'+jid+'/edit');
   await p.click('.edit-bar [data-action=edit-cancel], [data-action=edit-cancel]'); await p.waitForTimeout(500);
-  t('C: Cancel returns to the role page',await hash(p)==='#/e/jobs/'+jid,await hash(p));
+  t('C: Cancel returns to the job page',await hash(p)==='#/e/jobs/'+jid,await hash(p));
   const c=await clickCrumb(p);
-  t('C: then the Back link goes to My roles',await hash(p)==='#/e/jobs'&&c&&/My roles/.test(c.text),{c,h:await hash(p)});
+  t('C: then the Back link goes to My jobs',await hash(p)==='#/e/jobs'&&c&&/My jobs/.test(c.text),{c,h:await hash(p)});
   await p.close(); }
 
 /* D: posting a new role: the new-role form is not left in the history */
 { const {p,jid}=await open('e');
   await nav(p,'#/e/jobs'); await nav(p,'#/e/jobs/new');
-  await p.fill('[name=title]','Nav test role');
+  await p.fill('[name=title]','Nav test job');
   await p.evaluate(()=>{ APP.state.draftSave=true; const f=[...document.querySelectorAll('form')].filter(x=>x.querySelector('[name=title]')).pop(); f.requestSubmit(); }); await p.waitForTimeout(700);
   const h=await hash(p);
-  t('D: Save as draft opens the new role page',/^#\/e\/jobs\/(?!new)[^/]+$/.test(h),h);
+  t('D: Save as draft opens the new job page',/^#\/e\/jobs\/(?!new)[^/]+$/.test(h),h);
   await p.goBack(); await p.waitForTimeout(450);
-  t('D: browser Back from it goes to My roles, not the new-role form',await hash(p)==='#/e/jobs',await hash(p));
+  t('D: browser Back from it goes to My jobs, not the new-role form',await hash(p)==='#/e/jobs',await hash(p));
   await p.close(); }
 
 /* E: coming back to a page by a link must not make the Back link jump to the page we just left */
 const cases=[
-  ['E: company: role > dashboard > same role',  'e',['#/e/jobs','#/e/jobs/JID','#/e/dashboard','#/e/jobs/JID'],'#/e/jobs'],
-  ['E: company: role > new role form > role',    'e',['#/e/jobs','#/e/jobs/JID','#/e/jobs/new','#/e/jobs/JID'],'#/e/jobs'],
-  ['E: company: list > role > list > role',      'e',['#/e/dashboard','#/e/jobs','#/e/jobs/JID','#/e/jobs','#/e/jobs/JID'],'#/e/jobs'],
+  ['E: company: job > dashboard > same job',  'e',['#/e/jobs','#/e/jobs/JID','#/e/dashboard','#/e/jobs/JID'],'#/e/jobs'],
+  ['E: company: job > new job form > job',    'e',['#/e/jobs','#/e/jobs/JID','#/e/jobs/new','#/e/jobs/JID'],'#/e/jobs'],
+  ['E: company: list > job > list > job',      'e',['#/e/dashboard','#/e/jobs','#/e/jobs/JID','#/e/jobs','#/e/jobs/JID'],'#/e/jobs'],
   ['E: professional: job > dashboard > same job','c',['#/c/jobs','#/job/JID','#/c/dashboard','#/job/JID'],'#/c/jobs'],
   ['E: professional: job > profile > list > job', 'c',['#/c/jobs','#/job/JID','#/c/profile','#/c/jobs','#/job/JID'],'#/c/jobs'],
 ];

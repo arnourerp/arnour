@@ -80,19 +80,19 @@ t('600 random searches: the same words in the site and in the edge code',badWord
 /* ---------- the words ---------- */
 { const ph=APP.searchPhrase(Object.assign(F0(),{country:'eg',product:'s4public',module:'sd'}));
   t('module names shorten to their code: SD (Sales & Distribution), Sales (SD), Central Finance (cFin), Fiori / UI5 Development',[['SD (Sales & Distribution)','SD'],['Sales (SD)','SD'],['Central Finance (cFin)','Central Finance'],['Fiori / UI5 Development','Fiori / UI5 Development'],['PM / EAM (Plant Maintenance / Asset Management)','PM / EAM'],['BTP (Business Technology Platform)','BTP']].every(([a,b])=>APP.searchModShort(a)===b&&L.modShort(a)===b));
-  t('words for Egypt + S/4HANA Public Cloud + SD',ph.head==='SAP S/4HANA Public Cloud SD roles in Egypt'&&ph.text==='Open SAP S/4HANA Public Cloud SD roles in Egypt on Arnour'&&ph.tags==='#SAP #SAPJobs #Egypt',ph);
+  t('words for Egypt + S/4HANA Public Cloud + SD',ph.head==='SAP S/4HANA Public Cloud SD jobs in Egypt'&&ph.text==='Open SAP S/4HANA Public Cloud SD jobs in Egypt on Arnour'&&ph.tags==='#SAP #SAPJobs #Egypt',ph);
   const p2=APP.searchPhrase(Object.assign(F0(),{q:'SD',region:'middle-east',workMode:'remote',levels:['Senior']}));
-  t('words with a keyword, a region and extras',p2.head==='SAP roles in Middle East'&&p2.text==='Open SAP roles in Middle East (remote-friendly, senior level, matching “SD”) on Arnour',p2);
-  t('no filters: plain words',APP.searchPhrase(F0()).head==='SAP roles'&&APP.searchPhrase(F0()).tags==='#SAP #SAPJobs');
+  t('words with a keyword, a region and extras',p2.head==='SAP jobs in Middle East'&&p2.text==='Open SAP jobs in Middle East (remote-friendly, senior level, matching “SD”) on Arnour',p2);
+  t('no filters: plain words',APP.searchPhrase(F0()).head==='SAP jobs'&&APP.searchPhrase(F0()).tags==='#SAP #SAPJobs');
   t('UAE gets its short hashtag',APP.searchPhrase(Object.assign(F0(),{country:'ae'})).tags==='#SAP #SAPJobs #UAE');
   t('a product whose name starts with SAP is not prefixed twice',(()=>{ const p=catalog.products.find(x=>/^SAP\b/i.test(x.short||x.name)); if(!p) return true; return !/^SAP SAP/.test(APP.searchPhrase(Object.assign(F0(),{product:p.id})).head); })());
-  t('card title: count first, singular for one, no count for none or unknown',L.searchTitle({country:'eg'},nm,12)==='12 open SAP roles in Egypt'&&L.searchTitle({country:'eg'},nm,1)==='1 open SAP role in Egypt'&&L.searchTitle({country:'eg'},nm,0)==='SAP roles in Egypt'&&L.searchTitle({country:'eg'},nm,null)==='SAP roles in Egypt'); }
+  t('card title: count first, singular for one, no count for none or unknown',L.searchTitle({country:'eg'},nm,12)==='12 open SAP jobs in Egypt'&&L.searchTitle({country:'eg'},nm,1)==='1 open SAP job in Egypt'&&L.searchTitle({country:'eg'},nm,0)==='SAP jobs in Egypt'&&L.searchTitle({country:'eg'},nm,null)==='SAP jobs in Egypt'); }
 
 /* ---------- the link for the search on screen ---------- */
 { APP.LIVE=true; APP.state.jobFilters=Object.assign(F0(),{country:'eg',product:'s4public',module:'sd',sort:'newest'});
   t('live link: /jobs with the filters, no sort, no tags',APP.searchLinkUrl(APP.state.jobFilters)==='https://arnour.com/jobs?country=eg&product=s4public&module=sd',APP.searchLinkUrl(APP.state.jobFilters));
   t('live link without filters is just /jobs',APP.searchLinkUrl(F0())==='https://arnour.com/jobs');
-  const it=APP.shareSearchItem(); t('the share item carries title, words, link and hashtags',it.title==='SAP S/4HANA Public Cloud SD roles in Egypt'&&/^Open SAP/.test(it.text)&&/^https:\/\/arnour\.com\/jobs\?country=eg/.test(it.url)&&/#SAPJobs/.test(it.tags),it);
+  const it=APP.shareSearchItem(); t('the share item carries title, words, link and hashtags',it.title==='SAP S/4HANA Public Cloud SD jobs in Egypt'&&/^Open SAP/.test(it.text)&&/^https:\/\/arnour\.com\/jobs\?country=eg/.test(it.url)&&/#SAPJobs/.test(it.tags),it);
   t('shared with a channel, the link gets the usual source tags and keeps the filters',APP.tagUrl(it.url,'linkedin')==='https://arnour.com/jobs?country=eg&product=s4public&module=sd&utm_source=linkedin&utm_medium=share');
   APP.LIVE=false; t('practice copy: a link to its own board (it has no /jobs address)',APP.searchLinkUrl(APP.state.jobFilters)==='https://arnour.com/?country=eg&product=s4public&module=sd#/jobs'||/\?country=eg&product=s4public&module=sd#\/jobs$/.test(APP.searchLinkUrl(APP.state.jobFilters)),APP.searchLinkUrl(APP.state.jobFilters)); APP.LIVE=true; }
 
@@ -120,18 +120,18 @@ globalThis.fetch=async(u,init)=>{ const s=String(u);
 const call=async(p)=>page.default(new Request('https://arnour.com'+p),{});
 let r=await call('/jobs?country=eg&product=s4public&module=sd&utm_source=linkedin&utm_medium=share'); let body=await r.text();
 t('GET /jobs?…: 200 html',r.status===200&&/text\/html/.test(r.headers.get('content-type')));
-t('card title has the live count and the names',body.includes('<title>12 open SAP S/4HANA Public Cloud SD roles in Egypt | Arnour</title>')&&body.includes('<meta property="og:title" content="12 open SAP S/4HANA Public Cloud SD roles in Egypt | Arnour"'),body.match(/<title>.*?<\/title>/)[0]);
-t('card text names the search and says what Arnour is',/<meta name="description" content="12 open: SAP S\/4HANA Public Cloud SD roles in Egypt\. Arnour matches/.test(body)&&body.includes('<meta property="og:description" content="12 open:'),body.match(/<meta name="description" content="[^"]*"/)[0]);
+t('card title has the live count and the names',body.includes('<title>12 open SAP S/4HANA Public Cloud SD jobs in Egypt | Arnour</title>')&&body.includes('<meta property="og:title" content="12 open SAP S/4HANA Public Cloud SD jobs in Egypt | Arnour"'),body.match(/<title>.*?<\/title>/)[0]);
+t('card text names the search and says what Arnour is',/<meta name="description" content="12 open: SAP S\/4HANA Public Cloud SD jobs in Egypt\. Arnour matches/.test(body)&&body.includes('<meta property="og:description" content="12 open:'),body.match(/<meta name="description" content="[^"]*"/)[0]);
 t('never indexed',body.includes('<meta name="robots" content="noindex,follow" />'));
 t('canonical and og:url are this search without the tracking tags',body.includes('<link rel="canonical" href="https://arnour.com/jobs?country=eg&amp;product=s4public&amp;module=sd" />')&&body.includes('<meta property="og:url" content="https://arnour.com/jobs?country=eg&amp;product=s4public&amp;module=sd"'),body.match(/rel="canonical"[^>]*>/)[0]);
 t('the count is asked of the database as a visitor: newest first, one row, the same filters',(()=>{ const c=calls.find(x=>x.fn==='list_jobs_page'); return c&&J(c.body)===J({p_f:{country:'eg',product:'s4public',module:'sd'},p_sort:'newest',p_limit:1,p_offset:0}); })(),calls.find(x=>x.fn==='list_jobs_page'));
 t('app opens on #/jobs with no redirect, query kept (the app reads the filters and the tracking tags)',/<head><base href="\/"><script>\(function\(\)\{try\{history\.replaceState\(null,"","\/"\+location\.search\+"#\/jobs"\);window\.__arnourEntry="\/jobs"/.test(body));
 t('app scripts and the crawlable fallback are untouched',/<script src="js\/config\.js\?v=[a-f0-9]{10}"><\/script>/.test(body)&&body.includes('SAP role types'));
 t('cached at the edge, never stale in the browser',/s-maxage=300/.test(r.headers.get('netlify-cdn-cache-control'))&&/must-revalidate/.test(r.headers.get('cache-control')));
-total=1; r=await call('/jobs?country=eg'); body=await r.text(); t('one role: singular title',body.includes('<title>1 open SAP role in Egypt | Arnour</title>'),body.match(/<title>.*?<\/title>/)[0]);
-total=0; r=await call('/jobs?country=eg'); body=await r.text(); t('no open roles: no count in the title',body.includes('<title>SAP roles in Egypt | Arnour</title>')&&!/ open: /.test(body.match(/<meta name="description" content="[^"]*"/)[0]),body.match(/<title>.*?<\/title>/)[0]); total=12;
+total=1; r=await call('/jobs?country=eg'); body=await r.text(); t('one job: singular title',body.includes('<title>1 open SAP job in Egypt | Arnour</title>'),body.match(/<title>.*?<\/title>/)[0]);
+total=0; r=await call('/jobs?country=eg'); body=await r.text(); t('no open jobs: no count in the title',body.includes('<title>SAP jobs in Egypt | Arnour</title>')&&!/ open: /.test(body.match(/<meta name="description" content="[^"]*"/)[0]),body.match(/<title>.*?<\/title>/)[0]); total=12;
 r=await call('/jobs?utm_source=whatsapp'); body=await r.text();
-t('no filters (all roles): the title carries the live count, still noindex, canonical is /jobs',body.includes('<title>12 open SAP roles | Arnour</title>')&&/ open: /.test(body.match(/<meta name="description" content="[^"]*"/)[0])&&body.includes('noindex,follow')&&body.includes('rel="canonical" href="https://arnour.com/jobs"'),body.match(/<title>.*?<\/title>/)[0]);
+t('no filters (all jobs): the title carries the live count, still noindex, canonical is /jobs',body.includes('<title>12 open SAP jobs | Arnour</title>')&&/ open: /.test(body.match(/<meta name="description" content="[^"]*"/)[0])&&body.includes('noindex,follow')&&body.includes('rel="canonical" href="https://arnour.com/jobs"'),body.match(/<title>.*?<\/title>/)[0]);
 r=await call('/jobs/'); t('the trailing-slash address works too',r.status===200);
 r=await call('/jobs?q='+encodeURIComponent('<script>alert(1)</script>')+'&country=eg'); body=await r.text();
 t('a keyword cannot inject markup into the page',!body.includes('<script>alert(1)')&&body.includes('&lt;script&gt;'),body.match(/<title>.*?<\/title>/)[0]);
@@ -173,7 +173,7 @@ for(const lk of links){ const f=L.parseSearch(lk).f; const srv=(await as(null,`s
   const app=APP.applyJobFilters(null,openJobs.slice(),APP.state.jobFilters=APP.searchFilters(lk).f).length;
   if(srv>0) nonZero++; if(srv!==app){ allSame=false; firstBad=firstBad||{lk,srv,app}; } }
 t('20 real links: the preview count (database) equals what the board shows a visitor (site code)',allSame,firstBad);
-t('the links really select roles (not all zero, not all the same)',nonZero>=12,nonZero);
-{ const f=L.parseSearch('?country=eg&product=s4public&module=sd').f; const srv=(await as(null,`select list_jobs_page($1::jsonb,'newest',50,0) x`,[J(f)]))[0].x; t('Egypt + S/4HANA Public Cloud + SD finds the 2 matching open roles, the closed one excluded',srv.total===2&&srv.rows.every(r=>r.country==='eg'),srv.total); }
+t('the links really select jobs (not all zero, not all the same)',nonZero>=12,nonZero);
+{ const f=L.parseSearch('?country=eg&product=s4public&module=sd').f; const srv=(await as(null,`select list_jobs_page($1::jsonb,'newest',50,0) x`,[J(f)]))[0].x; t('Egypt + S/4HANA Public Cloud + SD finds the 2 matching open jobs, the closed one excluded',srv.total===2&&srv.rows.every(r=>r.country==='eg'),srv.total); }
 
 console.log(fails?'FAILS '+fails:'ALL PASSED'); process.exit(fails?1:0);

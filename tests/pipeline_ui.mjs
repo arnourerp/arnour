@@ -37,11 +37,11 @@ t('Shortlisted in the side stats',/Shortlisted/.test(await p.textContent('.jd-st
 await p.click('.st-opt[data-to=closed]'); await p.waitForTimeout(200);
 t('close asks who was hired (optional)',/Did you hire someone through Arnour/.test(await p.textContent('.dlg')));
 await p.selectOption('#dlg-hired',ids.a); await p.click('#dlg-ok'); await p.waitForTimeout(300);
-t('role closed with the hire',await p.evaluate(id=>APP.job(id).status==='closed'&&APP.job(id).hiredId,ids.j)===true||await p.evaluate(id=>APP.job(id).status==='closed'&&!!APP.job(id).hiredId,ids.j));
+t('job closed with the hire',await p.evaluate(id=>APP.job(id).status==='closed'&&APP.job(id).hiredId,ids.j)===true||await p.evaluate(id=>APP.job(id).status==='closed'&&!!APP.job(id).hiredId,ids.j));
 t('others told politely',await p.evaluate(x=>[x.b,x.c].every(c=>(APP.db.notifications[c]||[]).some(n=>/is now closed\. Thank you for applying/.test(n.text))),ids));
 t('the hire is not told',!(await p.evaluate(a=>(APP.db.notifications[a]||[]).some(n=>/not move forward/.test(n.text)),ids.a)));
 // professional view after close
 await p.evaluate(b=>{APP.db.session={role:'consultant',consultantId:b};},ids.b); await go('#/c/applied');
-t('closed role shown to the professional',/Role closed · the company is not moving forward/.test(await p.textContent('#main')));
+t('closed job shown to the professional',/Job closed · the company is not moving forward/.test(await p.textContent('#main')));
 t('no page errors',errs.length===0,errs);
 await b.close(); process.exit(f?1:0);

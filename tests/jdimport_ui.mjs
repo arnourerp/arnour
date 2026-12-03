@@ -22,7 +22,7 @@ await claim('adm',{firstName:'Ann',lastName:'Admin',headline:'Admin',anon:false,
 const JOB={ title:'SAP FICO Consultant', roleType:'functional', country:'ae', city:'Dubai', remote:true, employmentType:'Full-time', duration:'Permanent', level:'Senior', minExp:8, certification:'required',
   requires:[{productId:'s4onprem',moduleId:'fi',minProjects:3,orPrev:false},{productId:'s4onprem',moduleId:'co',minProjects:0,orPrev:true},{productId:'ecc',moduleId:'fi',minProjects:0,orPrev:true},{productId:'ariba',moduleId:'sourcing',minProjects:0,orPrev:false,nice:true}],
   languages:['English'], preferredLangs:['Arabic'], industries:['Banking & Financial Services'], specialties:['greenfield'], minPrograms:0, employerName:'Acme Bank' };
-const AD='SAP FICO Consultant - Dubai\nAbout the role\nWe need a senior finance consultant for S/4HANA programmes.\n\nApply: jobs@acme.com, call +971 50 123 4567 or visit https://careers.acme.com/job/77\n\nWhat you bring\n- 8+ years in SAP FICO\n- English required, Arabic is an advantage\n'+'Responsible for finance workstreams. '.repeat(6);
+const AD='SAP FICO Consultant - Dubai\nAbout the job\nWe need a senior finance consultant for S/4HANA programmes.\n\nApply: jobs@acme.com, call +971 50 123 4567 or visit https://careers.acme.com/job/77\n\nWhat you bring\n- 8+ years in SAP FICO\n- English required, Arabic is an advantage\n'+'Responsible for finance workstreams. '.repeat(6);
 
 async function page(who,opts){
   const ctx=await browser.newContext({viewport:{width:1280,height:1000}});
@@ -68,14 +68,14 @@ const sql=async(s,a)=>(await be.db.query(s,a)).rows;
   t('B: seniority, years, certification, languages, specialty, industry',await p.evaluate(()=>{ const d=APP.jobNewDraft; return d.level==='Senior'&&d.minExp===8&&d.certification==='required'&&d.languages.join()==='English'&&(d.preferredLangs||[]).length===0&&d.langMust===true&&d.preferredSpecialties.join()==='greenfield'&&d.industries.join()==='Banking & Financial Services'; }));
   await p.evaluate(()=>APP.jobGoStep(3)); await p.waitForTimeout(300);
   const desc=await p.evaluate(()=>document.querySelector('textarea[name=description]').value);
-  t('B: the description is the ad itself, with contact details removed and line breaks kept',/About the role\nWe need a senior finance consultant/.test(desc)&&/What you bring\n- 8\+ years/.test(desc)&&!/@|\+971|https?:/.test(desc),desc.slice(0,200));
-  t('B: step 3 has no banner and the Publish button',await p.evaluate(()=>!document.querySelector('.cv-banner')&&/Publish role/.test(document.querySelector('.publish-bar').textContent)));
+  t('B: the description is the ad itself, with contact details removed and line breaks kept',/About the job\nWe need a senior finance consultant/.test(desc)&&/What you bring\n- 8\+ years/.test(desc)&&!/@|\+971|https?:/.test(desc),desc.slice(0,200));
+  t('B: step 3 has no banner and the Publish button',await p.evaluate(()=>!document.querySelector('.cv-banner')&&/Publish job/.test(document.querySelector('.publish-bar').textContent)));
   await p.evaluate(()=>document.querySelector('form[data-form=job-post]').requestSubmit()); await p.waitForFunction(()=>/^#\/e\/jobs\/j/.test(location.hash),null,{timeout:8000}); await p.waitForTimeout(800);
   const rows=await sql(`select status,data from jobs where data->>'title'='My own title'`);
-  t('B: the role was saved as the company checked it',rows.length===1&&rows[0].data.roleType==='functional'&&rows[0].data.requires.length===4&&rows[0].data.requires.filter(r=>r.nice).length===1&&rows[0].data.country==='ae'&&rows[0].data.employmentType==='Full-time'&&rows[0].data.duration==='Permanent'&&rows[0].data.remote===true,rows[0]&&rows[0].data);
+  t('B: the job was saved as the company checked it',rows.length===1&&rows[0].data.roleType==='functional'&&rows[0].data.requires.length===4&&rows[0].data.requires.filter(r=>r.nice).length===1&&rows[0].data.country==='ae'&&rows[0].data.employmentType==='Full-time'&&rows[0].data.duration==='Permanent'&&rows[0].data.remote===true,rows[0]&&rows[0].data);
   t('B: the ad text was not kept anywhere except as the description',rows.length===1&&JSON.stringify(rows[0].data).split('careers.acme.com').length===1);
   await go(p,'#/e/jobs/new'); await p.waitForSelector('.jd-import textarea',{timeout:8000});
-  t('B: a new role starts clean, with the paste box again',await p.evaluate(()=>!APP.jobNewDraft.title&&!document.querySelector('.cv-banner')&&!!document.querySelector('.jd-import textarea')));
+  t('B: a new job starts clean, with the paste box again',await p.evaluate(()=>!APP.jobNewDraft.title&&!document.querySelector('.cv-banner')&&!!document.querySelector('.jd-import textarea')));
   t('B: no page errors',p.errors.length===0,p.errors); await p.context().close(); }
 
 /* ========== C. messages, dismiss, edit page ========== */
@@ -92,12 +92,12 @@ const sql=async(s,a)=>(await be.db.query(s,a)).rows;
     t('C: "No thanks" hides the card',await p.evaluate(()=>!document.querySelector('.jd-import')));
     await go(p,'#/e/jobs/j1'); const ed=await sql(`select id from jobs where owner=$1 limit 1`,[U.emp]);
     if(ed.length){ await go(p,'#/e/jobs/'+ed[0].id+'/edit'); await p.waitForSelector('form[data-form=job-post]'); t('C: the edit page has no paste box',await p.evaluate(()=>!document.querySelector('.jd-import'))); }
-    else t('C: (edit page check skipped, no saved role yet)',true);
+    else t('C: (edit page check skipped, no saved job yet)',true);
     t('C: no page errors',p.errors.length===0,p.errors); await p.context().close(); } }
 
 /* ========== D. a very long ad is cut for the description, and a role type that counts projects ========== */
 { const p=await page('emp',{}); await go(p,'#/e/jobs/new'); await p.waitForSelector('.jd-import textarea',{timeout:8000});
-  const long=('Paragraph about the role and what is needed from the person who joins us.\n\n').repeat(150);
+  const long=('Paragraph about the job and what is needed from the person who joins us.\n\n').repeat(150);
   await p.fill('.jd-import textarea',long); await p.click('[data-jd-act=read]'); await p.waitForSelector('.cv-found',{timeout:10000});
   t('D: the description fits the 8,000 character limit and the company is told',await p.evaluate(()=>APP.jobNewDraft.description.length<=8000&&/shortened/.test(document.querySelector('.cv-found').textContent)));
   await p.context().close(); }
@@ -112,7 +112,7 @@ const sql=async(s,a)=>(await be.db.query(s,a)).rows;
   await p.click('#jd-slot-admin [data-jd-act=read]'); await p.waitForFunction(()=>/Added/.test((document.querySelector('#jd-slot-admin')||{}).textContent||''),null,{timeout:10000});
   t('E: sent as an admin read',p.posts.length===1&&p.posts[0].body.kind==='admin'&&!/careers\.acme\.com/.test(p.posts[0].body.text));
   const list=JSON.parse(await p.inputValue('#imp-text'));
-  t('E: one role in the list with employer from the ad, the link and source typed, skills, and the cleaned text',list.length===1&&list[0].extEmployer==='Acme Bank'&&list[0].applyUrl==='https://careers.acme.com/job/77'&&list[0].extSource==='Recruiter / agency posting'&&list[0].requires.length===4&&list[0].requires[3].nice===true&&list[0].requires[1].orPrev===true&&list[0].requires[0].minProjects===3&&list[0].country==='ae'&&list[0].city==='Dubai'&&list[0].employmentType==='Full-time'&&!/@|\+971|https?:/.test(list[0].description),list[0]);
+  t('E: one job in the list with employer from the ad, the link and source typed, skills, and the cleaned text',list.length===1&&list[0].extEmployer==='Acme Bank'&&list[0].applyUrl==='https://careers.acme.com/job/77'&&list[0].extSource==='Recruiter / agency posting'&&list[0].requires.length===4&&list[0].requires[3].nice===true&&list[0].requires[1].orPrev===true&&list[0].requires[0].minProjects===3&&list[0].country==='ae'&&list[0].city==='Dubai'&&list[0].employmentType==='Full-time'&&!/@|\+971|https?:/.test(list[0].description),list[0]);
   t('E: the admin row keeps both the required language and the "plus" language',JSON.stringify(list[0].languages)==='["English"]'&&JSON.stringify(list[0].preferredLangs)==='["Arabic"]',[list[0].languages,list[0].preferredLangs]);
   t('E: the usual check ran: ready to import',/ready to import/.test(await p.textContent('.adm-main'))&&await p.locator('[data-action=adm-imp-run]').count()===1,await p.textContent('.adm-main'));
   await p.fill('#jd-slot-admin textarea',AD); await p.fill('[data-jd-admin=url]','https://careers.acme.com/job/78'); await p.click('#jd-slot-admin [data-jd-act=read]');
@@ -125,7 +125,7 @@ const sql=async(s,a)=>(await be.db.query(s,a)).rows;
 
 
 /* ========== F. "Use a link": the company gives the link to one job on its careers page ========== */
-const LINKTEXT='About the role\nWe need a senior finance consultant for S/4HANA programmes in banking.\n\nWhat you bring\n- 8+ years in SAP FICO\n- English required\n\nContact jobs@acme.com or https://careers.acme.com/apply/77';
+const LINKTEXT='About the job\nWe need a senior finance consultant for S/4HANA programmes in banking.\n\nWhat you bring\n- 8+ years in SAP FICO\n- English required\n\nContact jobs@acme.com or https://careers.acme.com/apply/77';
 { const p=await page('emp',{answer:{status:200,body:{job:JOB,text:LINKTEXT}}}); await go(p,'#/e/jobs/new'); await p.waitForSelector('.jd-import textarea',{timeout:8000});
   t('F: two ways: "Paste the text" is selected, "Use a link" is next to it',await p.evaluate(()=>{ const a=document.querySelector('[data-jd-act=mode-text]'),b=document.querySelector('[data-jd-act=mode-link]'); return !!a&&!!b&&a.getAttribute('aria-pressed')==='true'&&b.getAttribute('aria-pressed')==='false'&&/Paste the text/.test(a.textContent)&&/Use a link/.test(b.textContent); }));
   await p.fill('input[name=title]','My linked title');
@@ -146,11 +146,11 @@ const LINKTEXT='About the role\nWe need a senior finance consultant for S/4HANA 
   t('F: four SAP skills, one of them nice-to-have, seniority and years',await p.evaluate(()=>{ const d=APP.jobNewDraft; return d.requires.length===4&&d.requires[3].nice===true&&d.level==='Senior'&&d.minExp===8; }));
   await p.evaluate(()=>APP.jobGoStep(3)); await p.waitForTimeout(300);
   const desc=await p.evaluate(()=>document.querySelector('textarea[name=description]').value);
-  t('F: the description is the job text from the link, line breaks kept, contact details and links removed',/About the role\nWe need a senior finance consultant/.test(desc)&&/What you bring\n- 8\+ years/.test(desc)&&!/@|https?:|careers\.acme/.test(desc),desc);
+  t('F: the description is the job text from the link, line breaks kept, contact details and links removed',/About the job\nWe need a senior finance consultant/.test(desc)&&/What you bring\n- 8\+ years/.test(desc)&&!/@|https?:|careers\.acme/.test(desc),desc);
   t('F: the link is NOT turned into an apply link: candidates still apply on Arnour',await p.evaluate(()=>!APP.jobNewDraft.applyUrl));
   await p.evaluate(()=>document.querySelector('form[data-form=job-post]').requestSubmit()); await p.waitForFunction(()=>/^#\/e\/jobs\/j/.test(location.hash),null,{timeout:8000}); await p.waitForTimeout(800);
   const rows=await sql(`select status,data from jobs where data->>'title'='My linked title'`);
-  t('F: saved as the company checked it, with no link stored anywhere in the role',rows.length===1&&rows[0].data.requires.length===4&&!rows[0].data.applyUrl&&JSON.stringify(rows[0].data).indexOf('careers.acme.com')===-1,rows[0]&&Object.keys(rows[0].data));
+  t('F: saved as the company checked it, with no link stored anywhere in the job',rows.length===1&&rows[0].data.requires.length===4&&!rows[0].data.applyUrl&&JSON.stringify(rows[0].data).indexOf('careers.acme.com')===-1,rows[0]&&Object.keys(rows[0].data));
   t('F: no page errors',p.errors.length===0,p.errors); await p.context().close(); }
 
 { /* Enter key, an http link, and the "save as draft" path stay normal */

@@ -97,7 +97,7 @@
     const ext = {};
     res.roles.forEach(r => { const j = r.obj; if (j.external && j.extEmployer && scoreOf([[j.extEmployer, 3]], ws)) { const k = norm(j.extEmployer); (ext[k] = ext[k] || { name: j.extEmployer, n: 0 }).n++; } });
     Object.keys(ext).forEach(k => res.companies.push({ kind: 'companies', id: 'ext:' + k, score: scoreOf([[ext[k].name, 3]], ws), title: ext[k].name,
-      sub: 'Hiring through its own career site · ' + ext[k].n + ' job' + (ext[k].n > 1 ? 's' : '') + ' on Arnour', href: '#/search?q=' + encodeURIComponent(ext[k].name) + '&t=jobs', external: true, industry: '', products: [] }));
+      sub: 'Hiring through its own career site · ' + ext[k].n + ' job' + (ext[k].n > 1 ? 's' : '') + ' on Arnour', href: '#/search?q=' + encodeURIComponent(ext[k].name) + '&t=roles', external: true, industry: '', products: [] }));
     /* community */
     const comm = (x, kind) => {
       const sc = scoreOf([[x.title, 3], [x.productId ? APP.productShort(x.productId) + ' ' + (x.moduleId ? APP.skillName(x.productId, x.moduleId) : '') : APP.topicName ? APP.topicName(x.topic) : '', 1.5],
