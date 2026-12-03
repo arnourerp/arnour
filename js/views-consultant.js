@@ -21,7 +21,7 @@ APP.views['c-dash'] = function () {
   const matches = APP.jobsForConsultant(c).filter(m => m.score >= 40 || isInv(m)).sort((a, b) => (isInv(b) - isInv(a)) || (b.score - a.score)).slice(0, 5);
   const feed = matches.length
     ? matches.map(m => APP.jobCard(m.job, m.score, APP.jobActionButtons(m.job))).join('')
-    : '<div class="card empty">No roles reach a 40% match yet. Add more SAP skills and projects to your profile, or <a class="link" href="#/c/jobs">browse all open roles</a>.</div>';
+    : '<div class="card empty">No jobs reach a 40% match yet. Add more SAP skills and projects to your profile, or <a class="link" href="#/c/jobs">browse all open jobs</a>.</div>';
 
   const feedCards = matches.map(m => APP.jobCard(m.job, m.score, APP.jobActionButtons(m.job)));
   const cblock = APP.communityBlockHtml('consultant');
@@ -87,8 +87,8 @@ APP.views['c-dash'] = function () {
     (recentNotifs ? '<div class="card"><div class="card-h">Recent activity <button class="link" data-action="toggle-notif">All →</button></div>' + recentNotifs + '</div>' : '') +
     '</aside>' +
     '<section>' +
-    '<div class="feed-head"><h2>Your smart feed</h2><a class="link" href="#/c/jobs">See all roles →</a></div>' +
-    '<p class="muted small feed-note">' + APP.icon('spark', 13) + ' Auto-ranked against your skills' + (topSkills.length ? ' — ' + APP.h(topSkills.slice(0, 3).join(', ')) + (topSkills.length > 3 ? ' +' + (topSkills.length - 3) + ' more' : '') : '') + '. Roles that don\'t fit rank to the bottom.</p>' +
+    '<div class="feed-head"><h2>Your smart feed</h2><a class="link" href="#/c/jobs">See all jobs →</a></div>' +
+    '<p class="muted small feed-note">' + APP.icon('spark', 13) + ' Auto-ranked against your skills' + (topSkills.length ? ' — ' + APP.h(topSkills.slice(0, 3).join(', ')) + (topSkills.length > 3 ? ' +' + (topSkills.length - 3) + ' more' : '') : '') + '. Jobs that don\'t fit rank to the bottom.</p>' +
     feedWithBlock +
     '</section></div>';
 };
@@ -358,9 +358,9 @@ APP.jobFilterPanelHtml = function (f, active, nShown) {
     APP.tfSection('jloc', 'Location & work style', cnt('jloc'), false, locBody) +
     APP.tfSection('jind', 'Industry', cnt('jind'), false, chips('industries', APP.industries)) +
     APP.tfSection('jreq', 'Certification & language', cnt('jreq'), false, reqBody) +
-    APP.tfSection('jemp', 'Who is hiring', cnt('jemp'), false, '<div class="field">' + chips('direct', [{ id: 'yes', name: 'Direct employers only' }], true) + '<p class="field-hint">Hides roles posted by SI/Partners and recruiters.</p></div>') +
+    APP.tfSection('jemp', 'Who is hiring', cnt('jemp'), false, '<div class="field">' + chips('direct', [{ id: 'yes', name: 'Direct employers only' }], true) + '<p class="field-hint">Hides jobs posted by SI/Partners and recruiters.</p></div>') +
     APP.tfSection('jposted', 'Date posted', cnt('jposted'), false, postedBody) +
-    APP.tfFootHtml('Show ' + nShown + ' role' + (nShown === 1 ? '' : 's')) +
+    APP.tfFootHtml('Show ' + nShown + ' job' + (nShown === 1 ? '' : 's')) +
     '</form>';
 };
 
@@ -370,12 +370,12 @@ APP.jobSearchHtml = function (o) {
   const active = APP.jobActiveFilters(f);
   const n = o.total === undefined ? o.items.length : o.total === null ? '…' : o.total; /* paged mode: the total comes from the database */
   const sortSel = o.canSort
-    ? '<label class="rb-sort"><span>Sort</span><select name="sort" class="input rb-sort-sel" aria-label="Sort roles"><option value="match"' + (f.sort !== 'newest' ? ' selected' : '') + '>Best match</option><option value="newest"' + (f.sort === 'newest' ? ' selected' : '') + '>Newest</option></select></label>' : '';
+    ? '<label class="rb-sort"><span>Sort</span><select name="sort" class="input rb-sort-sel" aria-label="Sort jobs"><option value="match"' + (f.sort !== 'newest' ? ' selected' : '') + '>Best match</option><option value="newest"' + (f.sort === 'newest' ? ' selected' : '') + '>Newest</option></select></label>' : '';
   const bar =
     '<form data-form="job-q" class="results-bar">' +
-    '<div class="rb-search"><span class="nav-search-ico">' + APP.icon('search') + '</span>' + active.filter(a => ['product', 'module', 'country'].indexOf(a[0]) !== -1).map(a => '<button type="button" class="chip chip-on rb-chip" data-action="filter-remove" data-key="' + a[0] + '" data-value="' + APP.h(a[1]) + '" aria-label="Remove filter ' + APP.h(a[2]) + '">' + APP.h(a[2].split(a[0] === 'product' ? ' / ' : ' (')[0]) + ' <span aria-hidden="true">✕</span></button>').join('') + '<input name="q" type="search" value="' + APP.h(f.q) + '" placeholder="Search title, company or SAP module…" aria-label="Search roles"><button type="submit" class="btn btn-primary btn-sm">Search</button></div>' +
+    '<div class="rb-search"><span class="nav-search-ico">' + APP.icon('search') + '</span>' + active.filter(a => ['product', 'module', 'country'].indexOf(a[0]) !== -1).map(a => '<button type="button" class="chip chip-on rb-chip" data-action="filter-remove" data-key="' + a[0] + '" data-value="' + APP.h(a[1]) + '" aria-label="Remove filter ' + APP.h(a[2]) + '">' + APP.h(a[2].split(a[0] === 'product' ? ' / ' : ' (')[0]) + ' <span aria-hidden="true">✕</span></button>').join('') + '<input name="q" type="search" value="' + APP.h(f.q) + '" placeholder="Search title, company or SAP module…" aria-label="Search jobs"><button type="submit" class="btn btn-primary btn-sm">Search</button></div>' +
     '<div class="rb-row"><button type="button" class="btn btn-outline btn-sm tf-mobile-btn" data-action="tf-toggle" aria-controls="tf-panel" aria-expanded="' + (APP.state.tfMobile ? 'true' : 'false') + '">Filters' + (active.length ? ' (' + active.length + ')' : '') + '</button>' +
-    '<span class="rb-count" role="status" aria-live="polite"><strong>' + n + '</strong> open role' + (n === 1 ? '' : 's') + (o.ranked ? ' · ranked by fit with your profile' : '') + '</span>' +
+    '<span class="rb-count" role="status" aria-live="polite"><strong>' + n + '</strong> open job' + (n === 1 ? '' : 's') + (o.ranked ? ' · ranked by fit with your profile' : '') + '</span>' +
     '<span class="grow"></span><button type="button" class="btn btn-ghost btn-sm rb-share" data-action="share-search" aria-label="Share this search" title="Share this search">' + APP.shareIcon('native', 16) + ' Share</button>' + sortSel + '</div></form>';
   const rest = active.filter(a => ['product', 'module', 'country'].indexOf(a[0]) === -1);
   const chipsBar = rest.length
@@ -385,7 +385,7 @@ APP.jobSearchHtml = function (o) {
   return (o.head || '') +
     '<div class="search-layout">' + APP.jobFilterPanelHtml(f, active, n) +
     '<section>' + bar + chipsBar + (o.notice || '') +
-    '<div id="tf-results">' + (o.cards || APP.emptyStateHtml({ icon: 'search', title: 'No SAP roles match these criteria', text: 'Try removing a filter or widening the region.', action: 'filters-reset', actionLabel: 'Reset all filters', extra: o.emptyExtra || '' })) + '</div>' +
+    '<div id="tf-results">' + (o.cards || APP.emptyStateHtml({ icon: 'search', title: 'No SAP jobs match these criteria', text: 'Try removing a filter or widening the region.', action: 'filters-reset', actionLabel: 'Reset all filters', extra: o.emptyExtra || '' })) + '</div>' +
     '</section></div>';
 };
 
@@ -396,7 +396,7 @@ APP.jobsSwitchHtml = function (active) {
   const nSaved = (c.savedJobIds || []).filter(id => APP.job(id)).length;
   const w = APP.waitingForMe();
   const t = (id, href, label, n, alert) => '<a role="tab" aria-selected="' + (active === id) + '" class="seg-tab' + (active === id ? ' on' : '') + '" href="' + href + '">' + label + (n ? ' <span class="seg-n' + (alert ? ' seg-alert' : '') + '">' + n + '</span>' : '') + '</a>';
-  return '<div class="seg-tabs jobs-switch" role="tablist" aria-label="Jobs">' + t('find', '#/c/jobs', 'Find roles') + t('applied', '#/c/applied', 'Applied', nApplied) + t('saved', '#/c/saved', 'Saved', nSaved) + t('intros', '#/c/intros', 'Invitations', w, true) + '</div>';
+  return '<div class="seg-tabs jobs-switch" role="tablist" aria-label="Jobs">' + t('find', '#/c/jobs', 'Find jobs') + t('applied', '#/c/applied', 'Applied', nApplied) + t('saved', '#/c/saved', 'Saved', nSaved) + t('intros', '#/c/intros', 'Invitations', w, true) + '</div>';
 };
 
 APP.views['c-jobs'] = function () {
@@ -412,7 +412,7 @@ APP.views['c-jobs'] = function () {
   if (!pg) items.sort(byNew ? (a, b) => b.job.postedTs - a.job.postedTs : (a, b) => b.score - a.score);
   const hid = APP.hiddenJobsInfo(c);
   const nApplied = Object.values(APP.db.jobs).filter(j => (j.applicants || []).indexOf(c.id) !== -1).length;
-  const notice = hid.n ? '<div class="card hidden-note">' + APP.icon('spark', 14) + ' <span><strong>' + hid.n + ' more role' + (hid.n === 1 ? ' is' : 's are') + ' hidden</strong> because ' + (hid.lang ? 'they require a language that isn’t on your profile' : '') + (hid.lang && hid.cert ? ' or ' : '') + (hid.cert ? 'they require an SAP certification you haven’t added' : '') + '. <a class="link" href="#/c/profile">Update your profile</a> to see them.</span></div>' : '';
+  const notice = hid.n ? '<div class="card hidden-note">' + APP.icon('spark', 14) + ' <span><strong>' + hid.n + ' more job' + (hid.n === 1 ? ' is' : 's are') + ' hidden</strong> because ' + (hid.lang ? 'they require a language that isn’t on your profile' : '') + (hid.lang && hid.cert ? ' or ' : '') + (hid.cert ? 'they require an SAP certification you haven’t added' : '') + '. <a class="link" href="#/c/profile">Update your profile</a> to see them.</span></div>' : '';
   const prev = APP.state.jobsPrevSeen || 0;
   const nNew = items.filter(m => m.score >= 75 && (m.job.postedTs || 0) > prev && (m.job.applicants || []).indexOf(c.id) === -1).length;
   const nInv = APP.openInvitesFor().length, nIntro = APP.pendingIntrosFor();
@@ -441,17 +441,17 @@ APP.views['c-saved'] = function () {
   let body;
   if (tab === 'intros') {
     const inv = APP.openInvitesFor();
-    body = (inv.length ? '<div class="feed-head"><h3>Invited to apply (' + inv.length + ')</h3></div><p class="muted small">Companies that invited you. Apply when the role looks right.</p>' + inv.map(j => APP.jobCard(j, APP.matchScore(c, j), APP.jobActionButtons(j))).join('') +
+    body = (inv.length ? '<div class="feed-head"><h3>Invited to apply (' + inv.length + ')</h3></div><p class="muted small">Companies that invited you. Apply when the job looks right.</p>' + inv.map(j => APP.jobCard(j, APP.matchScore(c, j), APP.jobActionButtons(j))).join('') +
       '<div class="feed-head mt16"><h3>Introductions</h3></div>' : '') + APP.introsPageHtml(true);
   } else if (tab === 'saved') {
     body = saved.length ? saved.map(j => APP.jobCard(j, APP.matchScore(c, j), APP.jobActionButtons(j))).join('')
-      : '<div class="card empty">Nothing saved yet — use “☆ Save” on any role to park it here.</div>';
+      : '<div class="card empty">Nothing saved yet — use “☆ Save” on any job to park it here.</div>';
   } else {
     body = applied.length ? applied.map(j => {
       const st = APP.appProgressHtml(j, c.id);
       return APP.jobCard(j, APP.matchScore(c, j), st + (j.status === 'open' ? '<button class="btn btn-outline btn-sm" data-action="withdraw" data-id="' + j.id + '">Withdraw</button>' : ''));
     }).join('')
-      : '<div class="card empty">No applications yet — your best matches are waiting. <a class="link" href="#/c/jobs">Browse roles</a></div>';
+      : '<div class="card empty">No applications yet — your best matches are waiting. <a class="link" href="#/c/jobs">Browse jobs</a></div>';
   }
   return '<div class="narrow">' +
     '<div class="crumb"><a class="link" href="#/c/dashboard">← Dashboard</a></div>' +
@@ -562,7 +562,7 @@ APP.inboxPanelHtml = function (activeId) {
     const cv = x.cv, un = unreadOf(cv), g = groupOf(cv.lastTs);
     const head = g !== lastG ? '<div class="ci-group">' + g + '</div>' : '';
     lastG = g;
-    const roleLine = x.role ? '<span class="ci-role">' + APP.h(x.role.job.title) + ' · ' + (x.role.closed ? 'Role closed' : x.role.state) + '</span>' : '';
+    const roleLine = x.role ? '<span class="ci-role">' + APP.h(x.role.job.title) + ' · ' + (x.role.closed ? 'Job closed' : x.role.state) + '</span>' : '';
     return head + '<button type="button" class="conv-item' + (activeId === cv.id ? ' active' : '') + (un ? ' unread' : '') + '" data-action="open-conv" data-id="' + cv.id + '">' +
       x.cp.avatar +
       '<span class="ci-body"><span class="ci-top"><b class="ci-name">' + APP.h(x.cp.name) + '</b><time>' + (cv.lastTs ? APP.shortTime(cv.lastTs) : '') + '</time></span>' +
@@ -571,13 +571,13 @@ APP.inboxPanelHtml = function (activeId) {
   }).join('');
 
   const empty = !all.length && !pend.length
-    ? '<div class="empty small">No conversations yet — ' + (isC ? 'apply to a role and the company can reply here.' : 'message a professional or invite one to apply.') + '</div>'
+    ? '<div class="empty small">No conversations yet — ' + (isC ? 'apply to a job and the company can reply here.' : 'message a professional or invite one to apply.') + '</div>'
     : (!rows.length && !introHtml ? '<div class="empty small">Nothing matches' + (q ? ' “' + APP.h(st.q) + '”' : ' this filter') + '. <button type="button" class="link" data-action="inbox-clear">Clear filters</button></div>' : '');
 
   const chip = (id, label) => '<button type="button" class="chip' + (st.f === id ? ' chip-on' : '') + '" aria-pressed="' + (st.f === id) + '" data-action="inbox-filter" data-f="' + id + '">' + label + '</button>';
-  const tools = '<div class="conv-tools"><div class="search-box">' + APP.icon('search', 15) + '<input type="search" class="input" data-inbox-q placeholder="Search people, roles, messages" aria-label="Search messages" value="' + APP.h(st.q || '') + '"></div>' +
+  const tools = '<div class="conv-tools"><div class="search-box">' + APP.icon('search', 15) + '<input type="search" class="input" data-inbox-q placeholder="Search people, jobs, messages" aria-label="Search messages" value="' + APP.h(st.q || '') + '"></div>' +
     '<div class="conv-chips">' + chip('all', 'All') + chip('unread', 'Unread' + (nUnread ? ' (' + nUnread + ')' : '')) +
-    (roleOpts.length > 1 ? '<select class="input" data-inbox-role aria-label="Filter by role"><option value="">All roles</option>' + roleOpts.map(r => '<option value="' + r.id + '"' + (st.role === r.id ? ' selected' : '') + '>' + APP.h(r.title) + '</option>').join('') + '</select>' : '') + '</div></div>';
+    (roleOpts.length > 1 ? '<select class="input" data-inbox-role aria-label="Filter by job"><option value="">All jobs</option>' + roleOpts.map(r => '<option value="' + r.id + '"' + (st.role === r.id ? ' selected' : '') + '>' + APP.h(r.title) + '</option>').join('') + '</select>' : '') + '</div></div>';
   return { tools: tools, body: introHtml + listHtml + empty, count: all.length };
 };
 APP.inboxRefresh = function () {
@@ -663,8 +663,8 @@ APP.msgLayout = function (convId) {
       const j = role.job, score = !isC ? APP.matchScore(cand, j) : null, b = score != null ? APP.matchBand(score) : null;
       const canInvite = !isC && !role.applied && !role.invited && !role.closed;
       roleBar = '<div class="chat-role"><div class="cr-main"><small class="muted">About</small><a class="cr-title" href="' + (isC ? '#/job/' : '#/e/jobs/') + j.id + '">' + APP.h(j.title) + '</a>' +
-        '<span class="pill ' + (role.closed ? 'muted-pill' : 'inv') + '">' + (role.closed ? 'Role closed' : role.state) + '</span></div>' +
-        '<div class="cr-acts">' + (b ? '<span class="match ' + b.cls + '" title="Match with this role">' + score + '% match</span>' : '') +
+        '<span class="pill ' + (role.closed ? 'muted-pill' : 'inv') + '">' + (role.closed ? 'Job closed' : role.state) + '</span></div>' +
+        '<div class="cr-acts">' + (b ? '<span class="match ' + b.cls + '" title="Match with this job">' + score + '% match</span>' : '') +
         (canInvite ? '<button type="button" class="btn btn-outline btn-sm" data-action="invite" data-cid="' + cand.id + '" data-jid="' + j.id + '">Invite to apply</button>' : '') + '</div></div>';
     }
     const chips = closed || team ? '' : peer

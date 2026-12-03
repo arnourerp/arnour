@@ -41,7 +41,7 @@ function system(L) {
     '- products: every SAP product the person has really worked with (ids). modules: only modules with clear hands-on evidence in the CV.',
     '- projects (per module): the number of different projects or engagements listed in the CV where that module was used. Count only what the CV shows. Use 0 when it cannot be told. Never guess high.',
     '- certified: true only when the CV states an SAP certification covering that module or product.',
-    '- years_sap_experience: whole years of SAP work from the earliest SAP role to the latest, using today\'s date for a current role. 0 if it cannot be told.',
+    '- years_sap_experience: whole years of SAP work from the earliest SAP job to the latest, using today\'s date for a current job. 0 if it cannot be told.',
     '- role_type: the ONE id that best matches the work actually done (not the job title alone).',
     '- industries: only industries the person worked in, from the list. specialties: up to 8 ids with real evidence. other_skills: up to 6 short tags for expertise that is not in the lists.',
     '- nationality only if the CV states it. country and city: where the person lives or works now, if stated (country in English). Never guess gender. Leave empty what is unknown.',

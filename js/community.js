@@ -283,7 +283,7 @@ APP.views['community-q'] = function (ctx) {
   let funnel = '';
   if (jobs.length) {
     const skillLabel = APP.productShort(q.productId) + (q.moduleId ? ' · ' + APP.skillName(q.productId, q.moduleId) : '');
-    const fhead = '<div class="feed-head mt16"><h3>Open roles for ' + APP.h(skillLabel) + '</h3></div>';
+    const fhead = '<div class="feed-head mt16"><h3>Open jobs for ' + APP.h(skillLabel) + '</h3></div>';
     if (s && s.role === 'consultant') {
       funnel = fhead + jobs.map(j => {
         const co = APP.company(j.companyId);
@@ -292,14 +292,14 @@ APP.views['community-q'] = function (ctx) {
           '<span class="grow"><strong>' + APP.h(j.title) + '</strong><small class="muted">' + APP.h(co ? co.name : '') + ' · ' + APP.h(APP.locText(j)) + ' · ' + APP.h(APP.fmtRange(j)) + '</small></span>' +
           '<span class="muted small">View →</span></button>';
       }).join('') +
-      '<button class="link" data-action="go-jobs-for-skill" data-product="' + q.productId + '" data-module="' + q.moduleId + '">See all matching roles →</button>';
+      '<button class="link" data-action="go-jobs-for-skill" data-product="' + q.productId + '" data-module="' + q.moduleId + '">See all matching jobs →</button>';
     } else if (s && s.role === 'employer') {
       funnel = fhead +
         '<div class="card"><p class="muted small">The community keeps asking about ' + APP.h(skillLabel) + ' — and companies are hiring for it right now. Get this expertise to see you first.</p>' +
-        '<button class="btn btn-primary btn-sm" data-action="go" data-href="#/e/jobs/new">' + APP.icon('plus', 14) + ' Post a role for this skill</button></div>';
+        '<button class="btn btn-primary btn-sm" data-action="go" data-href="#/e/jobs/new">' + APP.icon('plus', 14) + ' Post a job for this skill</button></div>';
     } else {
       funnel = fhead +
-        '<div class="card"><p class="muted small">Companies are actively hiring for ' + APP.h(skillLabel) + '. Create a free account to see the roles — or ask your question first.</p>' +
+        '<div class="card"><p class="muted small">Companies are actively hiring for ' + APP.h(skillLabel) + '. Create a free account to see the jobs — or ask your question first.</p>' +
         '<a class="btn btn-primary btn-sm" href="#/register">Join Arnour free</a></div>';
     }
   }

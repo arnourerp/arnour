@@ -6,7 +6,7 @@
 
 /* the Example role card (86% ring, must / nice rows): an illustration, not real data. Used on the home page, in the visitor popup and on the visitor role page. */
 APP.exampleMatchCardHtml = function () {
-  return '<div class="sap-example" role="img" aria-label="Example of a role card with an 86 percent match and a list of what fits and what is missing">' +
+  return '<div class="sap-example" role="img" aria-label="Example of a job card with an 86 percent match and a list of what fits and what is missing">' +
     '<span class="sap-ex-tag">Example</span>' +
     '<div class="sap-ex-top"><div class="sap-ex-title"><b>SAP Finance Consultant</b><small>Confidential company</small></div>' +
     '<div class="sap-ring" style="--p:86"><span>86%</span><small>Match</small></div></div>' +
@@ -37,12 +37,12 @@ APP.views.landing = function () {
 
   const cSteps = [
     ['Start from your CV', 'Upload a PDF or Word CV and the wizard fills in your products, modules and projects. You check every step.'],
-    ['Get matched, instantly', 'Every open role gets a match % with a breakdown, ranked for you — you only see work that fits your stack.'],
+    ['Get matched, instantly', 'Every open job gets a match % with a breakdown, ranked for you — you only see work that fits your stack.'],
     ['Reveal only when you choose', 'Companies see your skills, not your name. Share your name and CV in one click, after you accept an introduction.']
   ].map((s, i) => '<div class="step"><span class="step-num">' + (i + 1) + '</span><div><h4>' + APP.h(s[0]) + '</h4><p class="muted">' + APP.h(s[1]) + '</p></div></div>').join('');
 
   const eSteps = [
-    ['Post a role, or start from your job ad or link', 'Paste a job ad and Arnour drafts the brief. Require exact product and module combinations, location and experience. Stay confidential if you wish.'],
+    ['Post a job, or start from your job ad or link', 'Paste a job ad and Arnour drafts the brief. Require exact product and module combinations, location and experience. Stay confidential if you wish.'],
     ['Search and find partners', 'Headhunt by product, module, role type, location and availability. SAP Customers can also find SI/Partners by what their team delivers.'],
     ['Hire without the noise', 'Shortlist in minutes. Recruiters and partners hire for clients the same way, and every result already speaks your SAP language.']
   ].map((s, i) => '<div class="step"><span class="step-num">' + (i + 1) + '</span><div><h4>' + APP.h(s[0]) + '</h4><p class="muted">' + APP.h(s[1]) + '</p></div></div>').join('');
@@ -84,8 +84,8 @@ APP.views.landing = function () {
     '<section class="section mr-section" id="mutual-reveal"><div class="section-head center"><span class="mr-kicker">' + APP.icon('lock', 14) + ' Mutual Reveal</span>' +
     '<h2>Hidden until you both say yes</h2></div>' +
     '<div class="mr-flow">' +
-    stage(1, 'Hidden', 'The role, with a “Confidential company” label.', 'Skills, projects and headline. No name, photo or CV.', 'm1') +
-    stage(2, 'Introduction', 'Companies can ask to connect, and you can show interest in a role. Neither side is named yet.', 'You can ask a professional to connect and receive interest in your role. Still no names.', 'm2') +
+    stage(1, 'Hidden', 'The job, with a “Confidential company” label.', 'Skills, projects and headline. No name, photo or CV.', 'm1') +
+    stage(2, 'Introduction', 'Companies can ask to connect, and you can show interest in a job. Neither side is named yet.', 'You can ask a professional to connect and receive interest in your job. Still no names.', 'm2') +
     stage(3, 'Mutual Reveal', 'Accepting an introduction reveals both sides at once. You see the company name, website and contact.', 'Name, photo, LinkedIn and CV.', 'm3') +
     '</div></section>';
   /* "Built for the SAP ecosystem": profiles and roles are SAP product + module, and every pair gets a match %. The role card is an illustration (labelled Example), not real data. */
@@ -96,15 +96,15 @@ APP.views.landing = function () {
     '<section class="section sap-section" id="built-for-sap"><div class="section-head center"><span class="mr-kicker">' + APP.icon('spark', 14) + ' Smart matching</span>' +
     '<h2>Built for the SAP ecosystem</h2></div>' +
     '<div class="sap-grid"><div class="sap-points">' +
-    sapPoint('briefcase', 'Built on SAP products and modules', 'Every profile and role is described by product, module and projects delivered: ' + prods + ' SAP products and ' + mods + ' modules, plus certifications, role type and seniority.') +
-    sapPoint('spark', 'A match % on every role and professional', 'See how well a role fits your skills, or a professional fits your brief. Tap the percentage to see what matches and what is missing.') +
-    sapPoint('check', 'Must-haves and nice-to-haves', 'A missed must-have is flagged and caps the score. Nice-to-haves add to it, and never hide a role.') +
+    sapPoint('briefcase', 'Built on SAP products and modules', 'Every profile and job is described by product, module and projects delivered: ' + prods + ' SAP products and ' + mods + ' modules, plus certifications, role type and seniority.') +
+    sapPoint('spark', 'A match % on every job and professional', 'See how well a job fits your skills, or a professional fits your brief. Tap the percentage to see what matches and what is missing.') +
+    sapPoint('check', 'Must-haves and nice-to-haves', 'A missed must-have is flagged and caps the score. Nice-to-haves add to it, and never hide a job.') +
     '</div>' + sapExample + '</div></section>';
   /* on a first visit the page is drawn before the data arrives: leave out the numbers that come from the database until then */
   const dataReady = !(APP.backend && APP.backend.earlyHome);
   const liveRoles = APP.PAGED && APP.backend && APP.backend.openTotal != null ? APP.backend.openTotal : Object.values(APP.db.jobs).filter(j => j.status === 'open').length;
   const livePros = Object.keys(APP.db.consultants || {}).length;
-  return (APP.LIVE ? '' : '<div class="proto-banner" role="note">Prototype for customer validation: every company, profile and role is sample data.</div>') +
+  return (APP.LIVE ? '' : '<div class="proto-banner" role="note">Prototype for customer validation: every company, profile and job is sample data.</div>') +
     '<section class="hero">' +
     '<div class="hero-inner">' +
     '<h1>Find SAP jobs that match your <span class="hl">modules.</span></h1>' +
@@ -138,7 +138,7 @@ APP.views.notfound = function () {
   document.title = 'Page not found — Arnour';
   return '<div class="auth-wrap"><div class="card auth-card"><h1>We can\'t find that page</h1>' +
     '<p class="muted center">The link may be old or mistyped. Here is where most people go next:</p>' +
-    '<a class="btn btn-primary btn-block" href="#/jobs">Browse open roles</a>' +
+    '<a class="btn btn-primary btn-block" href="#/jobs">Browse open jobs</a>' +
     '<a class="btn btn-outline btn-block" href="#/community">Visit the community</a>' +
     (APP.db.session ? '<a class="btn btn-ghost btn-block" href="' + (APP.db.session.role === 'consultant' ? '#/c/dashboard' : '#/e/dashboard') + '">Back to my dashboard</a>' : '<a class="btn btn-ghost btn-block" href="#/">Back to the home page</a>') +
     '<p class="muted small center">Still stuck? <a href="mailto:contact@arnour.com">contact@arnour.com</a></p></div></div>';
@@ -190,7 +190,7 @@ APP.views.register = function () {
     '<button class="card role-card" data-action="go" data-href="#/onboard-e">' +
     '<span class="role-ico">' + APP.icon('building', 26) + '</span>' +
     '<h3>I\'m a company / recruiter</h3>' +
-    '<p class="muted">Create your company profile, headhunt with a powerful talent search, and post precise SAP roles.</p>' +
+    '<p class="muted">Create your company profile, headhunt with a powerful talent search, and post precise SAP jobs.</p>' +
     '<span class="role-cta">Create company profile →</span></button>' +
     '</div></div>';
 };
@@ -481,7 +481,7 @@ APP.views['wiz-e'] = function () {
       '</form>';
   } else if (step === 2) {
     body = '<form data-form="wiz-e" data-step="2">' +
-      APP.visCo(d, 'wizE', { after: ' You can change this any time, and per role.' }) +
+      APP.visCo(d, 'wizE', { after: ' You can change this any time, and per job.' }) +
       APP.wizNav2(2, 4) +
       '</form>';
   } else if (step === 3) {
@@ -537,7 +537,7 @@ APP.wizNav2 = function (step, total, last) {
 /* ------------------------------ public jobs board ------------------------------ */
 
 APP.views['jobs'] = function () {
-  document.title = 'Open SAP roles — Arnour';
+  document.title = 'Open SAP jobs — Arnour';
   const s = APP.db.session;
   const c = s && s.role === 'consultant' ? APP.consultant(s.consultantId) : null;
   const f = APP.state.jobFilters;
@@ -549,15 +549,15 @@ APP.views['jobs'] = function () {
   else list = list.slice().sort((a, b) => APP.matchScore(c, b) - APP.matchScore(c, a));
 
   const isAnon = !s;
-  const viewBtn = (j) => '<a class="btn btn-outline btn-sm" href="#/job/' + j.id + '">View role</a>';
+  const viewBtn = (j) => '<a class="btn btn-outline btn-sm" href="#/job/' + j.id + '">View job</a>';
   const cards = list.map(j => APP.jobCard(j, c ? APP.matchScore(c, j) : undefined, c ? APP.jobActionButtons(j, 'consultant') : viewBtn(j), '#/job/' + j.id)).join('');
   return APP.jobSearchHtml({
     items: list, canSort: !!c, ranked: pg ? pg.sort === 'match' : !!c, cards: cards + (pg ? APP.pagedFootHtml(pg) : ''), total: pg ? pg.total : undefined,
     emptyExtra: isAnon ? '<a class="btn btn-outline" href="#/register">Get matched when one is posted</a>' : '',
     head: APP.crumbHtml('#/', 'Home') +
-      '<h1 class="page-title">Open SAP roles</h1>' +
-      '<p class="muted small" style="margin:2px 0 12px">Browse every open role on Arnour — no login needed.</p>' +
-      (isAnon ? '<div class="signup-strip"><span>Sign up free to apply, save roles and message companies.</span><a class="btn btn-primary btn-sm" href="#/register">Join Arnour</a><a class="btn btn-ghost btn-sm" href="#/login">Sign in</a></div>' : '')
+      '<h1 class="page-title">Open SAP jobs</h1>' +
+      '<p class="muted small" style="margin:2px 0 12px">Browse every open job on Arnour — no login needed.</p>' +
+      (isAnon ? '<div class="signup-strip"><span>Sign up free to apply, save jobs and message companies.</span><a class="btn btn-primary btn-sm" href="#/register">Join Arnour</a><a class="btn btn-ghost btn-sm" href="#/login">Sign in</a></div>' : '')
   });
 };
 
@@ -672,11 +672,11 @@ APP.jobSections = function (job, me, opts) {
   const needText = APP.jobNeedsText && APP.jobNeedsText(job), B = APP.backend;
   if (needText && B && B.loadJobText) B.loadJobText(job.id);
   const descHtml = job.description
-    ? '<section class="jd-sec"><h2>About the role</h2>' + APP.longTextHtml(job.description) + '</section>'
+    ? '<section class="jd-sec"><h2>About the job</h2>' + APP.longTextHtml(job.description) + '</section>'
     : needText && B && B._textFail && B._textFail[job.id]
-      ? '<section class="jd-sec jd-text-fail"><h2>About the role</h2><p class="muted">The description could not be loaded. <button type="button" class="link-btn" data-action="job-text-retry" data-id="' + APP.h(job.id) + '">Try again</button></p></section>'
+      ? '<section class="jd-sec jd-text-fail"><h2>About the job</h2><p class="muted">The description could not be loaded. <button type="button" class="link-btn" data-action="job-text-retry" data-id="' + APP.h(job.id) + '">Try again</button></p></section>'
     : needText
-      ? '<section class="jd-sec jd-text-wait" aria-busy="true" style="min-height:' + Math.min(900, 60 + Math.ceil(job.descN / 95) * 26) + 'px"><h2>About the role</h2><p class="sr-only" role="status">Loading the description…</p>' +
+      ? '<section class="jd-sec jd-text-wait" aria-busy="true" style="min-height:' + Math.min(900, 60 + Math.ceil(job.descN / 95) * 26) + 'px"><h2>About the job</h2><p class="sr-only" role="status">Loading the description…</p>' +
         '<span class="skeleton skel-line sk-w90"></span><span class="skeleton skel-line sk-w70"></span><span class="skeleton skel-line sk-w90"></span><span class="skeleton skel-line sk-w40"></span></section>'
       : '';
 
@@ -694,9 +694,9 @@ APP.views['job-detail'] = function (ctx) {
       const again = function () { if (location.hash === '#/job/' + id) APP.render(); };
       if (APP.PAGED && B.loadJobs) B.loadJobs([id]).then(again, again); /* paged mode: fetch just this role */
       else B.refreshPublicNow().then(again);
-      return '<div class="empty">Loading the role…</div>';
+      return '<div class="empty">Loading the job…</div>';
     }
-    return '<div class="empty">Job not found — this role may no longer be listed.</div>';
+    return '<div class="empty">Job not found — this job may no longer be listed.</div>';
   }
   const co = APP.coFor(APP.company(job.companyId), job);
   const sess = APP.db.session;
@@ -714,12 +714,12 @@ APP.views['job-detail'] = function (ctx) {
   const secs = APP.jobSections(job, jdTab === 'post' || !hasTabs ? null : me);
   const descHtml = secs.desc, reqSection = secs.req, factsHtml = secs.facts;
   const tabBtn = (id, label) => '<button type="button" role="tab" aria-selected="' + (jdTab === id) + '" class="seg-tab' + (jdTab === id ? ' on' : '') + '" data-action="jd-tab" data-jid="' + job.id + '" data-tab="' + id + '">' + label + '</button>';
-  const tabsHtml = hasTabs ? '<div class="seg-tabs jd-tabs" role="tablist" aria-label="Role views">' + tabBtn('match', 'My match') + tabBtn('post', 'Job post') + '</div>' : '';
+  const tabsHtml = hasTabs ? '<div class="seg-tabs jd-tabs" role="tablist" aria-label="Job views">' + tabBtn('match', 'My match') + tabBtn('post', 'Job post') + '</div>' : '';
   const coHref = co && !co._anon ? (APP.authorHref(co.id) || ('#/company/' + co.id)) : '';
   const isExt = !!job.external;
   const extSec = '<section class="jd-sec"><h2>About this listing</h2><div class="job-co job-co-flat">' + APP.avatarHtml(job.extEmployer || 'Jobs', 'lg') +
     '<div class="grow"><strong>' + E(job.extEmployer || 'The employer') + '</strong><small class="muted">External listing' + (job.extSource ? ' · via ' + E(job.extSource) : '') + '</small></div></div>' +
-    '<p class="muted small" style="margin:10px 0 0">Arnour lists this role to help you find it. ' + E(job.extEmployer || 'The employer') + ' is not an Arnour member, and you apply on their own site.</p></section>';
+    '<p class="muted small" style="margin:10px 0 0">Arnour lists this job to help you find it. ' + E(job.extEmployer || 'The employer') + ' is not an Arnour member, and you apply on their own site.</p></section>';
   const coSec = isExt ? extSec : !co ? '' : co._anon
     ? '<section class="jd-sec"><h2>About the company</h2><div class="job-co job-co-flat">' + APP.avatarHtml(co.name, 'lg', false, co.logo) +
       '<div class="grow"><strong>Confidential company</strong><small class="muted">' + E(co.industry) + ' · ' + E(APP.countryName(co.country) || APP.locText(co)) + '</small></div></div>' +
@@ -749,7 +749,7 @@ APP.views['job-detail'] = function (ctx) {
         '<div class="btn-row"><button class="btn btn-outline btn-sm" data-action="withdraw" data-id="' + job.id + '">Withdraw</button>' +
         '<button class="btn btn-outline btn-sm" data-action="start-chat" data-eid="' + job.companyId + '" data-jid="' + job.id + '">' + APP.icon('clip', 14) + ' Message</button></div>';
     } else if (!open) {
-      act = '<div class="jd-applied closed">This role is closed</div><div class="btn-row"><button class="btn btn-ghost btn-sm" data-action="toggle-save" data-id="' + job.id + '">' + (APP.isSavedJob(job.id) ? '★ Saved' : '☆ Save') + '</button></div>';
+      act = '<div class="jd-applied closed">This job is closed</div><div class="btn-row"><button class="btn btn-ghost btn-sm" data-action="toggle-save" data-id="' + job.id + '">' + (APP.isSavedJob(job.id) ? '★ Saved' : '☆ Save') + '</button></div>';
     } else {
       const ext = APP.safeApplyUrl(job), opened = !!(APP.state.extOpened && APP.state.extOpened[job.id]);
       act = (ext
@@ -761,7 +761,7 @@ APP.views['job-detail'] = function (ctx) {
         (isExt ? '' : '<button class="btn btn-outline btn-sm" data-action="start-chat" data-eid="' + job.companyId + '" data-jid="' + job.id + '">' + APP.icon('clip', 14) + ' Message</button>') + '</div>';
     }
     side = '<aside class="jd-side"><div class="card jd-act">' + act + '</div>' +
-      (jdTab === 'post' ? '' : !APP.profileReady(me) ? '<div class="card jd-match jd-match-incomplete" id="jd-match"><h2>Your match</h2><p class="muted">Add your SAP skills to see how well you fit this role, what matches and what to check, before you apply.</p>' + APP.exampleMatchCardHtml() + '<button type="button" class="btn btn-primary btn-block" data-action="finish-profile" data-where="job" data-sec="skills">' + APP.icon('spark', 15) + ' Add my SAP skills</button></div>' : '<div class="card jd-match" id="jd-match"><h2>Your match</h2>' +
+      (jdTab === 'post' ? '' : !APP.profileReady(me) ? '<div class="card jd-match jd-match-incomplete" id="jd-match"><h2>Your match</h2><p class="muted">Add your SAP skills to see how well you fit this job, what matches and what to check, before you apply.</p>' + APP.exampleMatchCardHtml() + '<button type="button" class="btn btn-primary btn-block" data-action="finish-profile" data-where="job" data-sec="skills">' + APP.icon('spark', 15) + ' Add my SAP skills</button></div>' : '<div class="card jd-match" id="jd-match"><h2>Your match</h2>' +
       '<div class="mb-score"><strong>' + d.score + '%</strong><span class="match ' + b.cls + '">' + b.label + ' match</span></div>' +
       '<div class="jd-big-bar"><span class="' + b.cls + '" style="width:' + Math.max(2, Math.min(100, d.score)) + '%"></span></div>' +
       (why.length ? '<h4>Why it fits</h4><div class="chip-wrap">' + why.map(t => '<span class="chip">' + E(t) + '</span>').join('') + '</div>' : '') +
@@ -773,20 +773,20 @@ APP.views['job-detail'] = function (ctx) {
     /* visitor: Apply and Save open the "see your own match" popup (action match-gate); the match card is the Example card */
     side = '<aside class="jd-side"><div class="card jd-act">' +
       (open ? '<button type="button" class="btn btn-primary jd-apply" data-action="match-gate" data-where="apply" data-id="' + job.id + '">Sign up to apply</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-action="match-gate" data-where="save" data-id="' + job.id + '">☆ Save</button>' : '<div class="jd-applied closed">This role is closed</div>') +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="match-gate" data-where="save" data-id="' + job.id + '">☆ Save</button>' : '<div class="jd-applied closed">This job is closed</div>') +
       '<div class="btn-row"><a class="btn btn-ghost btn-sm" href="#/login" data-action="remember-job" data-id="' + job.id + '">Sign in</a></div></div>' +
-      '<div class="card jd-match jd-match-anon"><h2>Your match</h2><p class="muted">Every role gets a match % from your profile. Create a free profile to see how well you fit this one, what matches and what to check, before you apply.</p>' +
+      '<div class="card jd-match jd-match-anon"><h2>Your match</h2><p class="muted">Every job gets a match % from your profile. Create a free profile to see how well you fit this one, what matches and what to check, before you apply.</p>' +
       APP.exampleMatchCardHtml() +
       '<a class="btn btn-primary btn-sm" href="#/register" data-action="remember-job" data-id="' + job.id + '">Create my profile</a></div></aside>';
   }
 
   return '<div class="jd' + (side ? '' : ' jd-one') + '">' +
-    APP.crumbHtml(APP.db.session && APP.db.session.role === 'consultant' ? '#/c/jobs' : '#/jobs', 'All open roles') +
+    APP.crumbHtml(APP.db.session && APP.db.session.role === 'consultant' ? '#/c/jobs' : '#/jobs', 'All open jobs') +
     '<header class="jd-head card">' +
     (isExt ? '<span class="jd-co">' + APP.avatarHtml(job.extEmployer || 'Jobs', 'sm') + '<span>' + E(job.extEmployer || '') + '</span><span class="pill ext-badge">External listing' + (job.extSource ? ' · via ' + E(job.extSource) : '') + '</span></span>' : co ? (co._anon ? '<span class="jd-co">' + APP.avatarHtml(co.name, 'sm') + '<span>Confidential company</span></span>' : '<a class="jd-co" href="' + E(coHref) + '">' + APP.avatarHtml(co.name, 'sm', false, co.logo) + '<span>' + E(co.name) + '</span></a>') : '') +
     (APP.jobPosterType(job) ? '<p class="jd-poster">' + APP.coTypeBadgeOf(APP.jobPosterType(job)) + ' <span class="muted small">' + APP.h(APP.coTypeById[APP.jobPosterType(job)].hint) + '</span></p>' : '') +
     '<h1 class="jd-title">' + E(job.title) + APP.samplePill(job) + (isDraft ? ' <span class="pill muted-pill">' + APP.draftWord() + '</span>' : !open ? ' <span class="pill muted-pill">Closed</span>' : '') + '</h1>' +
-    (APP.LIVE && job.sample ? '<p class="sample-note">Sample role, for illustration. Applications to sample roles are not sent to a real company.</p>' : '') +
+    (APP.LIVE && job.sample ? '<p class="sample-note">Sample job, for illustration. Applications to sample jobs are not sent to a real company.</p>' : '') +
     (APP.modTools ? APP.modTools('job', job.id, !!(job.mine || (APP.db.session && job.companyId === APP.db.session.companyId)), true) : '') +
     '<div class="job-meta">' +
     '<span>' + APP.icon('briefcase') + E(job.employmentType) + '</span>' +
@@ -796,7 +796,7 @@ APP.views['job-detail'] = function (ctx) {
     '</div></header>' +
     '<div class="jd-grid"><div class="jd-main card">' + tabsHtml +
     descHtml + reqSection +
-    (factsHtml ? '<section class="jd-sec"><h2>Role details</h2><dl class="jd-facts">' + factsHtml + '</dl></section>' : '') +
+    (factsHtml ? '<section class="jd-sec"><h2>Job details</h2><dl class="jd-facts">' + factsHtml + '</dl></section>' : '') +
     coSec + share +
     '</div>' + side + '</div></div>';
 };
@@ -870,8 +870,8 @@ APP.views['company-public'] = function (ctx) {
   if (!co) return '<div class="empty">Company not found.</div>';
   if (co.anon && !APP.canSeeCompany(co)) {
     document.title = 'Confidential company · Arnour';
-    return '<div class="narrow">' + APP.crumbHtml(APP.db.session && APP.db.session.role === 'consultant' ? '#/c/jobs' : '#/jobs', 'Open roles') + '<div class="card empty anon-empty">' + APP.icon('lock', 28) +
-      '<h3>This company is confidential</h3><p class="muted">This company uses Mutual Reveal: its name is shared only after it accepts an introduction with a professional.</p><a class="btn btn-outline btn-sm" href="#/jobs">Browse open roles</a></div></div>';
+    return '<div class="narrow">' + APP.crumbHtml(APP.db.session && APP.db.session.role === 'consultant' ? '#/c/jobs' : '#/jobs', 'Open jobs') + '<div class="card empty anon-empty">' + APP.icon('lock', 28) +
+      '<h3>This company is confidential</h3><p class="muted">This company uses Mutual Reveal: its name is shared only after it accepts an introduction with a professional.</p><a class="btn btn-outline btn-sm" href="#/jobs">Browse open jobs</a></div></div>';
   }
   document.title = co.name + ' — hiring on Arnour';
   /* paged mode: this company's open roles come from the database (newest 20); a person's own company keeps using what is loaded */
@@ -882,20 +882,20 @@ APP.views['company-public'] = function (ctx) {
 
   const share = APP.shareHtml({
     title: co.name,
-    text: co.name + (co.industry ? ' (' + co.industry + ')' : '') + ' is hiring for SAP roles on Arnour.',
+    text: co.name + (co.industry ? ' (' + co.industry + ')' : '') + ' is hiring for SAP jobs on Arnour.',
     tags: '#SAP #Hiring',
     url: APP.shareUrl('#/company/' + co.id)
   });
 
   const cta = s && s.role === 'consultant'
-    ? '<div class="btn-row"><button class="btn btn-primary btn-sm" data-action="start-chat" data-eid="' + co.id + '">' + APP.icon('clip', 14) + ' Message</button><a class="btn btn-outline btn-sm" href="#/jobs">' + APP.icon('briefcase', 14) + ' Browse open roles</a></div>'
+    ? '<div class="btn-row"><button class="btn btn-primary btn-sm" data-action="start-chat" data-eid="' + co.id + '">' + APP.icon('clip', 14) + ' Message</button><a class="btn btn-outline btn-sm" href="#/jobs">' + APP.icon('briefcase', 14) + ' Browse open jobs</a></div>'
     : s && s.role === 'employer'
-      ? '<span class="muted small">You are signed in as a company — switch to a professional account to apply for roles.</span>'
+      ? '<span class="muted small">You are signed in as a company — switch to a professional account to apply for jobs.</span>'
       : APP.isAdminSession() ? '<div class="btn-row">' + '<button class="btn btn-primary btn-sm" data-action="adm-message" data-id="' + co.id + '">' + APP.icon('clip', 14) + ' Message as Arnour team</button>' + '</div>'
       : '<div class="btn-row"><a class="btn btn-primary btn-sm" href="#/login">Sign in</a><a class="btn btn-outline btn-sm" href="#/register">Create a free account to apply</a></div>';
 
   return '<div class="narrow">' +
-    APP.crumbHtml(APP.db.session && APP.db.session.role === 'consultant' ? '#/c/jobs' : '#/jobs', 'Open roles') +
+    APP.crumbHtml(APP.db.session && APP.db.session.role === 'consultant' ? '#/c/jobs' : '#/jobs', 'Open jobs') +
     '<div class="card co-banner-card">' +
     '<div class="co-banner"><span class="brand-logo xl">' + APP.h(APP.initials(co.name)) + APP.logoImgHtml(co.logo) + '</span></div>' +
     '<div class="co-banner-body">' +
@@ -911,7 +911,7 @@ APP.views['company-public'] = function (ctx) {
     (co.companyType === 'partner' ? '' : '<div class="card"><div class="card-h">SAP systems in use</div><div class="chip-wrap">' +
     ((co.sapSystems || []).length ? co.sapSystems.map(id => '<span class="chip">' + APP.h(APP.productShort(id)) + '</span>').join('') : '<span class="muted small">Not listed yet.</span>') +
     '</div></div>') +
-    '<div class="card"><div class="card-h">Open roles (' + jobs.length + ')</div>' +
+    '<div class="card"><div class="card-h">Open jobs (' + jobs.length + ')</div>' +
     (jobs.length
       ? jobs.map(j => '<a class="app-item" href="#/job/' + j.id + '"><div class="grow"><strong>' + APP.h(j.title) + '</strong><small class="muted">' + APP.h(APP.locText(j)) + ' · posted ' + APP.timeAgo(j.postedTs) + '</small></div><span class="muted small">View →</span></a>').join('')
       : '<div class="empty small">None open right now.</div>') +
@@ -947,9 +947,9 @@ APP.views['company-public'] = function (ctx) {
     d.innerHTML = '<button type="button" class="mnudge-x" data-action="nudge-no" aria-label="Close">×</button>' +
       '<span class="sap-ex-tag mnudge-tag">Example</span>' +
       '<div class="mnudge-row"><div class="sap-ring" style="--p:86" aria-hidden="true"><span>86%</span><small>Match</small></div>' +
-      '<div class="mnudge-txt"><b>Every role gets a match %</b><span>Create a free profile to see how well you fit, what matches and what is missing.</span></div></div>' +
+      '<div class="mnudge-txt"><b>Every job gets a match %</b><span>Create a free profile to see how well you fit, what matches and what is missing.</span></div></div>' +
       '<div class="mnudge-btns"><button type="button" class="btn btn-primary btn-sm" data-action="nudge-go">Create my profile</button>' +
-      (k === 'list' ? '<button type="button" class="btn btn-outline btn-sm" data-action="nudge-open">Open a role</button>' : '') +
+      (k === 'list' ? '<button type="button" class="btn btn-outline btn-sm" data-action="nudge-open">Open a job</button>' : '') +
       '<button type="button" class="btn btn-ghost btn-sm" data-action="nudge-no">Not now</button></div>';
     document.body.appendChild(d);
     var cb = document.getElementById('consent-bar');
@@ -982,8 +982,8 @@ APP.views['company-public'] = function (ctx) {
     where = where === 'save' ? 'save' : 'apply';
     hide(); markDone(); track('mn:seen:' + where);
     APP.openDialog({
-      title: where === 'save' ? 'Sign up to save this role' : 'Sign up to apply',
-      sub: 'Arnour shows how well you match every role, so you spend your time where you fit. Here is an example:',
+      title: where === 'save' ? 'Sign up to save this job' : 'Sign up to apply',
+      sub: 'Arnour shows how well you match every job, so you spend your time where you fit. Here is an example:',
       body: APP.exampleMatchCardHtml() + '<p class="muted small mt16">Already have an account? <button type="button" class="btn btn-ghost btn-sm" data-action="match-signin" data-id="' + APP.h(id || '') + '">Sign in</button></p>',
       confirmLabel: 'Create my profile', cancelLabel: 'Not now',
       onConfirm: function () { track('mn:go:' + where); if (id) APP.state.afterAuth = '#/job/' + id; APP.go('#/register'); }
@@ -1013,7 +1013,7 @@ APP.views.welcome = function () {
     ['Say yes only when you want to', 'Companies see your skills, not your name. Your name and CV are shared only after you accept an introduction.']
   ].map((s, i) => '<div class="wl-step"><span class="step-num">' + (i + 1) + '</span><div><h3>' + APP.h(s[0]) + '</h3><p class="muted">' + APP.h(s[1]) + '</p></div></div>').join('');
   const button = (cls) => '<a class="' + cls + '" href="#/jobs" data-wl="roles"><span class="hjl-dot" aria-hidden="true"></span><span class="hjl-text"><strong>See jobs that fit me</strong><small>Free to browse · no login needed</small></span><span class="hjl-arrow" aria-hidden="true">→</span></a>';
-  return (APP.LIVE ? '' : '<div class="proto-banner" role="note">Prototype for customer validation: every company, profile and role is sample data.</div>') +
+  return (APP.LIVE ? '' : '<div class="proto-banner" role="note">Prototype for customer validation: every company, profile and job is sample data.</div>') +
     '<section class="hero wl-hero"><div class="hero-inner">' +
     '<span class="mr-kicker">' + APP.icon('spark', 14) + ' What is Arnour?</span>' +
     '<h1>Find SAP jobs that match your <span class="hl">modules.</span></h1>' +

@@ -52,8 +52,8 @@
   /* sidebar groups: [group title, [[tab id, label, one-line hint], ...]] */
   var GROUPS = [
     ['Overview', [['overview', 'Dashboard', 'Numbers at a glance'], ['traffic', 'Traffic', 'Visitors, sign-ups and what people did'], ['sharelinks', 'Share links', 'Tagged links to copy for posts, ads and private messages'], ['health', 'Health', 'Errors and email delivery']]],
-    ['People & roles', [['people', 'People', 'Professionals and companies'], ['unfinished', 'Unfinished', 'Accounts without a profile and professional profiles saved without SAP skills'], ['certs', 'Certifications', 'Badges professionals added from Credly: open them, and remove one if it is wrong'], ['roles', 'Roles', 'Posted and imported roles'], ['reports', 'Reports', 'Content people reported'], ['community', 'Community', 'Questions, answers, articles']]],
-    ['Content', [['catalog', 'SAP catalog', 'Products, modules, specialties'], ['lists', 'Countries & languages', 'Countries, cities, regions, nationalities, languages'], ['import', 'Import jobs', 'Add roles from company career pages'], ['feeds', 'Job feeds', 'Check a company careers page every day and bring its SAP roles in as drafts']]],
+    ['People & jobs', [['people', 'People', 'Professionals and companies'], ['unfinished', 'Unfinished', 'Accounts without a profile and professional profiles saved without SAP skills'], ['certs', 'Certifications', 'Badges professionals added from Credly: open them, and remove one if it is wrong'], ['roles', 'Jobs', 'Posted and imported jobs'], ['reports', 'Reports', 'Content people reported'], ['community', 'Community', 'Questions, answers, articles']]],
+    ['Content', [['catalog', 'SAP catalog', 'Products, modules, specialties'], ['lists', 'Countries & languages', 'Countries, cities, regions, nationalities, languages'], ['import', 'Import jobs', 'Add jobs from company career pages'], ['feeds', 'Job feeds', 'Check a company careers page every day and bring its SAP jobs in as drafts']]],
     ['Communicate', [['messages', 'Messages', 'Write to people as the Arnour team, and read their replies'], ['reminders', 'Reminders', 'Follow-up e-mails to people who did not finish their profile, waiting for your approval'], ['announce', 'Announcements', 'Banner, bell and email to users'], ['feedback', 'Feedback', 'What people sent you']]],
     ['Settings', [['settings', 'Site settings', 'Sample content on or off'], ['log', 'Activity log', 'Everything admins did']]]
   ];
@@ -71,7 +71,7 @@
     inner = String(inner).replace(/^(<h1>[^<]*<\/h1>)(<p class="muted[^"]*">[\s\S]*?<\/p>)/, function (m, t, p) {
       return '<div class="adm-togg"><div class="adm-head">' + t + '<button type="button" class="adm-i" data-action="adm-tog" aria-label="About this page">i</button></div>' + p.replace('<p class="', '<p class="adm-intro ') + '</div>';
     });
-    var bnav = [['overview', 'Dashboard', '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['people', 'People', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.4c2 .8 3.5 2.6 3.5 5.6"/>'], ['roles', 'Roles', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'], ['messages', 'Messages', '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>']];
+    var bnav = [['overview', 'Dashboard', '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['people', 'People', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.4c2 .8 3.5 2.6 3.5 5.6"/>'], ['roles', 'Jobs', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'], ['messages', 'Messages', '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>']];
     var bar = '<nav class="adm-bottom" aria-label="Main admin sections">' + bnav.map(function (b) {
       return '<a class="adm-bt' + (b[0] === tab ? ' on' : '') + '" href="#/admin/' + b[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + b[2] + '</svg><span>' + b[1] + badge(b[0]) + '</span></a>';
     }).join('') + '<button type="button" class="adm-bt adm-menu-btn' + (bnav.some(function (b) { return b[0] === tab; }) ? '' : ' on') + '" data-action="adm-menu" aria-expanded="' + menuOpen + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More' + (open + fb + rn + un ? ' <em>' + (open + fb + rn + un) + '</em>' : '') + '</span></button></nav>';
@@ -102,7 +102,7 @@
     function st(n, l, href) { return '<a class="adm-stat" href="' + (href || '#/admin/overview') + '"><strong>' + n + '</strong><span>' + l + '</span></a>'; }
     return '<h1>Overview</h1><div class="adm-stats">' +
       st(o.openReports, 'Open reports', '#/admin/reports') + st(o.professionals, 'Professionals', '#/admin/people') + st(o.companies, 'Companies', '#/admin/people') +
-      st(o.signups7, 'Sign-ups, 7 days') + st(o.signups30, 'Sign-ups, 30 days') + st(o.openRoles, 'Open roles', '#/admin/roles') +
+      st(o.signups7, 'Sign-ups, 7 days') + st(o.signups30, 'Sign-ups, 30 days') + st(o.openRoles, 'Open jobs', '#/admin/roles') +
       st(o.applications7, 'Applications, 7 days') + st(o.conversations, 'Conversations') + st(o.messages7, 'Messages, 7 days') +
       st(o.posts7, 'Community posts, 7 days', '#/admin/community') + st(o.suspended, 'Suspended', '#/admin/people') + st(o.selfCertified, 'Self-declared certified') +
       (A.data.unfN ? st((Number(A.data.unfN.noProfile) || 0) + (Number(A.data.unfN.noSkills) || 0), 'Unfinished professionals', '#/admin/unfinished') : '') +
@@ -161,7 +161,7 @@
           (p.suspended ? ' <span class="pill sus-pill">Suspended</span>' : '') + (p.certRevoked ? ' <span class="pill muted-pill">Badge removed</span>' : p.selfCertified ? ' <span class="pill">Self-declared certified</span>' : '') +
           (p.confirmed ? '' : ' <span class="pill muted-pill">Email not confirmed</span>') + '</div>' +
           '<p class="muted small">' + h(p.email) + (p.headline ? ' · ' + h(p.headline) : '') + '</p>' +
-          '<p class="muted small">Joined ' + when(p.createdAt) + (p.lastSignIn ? ' · last seen ' + when(p.lastSignIn) : '') + ' · ' + p.posts + ' posts · ' + p.roles + ' roles · ' + p.applications + ' applications</p>' +
+          '<p class="muted small">Joined ' + when(p.createdAt) + (p.lastSignIn ? ' · last seen ' + when(p.lastSignIn) : '') + ' · ' + p.posts + ' posts · ' + p.roles + ' jobs · ' + p.applications + ' applications</p>' +
           (p.suspended && p.reason ? '<p class="small">Reason: ' + h(p.reason) + '</p>' : '') +
           '<div class="adm-actions">' +
           (p.entityId ? '<a class="btn btn-outline btn-sm" href="' + (p.role === 'consultant' ? '#/talent/' : '#/company/') + h(p.entityId) + '">View public page</a>' : '') +
@@ -178,13 +178,13 @@
     var key = 'roles:' + (A.q.roles || '');
     var w = need(key, 'admin_jobs', { p_q: A.q.roles || '', p_limit: 100 }); if (w) return w;
     var list = A.data[key];
-    return '<h1>Roles</h1>' + searchBar('roles', 'Search title, company, email…') + (list.length ? list.map(function (j) {
+    return '<h1>Jobs</h1>' + searchBar('roles', 'Search title, company, email…') + (list.length ? list.map(function (j) {
       return '<article class="adm-card"><div class="adm-row"><strong>' + h(j.title) + '</strong> <span class="pill muted-pill">' + h(j.status) + '</span>' + (j.sample ? ' <span class="pill muted-pill">Sample</span>' : '') + (j.external ? ' <span class="pill ext-badge">External · ' + h(j.extEmployer || '') + '</span>' : '') + (j.confidential ? ' <span class="pill muted-pill">Confidential</span>' : '') + '</div>' +
         '<p class="muted small">' + h(j.company || '') + ' · ' + h(j.email || '') + ' · posted ' + whenT(j.postedTs) + ' · ' + j.applicants + ' applicants</p>' +
         '<div class="adm-actions"><a class="btn btn-outline btn-sm" href="#/job/' + h(j.id) + '">Open</a><span class="adm-more"><button type="button" class="btn btn-ghost btn-sm adm-more-btn" data-action="adm-tog" aria-label="More actions">⋯ More</button><span class="adm-more-body">' +
-        (j.status === 'open' ? '<button class="btn btn-outline btn-sm" data-action="adm-job-status" data-id="' + h(j.id) + '" data-s="closed">Close role</button>' : '<button class="btn btn-outline btn-sm" data-action="adm-job-status" data-id="' + h(j.id) + '" data-s="open">Reopen</button>') +
+        (j.status === 'open' ? '<button class="btn btn-outline btn-sm" data-action="adm-job-status" data-id="' + h(j.id) + '" data-s="closed">Close job</button>' : '<button class="btn btn-outline btn-sm" data-action="adm-job-status" data-id="' + h(j.id) + '" data-s="open">Reopen</button>') +
         '<button class="btn btn-danger btn-sm" data-action="adm-job-delete" data-id="' + h(j.id) + '">Delete</button></span></span></div></article>';
-    }).join('') : '<div class="empty">No roles found.</div>');
+    }).join('') : '<div class="empty">No jobs found.</div>');
   }
 
 
@@ -213,9 +213,9 @@
         return { error: (tail ? 'The text looks cut off: it does not end with ]. Copy the whole code block again (use the Copy button on the block). ' : '') + 'This is not valid JSON: ' + e2.message };
       }
     }
-    if (!Array.isArray(arr)) return { error: 'Expected a list (an array) of roles, starting with [' };
+    if (!Array.isArray(arr)) return { error: 'Expected a list (an array) of jobs, starting with [' };
     if (!arr.length) return { error: 'The list is empty.' };
-    if (arr.length > 50) return { error: 'Import at most 50 roles at a time.' };
+    if (arr.length > 50) return { error: 'Import at most 50 jobs at a time.' };
     arr.forEach(function (j) {
       var w = [];
       j = j || {};
@@ -236,7 +236,7 @@
       /* a Functional role is matched on exact modules: a product alone is not accepted (every other role type may name a product only) */
       if (j.roleType === 'functional') {
         var bare = []; req.forEach(function (r) { if (r && r.moduleId === '*') { var pn = (APP.product(r.productId) || {}).name || r.productId; if (bare.indexOf(pn) === -1) bare.push(pn); } });
-        if (bare.length) w.push('A Functional role needs a module for every product: add one for ' + bare.join(', '));
+        if (bare.length) w.push('A Functional job needs a module for every product: add one for ' + bare.join(', '));
       }
       /* non-blocking notes: weak skill mapping the admin should look at before importing */
       var nt = [];
@@ -281,15 +281,15 @@
   function vClose() {
     var C = A.cls, rows = C.rows || [], nOpen = rows.filter(function (r) { return r.m && r.m.status === 'open'; }).length,
         nShut = rows.filter(function (r) { return r.m && r.m.status !== 'open'; }).length, nNone = rows.filter(function (r) { return !r.m; }).length;
-    var html = '<h2 style="margin-top:32px">Close roles that left the career site</h2><p class="muted">Paste the apply links of roles that are no longer on the company’s career site, one per line. <strong>Check links</strong> shows which imported roles they are. <strong>Close</strong> marks them closed: nothing is deleted, people who applied are told, and a closed role can be reopened from the Roles tab.</p>' +
+    var html = '<h2 style="margin-top:32px">Close jobs that left the career site</h2><p class="muted">Paste the apply links of jobs that are no longer on the company’s career site, one per line. <strong>Check links</strong> shows which imported jobs they are. <strong>Close</strong> marks them closed: nothing is deleted, people who applied are told, and a closed job can be reopened from the Jobs tab.</p>' +
       '<label class="field"><span class="label">Apply links</span><textarea id="cls-text" class="input" rows="5" spellcheck="false" placeholder="https://careers.example.com/job/123">' + h(C.text) + '</textarea></label>' +
       '<div class="adm-actions"><button class="btn btn-outline btn-sm" data-action="adm-cls-check">Check links</button>' +
-      (nOpen ? '<button class="btn btn-primary btn-sm" data-action="adm-cls-run"' + (C.busy ? ' disabled' : '') + '>Close ' + nOpen + ' role' + (nOpen === 1 ? '' : 's') + '</button>' : '') + '</div>';
+      (nOpen ? '<button class="btn btn-primary btn-sm" data-action="adm-cls-run"' + (C.busy ? ' disabled' : '') + '>Close ' + nOpen + ' job' + (nOpen === 1 ? '' : 's') + '</button>' : '') + '</div>';
     if (C.error) html += '<p class="field-error" role="alert">' + h(C.error) + '</p>';
     if (C.rows) {
       html += '<h3 style="margin-top:18px">' + rows.length + ' link' + (rows.length === 1 ? '' : 's') + ' · ' + nOpen + ' will close' + (nShut ? ', ' + nShut + ' already closed' : '') + (nNone ? ', ' + nNone + ' not found' : '') + '</h3>' + rows.map(function (r) {
         var m = r.m;
-        if (!m) return '<article class="adm-card"><div class="adm-row"><strong class="small" style="word-break:break-all">' + h(r.url) + '</strong> <span class="pill muted-pill">Not an imported role on Arnour</span></div></article>';
+        if (!m) return '<article class="adm-card"><div class="adm-row"><strong class="small" style="word-break:break-all">' + h(r.url) + '</strong> <span class="pill muted-pill">Not an imported job on Arnour</span></div></article>';
         return '<article class="adm-card"><div class="adm-row"><strong>' + h(m.title || '(no title)') + '</strong> ' + (m.status === 'open' ? '<span class="pill">Will close</span>' : '<span class="pill muted-pill">Already ' + h(m.status) + '</span>') + '</div>' +
           '<p class="muted small">' + h(m.extEmployer || '') + ' · ' + h((APP.countriesById[m.country] || {}).name || m.country || '') + (m.city ? ', ' + h(m.city) : '') + '</p></article>';
       }).join('');
@@ -307,7 +307,7 @@
       if (c0.error) return { ok: false, msg: 'The list below has a problem, so nothing was added. Fix it or clear it first. ' + c0.error };
       list = JSON.parse(c0.rows ? JSON.stringify(c0.rows.map(function (r) { return r.job; })) : '[]');
     }
-    if (list.length >= 50) return { ok: false, msg: 'The list already has 50 roles. Import them first.' };
+    if (list.length >= 50) return { ok: false, msg: 'The list already has 50 jobs. Import them first.' };
     list.push(row);
     A.imp.text = JSON.stringify(list, null, 2); A.imp.result = null; A.imp.error = '';
     var c = checkImport(A.imp.text); A.imp.rows = c.rows || null; impLookup();
@@ -317,15 +317,15 @@
   function vImport() {
     var I = A.imp, dups = I.rows ? impDup(I.rows) : [], bad = I.rows ? I.rows.filter(function (r, i) { return r.warn.length && !dups[i].kind; }).length : 0,
       nDup = dups.filter(function (d) { return d.kind; }).length, nNew = I.rows ? I.rows.length - nDup : 0;
-    var html = '<h1>Import jobs</h1><p class="muted">Paste a posting below to have it read into the list, or paste the JSON produced by the “arnour-external-jobs” skill. Roles appear under <strong>Jobs on Arnour</strong>, labelled “External listing”, and expire after 60 days. Close or delete any of them anytime from the Roles tab.</p>' +
+    var html = '<h1>Import jobs</h1><p class="muted">Paste a posting below to have it read into the list, or paste the JSON produced by the “arnour-external-jobs” skill. Jobs appear under <strong>Jobs on Arnour</strong>, labelled “External listing”, and expire after 60 days. Close or delete any of them anytime from the Jobs tab.</p>' +
       (APP.jdSlotHtml ? APP.jdSlotHtml('admin') : '') +
-      '<label class="field"><span class="label">Roles (JSON)</span><textarea id="imp-text" class="input" rows="10" spellcheck="false" placeholder="[ { &quot;title&quot;: &quot;…&quot;, … } ]">' + h(I.text) + '</textarea></label>' +
+      '<label class="field"><span class="label">Jobs (JSON)</span><textarea id="imp-text" class="input" rows="10" spellcheck="false" placeholder="[ { &quot;title&quot;: &quot;…&quot;, … } ]">' + h(I.text) + '</textarea></label>' +
       '<div class="adm-actions"><label class="btn btn-ghost btn-sm" for="imp-file" style="cursor:pointer">Open a .json file…</label><input id="imp-file" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button class="btn btn-outline btn-sm" data-action="adm-imp-check">Check</button>' +
-      (I.rows && !bad && nNew ? '<button class="btn btn-primary btn-sm" data-action="adm-imp-run"' + (I.busy ? ' disabled' : '') + '>Import ' + (nDup ? nNew + ' new' : nNew) + ' role' + (nNew === 1 ? '' : 's') + '</button>' : '') + '</div>';
+      (I.rows && !bad && nNew ? '<button class="btn btn-primary btn-sm" data-action="adm-imp-run"' + (I.busy ? ' disabled' : '') + '>Import ' + (nDup ? nNew + ' new' : nNew) + ' job' + (nNew === 1 ? '' : 's') + '</button>' : '') + '</div>';
     if (I.error) html += '<p class="field-error" role="alert">' + h(I.error) + '</p>';
     if (I.rows) {
-      html += '<h2>' + I.rows.length + ' role' + (I.rows.length === 1 ? '' : 's') + (bad ? ' · ' + bad + ' need fixing' : nDup ? ' · ' + nNew + ' new, ' + nDup + ' already on Arnour (skipped)' : ' · ready to import') + '</h2>' +
-        (!bad && nDup && !nNew ? '<p class="muted">Nothing new to import: every role in this list is already on Arnour.</p>' : '') + I.rows.map(function (r, i) {
+      html += '<h2>' + I.rows.length + ' job' + (I.rows.length === 1 ? '' : 's') + (bad ? ' · ' + bad + ' need fixing' : nDup ? ' · ' + nNew + ' new, ' + nDup + ' already on Arnour (skipped)' : ' · ready to import') + '</h2>' +
+        (!bad && nDup && !nNew ? '<p class="muted">Nothing new to import: every job in this list is already on Arnour.</p>' : '') + I.rows.map(function (r, i) {
         var j = r.job, dk = dups[i];
         return '<article class="adm-card"><div class="adm-row"><strong>' + h(j.title || '(no title)') + '</strong> ' + (dk.kind ? '<span class="pill muted-pill">' + (dk.kind === 'repeat' ? 'Repeated in this list' : 'Already on Arnour' + (dk.status && dk.status !== 'open' ? ' (' + h(dk.status) + ')' : '')) + '</span>' : r.warn.length ? '<span class="pill muted-pill">Fix</span>' : '<span class="pill">OK</span>') + '</div>' +
           '<p class="muted small">' + h(j.extEmployer || '') + ' · ' + h(j.extSource || '') + ' · ' + h((APP.countriesById[j.country] || {}).name || j.country || '') + (j.city ? ', ' + h(j.city) : '') + ' · ' + (Array.isArray(j.requires) ? j.requires.length : 0) + ' skill(s)</p>' +
@@ -334,7 +334,7 @@
     }
     if (I.result) {
       html += '<article class="adm-card"><strong>Imported ' + I.result.imported + '</strong>' + (I.result.skipped.length ? '<ul class="small">' + I.result.skipped.map(function (s) { return '<li>' + h(s.title || '(no title)') + ': ' + h(s.reason) + '</li>'; }).join('') + '</ul>' : '') +
-        '<div class="adm-actions"><a class="btn btn-outline btn-sm" href="#/admin/roles">See in Roles</a></div></article>';
+        '<div class="adm-actions"><a class="btn btn-outline btn-sm" href="#/admin/roles">See in Jobs</a></div></article>';
     }
     return html + vClose();
   }
@@ -373,7 +373,7 @@
     F.busy[id] = 'check'; F.note[id] = ''; APP.render();
     feedCall('check', id).then(function (r) {
       F.busy[id] = '';
-      if (r.status === 'ok') F.note[id] = r.found + ' role' + (r.found === 1 ? '' : 's') + ' on the page' + (r.new ? ', ' + r.new + ' new for you' : ', nothing new') + (r.closed ? '; ' + r.closed + ' closed because they left the page' : '') + '.';
+      if (r.status === 'ok') F.note[id] = r.found + ' job' + (r.found === 1 ? '' : 's') + ' on the page' + (r.new ? ', ' + r.new + ' new for you' : ', nothing new') + (r.closed ? '; ' + r.closed + ' closed because they left the page' : '') + '.';
       else if (r.status === 'warn') F.note[id] = '';
       else if (r.status === 'failed') F.note[id] = '';
       else F.note[id] = 'That page is no longer connected.';
@@ -386,7 +386,7 @@
     var stop = function (msg) { delete F.reading[id]; if (msg) F.note[id] = msg; feedRefresh(id); };
     (function step() {
       feedCall('read', id).then(function (r) {
-        if (r.done) return stop(r.stopped ? (r.stopped === 'limit' ? 'Stopped: the daily limit of AI reads is used up. Try again tomorrow.' : r.stopped === 'busy' ? 'Stopped: the site-wide daily limit of AI reads is used up.' : 'Stopped: the service had a problem. Press Read to continue.') : F.reading[id].n ? 'Done: ' + F.reading[id].n + ' role' + (F.reading[id].n === 1 ? '' : 's') + ' read. The company has been told about the new drafts.' : 'Nothing was waiting to be read.');
+        if (r.done) return stop(r.stopped ? (r.stopped === 'limit' ? 'Stopped: the daily limit of AI reads is used up. Try again tomorrow.' : r.stopped === 'busy' ? 'Stopped: the site-wide daily limit of AI reads is used up.' : 'Stopped: the service had a problem. Press Read to continue.') : F.reading[id].n ? 'Done: ' + F.reading[id].n + ' job' + (F.reading[id].n === 1 ? '' : 's') + ' read. The company has been told about the new drafts.' : 'Nothing was waiting to be read.');
         F.reading[id].n++;
         B.rpc('admin_feed_list', {}).then(function (lst) { A.data.feeds = lst; APP.render(); }, function () { APP.render(); });
         step();
@@ -403,16 +403,16 @@
     var found = L.filter(function (i) { return i.state === 'found'; });
     if (found.length) {
       var n = found.filter(function (i) { return !un[i.key]; }).length;
-      out += '<p class="small"><strong>Tick the roles to bring in.</strong> They arrive as drafts of ' + h(f.company) + '; nothing goes live. Roles you leave unticked are set aside and never offered again.</p><div class="feed-tick">' +
+      out += '<p class="small"><strong>Tick the jobs to bring in.</strong> They arrive as drafts of ' + h(f.company) + '; nothing goes live. Jobs you leave unticked are set aside and never offered again.</p><div class="feed-tick">' +
         found.map(function (i, k) {
           return '<label class="feed-row"><input type="checkbox" data-action="adm-feed-tick" data-id="' + h(f.id) + '" data-k="' + k + '"' + (un[i.key] ? '' : ' checked') + '> <span>' + h(i.title) + '</span>' +
             (i.url ? ' <a class="small" href="' + h(i.url) + '" target="_blank" rel="noopener noreferrer">open</a>' : '') + '</label>';
-        }).join('') + '</div><div class="adm-actions"><button class="btn btn-primary btn-sm" data-action="adm-feed-bring" data-id="' + h(f.id) + '"' + (F.busy[f.id] ? ' disabled' : '') + '>Bring in ' + n + ' role' + (n === 1 ? '' : 's') + ' as drafts</button></div>';
+        }).join('') + '</div><div class="adm-actions"><button class="btn btn-primary btn-sm" data-action="adm-feed-bring" data-id="' + h(f.id) + '"' + (F.busy[f.id] ? ' disabled' : '') + '>Bring in ' + n + ' job' + (n === 1 ? '' : 's') + ' as drafts</button></div>';
     }
     if (showAll) {
-      out += '<table class="adm-table"><thead><tr><th>Role</th><th>State</th><th></th></tr></thead><tbody>' + (L.length ? L.map(function (i) {
+      out += '<table class="adm-table"><thead><tr><th>Job</th><th>State</th><th></th></tr></thead><tbody>' + (L.length ? L.map(function (i) {
         return '<tr><td>' + h(i.title) + (i.url ? '<div class="fb-meta"><a href="' + h(i.url) + '" target="_blank" rel="noopener noreferrer">open on the company page</a></div>' : '') + '</td><td>' + h(FEED_STATE[i.state] || i.state) + (i.error ? '<div class="fb-meta">' + h(feedErr(i.error)) + '</div>' : '') + '</td>' +
-          '<td>' + (i.jobId ? '<a href="#/job/' + h(i.jobId) + '">Open role</a>' : '') + '</td></tr>';
+          '<td>' + (i.jobId ? '<a href="#/job/' + h(i.jobId) + '">Open job</a>' : '') + '</td></tr>';
       }).join('') : '<tr><td colspan="3" class="muted">Nothing yet. Press Check now.</td></tr>') + '</tbody></table>';
     }
     return out;
@@ -424,18 +424,18 @@
     if (c.found) parts.push(c.found + ' waiting for you to tick'); if (c.selected) parts.push(c.selected + ' waiting to be read'); if (c.drafted) parts.push(c.drafted + ' drafted');
     if (c.ignored) parts.push(c.ignored + ' set aside'); if (c.failed) parts.push(c.failed + ' could not be read'); if (c.gone) parts.push(c.gone + ' gone from the page');
     var html = '<article class="adm-card feed-card" data-feed="' + h(id) + '"><div class="adm-row"><strong>' + h(f.company) + '</strong> <span class="pill' + (f.lastStatus === 'ok' ? '' : ' muted-pill') + '">' + h(st) + '</span>' +
-      (f.enabled ? '' : ' <span class="pill muted-pill">Switched off</span>') + (f.filter === 'all' ? ' <span class="pill muted-pill">Every role</span>' : '') + '</div>' +
-      '<p class="muted small"><a href="' + h(f.url) + '" target="_blank" rel="noopener noreferrer">' + h(f.url) + '</a>' + (f.approved ? ' · new roles arrive as drafts by themselves' : ' · first list not ticked yet') + (f.autoClose ? ' · roles that disappear are closed' : '') + '</p>';
+      (f.enabled ? '' : ' <span class="pill muted-pill">Switched off</span>') + (f.filter === 'all' ? ' <span class="pill muted-pill">Every job</span>' : '') + '</div>' +
+      '<p class="muted small"><a href="' + h(f.url) + '" target="_blank" rel="noopener noreferrer">' + h(f.url) + '</a>' + (f.approved ? ' · new jobs arrive as drafts by themselves' : ' · first list not ticked yet') + (f.autoClose ? ' · jobs that disappear are closed' : '') + '</p>';
     if (f.lastStatus === 'failed' || f.lastStatus === 'warn') html += '<p class="field-error" role="alert">' + h(feedErr(f.lastError)) + '</p>';
-    if (f.lastStatus === 'ok' && f.lastCounts && f.lastCounts.closed) html += '<p class="small">The last check closed ' + f.lastCounts.closed + ' role' + (f.lastCounts.closed === 1 ? '' : 's') + ' that left the page.</p>';
+    if (f.lastStatus === 'ok' && f.lastCounts && f.lastCounts.closed) html += '<p class="small">The last check closed ' + f.lastCounts.closed + ' job' + (f.lastCounts.closed === 1 ? '' : 's') + ' that left the page.</p>';
     if (parts.length) html += '<p class="small">' + h(parts.join(' · ')) + '</p>';
     if (note) html += '<p class="small" role="status">' + h(note) + '</p>';
-    if (rd) html += '<p class="small" role="status"><strong>Reading roles…</strong> ' + rd.n + ' done. Keep this page open.</p>';
+    if (rd) html += '<p class="small" role="status"><strong>Reading jobs…</strong> ' + rd.n + ' done. Keep this page open.</p>';
     html += feedItemsHtml(f, !!F.open[id]);
     html += '<div class="adm-actions"><button class="btn btn-outline btn-sm" data-action="adm-feed-check" data-id="' + h(id) + '"' + (busy || rd ? ' disabled' : '') + '>' + (busy === 'check' ? 'Checking…' : 'Check now') + '</button>' +
-      (c.selected && !rd ? '<button class="btn btn-outline btn-sm" data-action="adm-feed-read" data-id="' + h(id) + '">Read the ' + c.selected + ' waiting role' + (c.selected === 1 ? '' : 's') + '</button>' : '') +
+      (c.selected && !rd ? '<button class="btn btn-outline btn-sm" data-action="adm-feed-read" data-id="' + h(id) + '">Read the ' + c.selected + ' waiting job' + (c.selected === 1 ? '' : 's') + '</button>' : '') +
       (c.failed ? '<button class="btn btn-outline btn-sm" data-action="adm-feed-retry" data-id="' + h(id) + '">Try the ' + c.failed + ' failed again</button>' : '') +
-      '<button class="btn btn-ghost btn-sm" data-action="adm-feed-all" data-id="' + h(id) + '">' + (F.open[id] ? 'Hide all roles' : 'Show all roles') + '</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="adm-feed-all" data-id="' + h(id) + '">' + (F.open[id] ? 'Hide all jobs' : 'Show all jobs') + '</button>' +
       '<button class="btn btn-ghost btn-sm" data-action="adm-feed-toggle" data-id="' + h(id) + '" data-on="' + (f.enabled ? '0' : '1') + '">' + (f.enabled ? 'Switch off' : 'Switch on') + '</button>' +
       '<button class="btn btn-danger btn-sm" data-action="adm-feed-remove" data-id="' + h(id) + '" data-n="' + h(f.company) + '">Disconnect</button></div></article>';
     return html;
@@ -451,11 +451,11 @@
         '<div class="adm-actions"><button class="btn btn-ghost btn-sm" data-action="adm-feed-secret"' + (F.secretBusy ? ' disabled' : '') + '>Create a new secret</button></div>'
       : '<p><span class="pill muted-pill">Daily check: off</span> Until it is set up, pages are only looked at when you press <em>Check now</em>.</p>' +
         '<div class="adm-actions"><button class="btn btn-primary btn-sm" data-action="adm-feed-secret"' + (F.secretBusy ? ' disabled' : '') + '>Set up the daily check</button></div>';
-    return '<h1>Job feeds</h1><p class="muted">Connect a company\'s careers page. Arnour looks at it, lists the SAP roles, and reads the ones you tick into <strong>drafts</strong> of that company (nothing goes live by itself). After the first list, new roles arrive as drafts by themselves, the company is told in the app and by e-mail, and roles that disappear from the page are closed after two daily checks.</p>' +
+    return '<h1>Job feeds</h1><p class="muted">Connect a company\'s careers page. Arnour looks at it, lists the SAP jobs, and reads the ones you tick into <strong>drafts</strong> of that company (nothing goes live by itself). After the first list, new jobs arrive as drafts by themselves, the company is told in the app and by e-mail, and jobs that disappear from the page are closed after two daily checks.</p>' +
       '<article class="adm-card"><h2>Connect a careers page</h2><div class="adm-actions" style="align-items:flex-end;flex-wrap:wrap">' +
       '<label class="field" style="min-width:220px"><span class="label">Company</span><select id="feed-co" class="input"><option value="">Choose…</option>' + cos.map(function (c) { return '<option value="' + h(c.id) + '"' + (F.co === c.id ? ' selected' : '') + '>' + h(c.name) + '</option>'; }).join('') + '</select></label>' +
       '<label class="field" style="flex:1;min-width:260px"><span class="label">Link to the careers page, job list, RSS feed or sitemap</span><input id="feed-url" class="input" placeholder="https://careers.example.com/jobs" autocomplete="off" inputmode="url" value="' + h(F.url || '') + '"></label></div>' +
-      '<fieldset class="field"><legend class="label">Which roles?</legend><label class="small"><input type="radio" name="feed-filter" value="sap"' + (F.flt === 'all' ? '' : ' checked') + '> Only roles that look SAP-related (recommended)</label><br><label class="small"><input type="radio" name="feed-filter" value="all"' + (F.flt === 'all' ? ' checked' : '') + '> Every role (the reader sets aside the ones with no SAP skills; slower and costs more)</label></fieldset>' +
+      '<fieldset class="field"><legend class="label">Which jobs?</legend><label class="small"><input type="radio" name="feed-filter" value="sap"' + (F.flt === 'all' ? '' : ' checked') + '> Only jobs that look SAP-related (recommended)</label><br><label class="small"><input type="radio" name="feed-filter" value="all"' + (F.flt === 'all' ? ' checked' : '') + '> Every job (the reader sets aside the ones with no SAP skills; slower and costs more)</label></fieldset>' +
       '<div class="adm-actions"><button class="btn btn-primary btn-sm" data-action="adm-feed-add">Connect and check</button></div>' +
       (F.addMsg ? '<p class="field-error" role="alert">' + h(F.addMsg) + '</p>' : '') + '</article>' +
       '<article class="adm-card"><h2>Daily check</h2>' + daily + '</article>' +
@@ -522,13 +522,13 @@
 
 
   /* plain-English names for the anonymous counters */
-  var VIEW_LABEL = { home: 'Home page', job: 'Role pages', jobs: 'Role list', c: 'Professional area (signed in)', e: 'Company area (signed in)', login: 'Sign-in page', register: 'Sign-up page', onboard: 'Profile steps, professional', 'onboard-e': 'Profile steps, company', 'check-email': '“Confirm your email” screen', community: 'Community', company: 'Company pages', talent: 'Talent page', partners: 'Partners page', partner: 'Partner pages', account: 'Account settings', search: 'Search', start: 'Start page', admin: 'Admin (your own visits)' };
+  var VIEW_LABEL = { home: 'Home page', job: 'Job pages', jobs: 'Job list', c: 'Professional area (signed in)', e: 'Company area (signed in)', login: 'Sign-in page', register: 'Sign-up page', onboard: 'Profile steps, professional', 'onboard-e': 'Profile steps, company', 'check-email': '“Confirm your email” screen', community: 'Community', company: 'Company pages', talent: 'Talent page', partners: 'Partners page', partner: 'Partner pages', account: 'Account settings', search: 'Search', start: 'Start page', admin: 'Admin (your own visits)' };
   function usageLabel(n) {
     var m;
     if ((m = /^v:(.+)$/.exec(n))) return (VIEW_LABEL[m[1]] || m[1]) + ' — views';
-    if (n === 'apply') return 'Applied to a role on Arnour';
+    if (n === 'apply') return 'Applied to a job on Arnour';
     if (n === 'ext_apply') return 'Clicked an external apply link';
-    if ((m = /^mn:(seen|go|no|open):(list|job|apply|save)$/.exec(n))) return 'Match prompt (visitors): ' + ({ seen: 'shown', go: 'tapped Create my profile', no: 'closed it (Not now)', open: 'tapped Open a role' })[m[1]] + ' — ' + ({ list: 'slide-up on the role list', job: 'slide-up on a role page', apply: 'popup after Apply', save: 'popup after Save' })[m[2]];
+    if ((m = /^mn:(seen|go|no|open):(list|job|apply|save)$/.exec(n))) return 'Match prompt (visitors): ' + ({ seen: 'shown', go: 'tapped Create my profile', no: 'closed it (Not now)', open: 'tapped Open a job' })[m[1]] + ' — ' + ({ list: 'slide-up on the job list', job: 'slide-up on a job page', apply: 'popup after Apply', save: 'popup after Save' })[m[2]];
     if ((m = /^wz:(next|later):(.+)$/.exec(n))) return 'Professional sign-up, ' + (m[1] === 'next' ? 'pressed Continue on' : 'pressed Save and finish later on') + ' step: ' + m[2];
     if ((m = /^fp:go:(.+)$/.exec(n))) return 'Tapped Finish your profile (' + m[1] + ')';
     if ((m = /^lnd:(.+)$/.exec(n))) return 'New visitors from ' + m[1];
@@ -541,7 +541,7 @@
 
 
   /* ---------- Traffic: share links (tagged links you can copy for every channel) ---------- */
-  var SL_PAGES = [['home', 'Home page', '/', '', 'arnour-home'], ['welcome', 'Welcome page (ads)', '/', '#/welcome', 'welcome'], ['jobsall', 'All jobs', '/jobs', '', 'all-sap-jobs'], ['jobs', 'Jobs in Egypt', '/jobs?country=eg', '', 'eg-sap-jobs'], ['jobsae', 'Jobs in UAE', '/jobs?country=ae', '', 'ae-sap-jobs'], ['jobssa', 'Jobs in Saudi Arabia', '/jobs?country=sa', '', 'sa-sap-jobs'], ['signup', 'Sign-up', '/', '#/onboard', 'signup'], ['other', 'Another page or role…', '', '', 'share']];
+  var SL_PAGES = [['home', 'Home page', '/', '', 'arnour-home'], ['welcome', 'Welcome page (ads)', '/', '#/welcome', 'welcome'], ['jobsall', 'All jobs', '/jobs', '', 'all-sap-jobs'], ['jobs', 'Jobs in Egypt', '/jobs?country=eg', '', 'eg-sap-jobs'], ['jobsae', 'Jobs in UAE', '/jobs?country=ae', '', 'ae-sap-jobs'], ['jobssa', 'Jobs in Saudi Arabia', '/jobs?country=sa', '', 'sa-sap-jobs'], ['signup', 'Sign-up', '/', '#/onboard', 'signup'], ['other', 'Another page or job…', '', '', 'share']];
   var SL_CHANNELS = [['fb-page', 'Facebook page', 'facebook', 'page'], ['fb-group', 'Facebook group', 'facebook', 'group'], ['fb-ad', 'Facebook ad', 'facebook', 'paid_social'], ['li-page', 'LinkedIn page', 'linkedin', 'page'], ['li-post', 'LinkedIn post', 'linkedin', 'post'], ['li-ad', 'LinkedIn ad', 'linkedin', 'paid_social'], ['whatsapp', 'WhatsApp', 'whatsapp', 'message'], ['email', 'E-mail', 'email', 'email'], ['x', 'X', 'x', 'post'], ['fb-msg', 'Facebook message (Messenger)', 'facebook', 'message'], ['li-msg', 'LinkedIn message', 'linkedin', 'message'], ['x-dm', 'X message (DM)', 'x', 'message']];
   /* campaign names already in use keep their name, so earlier numbers stay in the same rows of "By campaign" */
   var SL_KEEP = { 'home|fb-page': 'profile-button', 'home|li-page': 'profile-button', 'welcome|fb-ad': 'eg-sap-consultants-fb', 'jobs|fb-page': 'eg-sap-jobs', 'jobs|fb-group': 'eg-sap-jobs' };
@@ -551,7 +551,7 @@
     var base = 'https://arnour.com' + pg[2] + (pg[3] || '');
     if (pageKey === 'other') {
       var t = String(other || '').trim();
-      if (!t) return { err: 'Paste an arnour.com link (a role page, a shared search or any page).' };
+      if (!t) return { err: 'Paste an arnour.com link (a job page, a shared search or any page).' };
       try { base = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t).href; } catch (e) { return { err: 'That is not a link.' }; }
       var host = (/^https:\/\/([^\/?#:]+)/i.exec(base) || [])[1] || '';
       if (!/^(www\.)?arnour\.com$/i.test(host)) return { err: 'Only arnour.com links can be tagged.' };
@@ -587,7 +587,7 @@
         '<button type="button" class="btn btn-ghost btn-sm" data-action="adm-sl-del" data-id="' + h(k.id) + '">Remove</button></div></div>';
     }).join('');
     return '<div class="adm-card sl-box" id="adm-sharelinks"><div class="chip-wrap mb16">' + pg + '</div>' +
-      (S.page === 'other' ? '<label class="field"><span class="label">Arnour link (a role page, a shared search, any page)</span><input class="input" id="sl-other" value="' + h(S.other) + '" placeholder="https://arnour.com/job/…" autocomplete="off"></label>' : '') +
+      (S.page === 'other' ? '<label class="field"><span class="label">Arnour link (a job page, a shared search, any page)</span><input class="input" id="sl-other" value="' + h(S.other) + '" placeholder="https://arnour.com/job/…" autocomplete="off"></label>' : '') +
       '<label class="field"><span class="label">Campaign name <span class="muted">(leave empty for the usual one)</span></span><input class="input" id="sl-camp" value="' + h(S.camp) + '" placeholder="e.g. eg-sap-jobs" autocomplete="off" maxlength="60"></label>' +
       rows + '<h3 class="sl-h">Kept links</h3>' + keptHtml +
       '<p class="muted small">The channel becomes “Where they came from”, the campaign name appears in “By campaign” below. Use one link per place you post, so the numbers stay separate.</p></div>';
@@ -629,7 +629,7 @@
     var funnel = '<table class="adm-table"><thead><tr><th>Step</th><th>Total</th><th></th></tr></thead><tbody>' + steps.map(function (s) {
       return '<tr><td>' + h(s[0]) + '<div class="fb-meta">' + h(s[2]) + '</div></td><td><strong>' + s[1] + '</strong></td><td></td></tr>';
     }).join('') + '</tbody></table><p class="muted small">Of the accounts created: ' + pct(T0.prof, T0.acc) + ' have a profile.</p>';
-    var dayTable = '<div class="adm-scroll"><table class="adm-table adm-table-num"><thead><tr><th>' + (hrs ? 'Hour (Dubai)' : 'Day') + '</th><th>New visitors</th><th>Page views</th><th>Home</th><th>Role pages</th><th>Sign-up page</th><th>Accounts</th><th>Profile done</th><th>Applied</th><th>External apply</th></tr></thead><tbody>' +
+    var dayTable = '<div class="adm-scroll"><table class="adm-table adm-table-num"><thead><tr><th>' + (hrs ? 'Hour (Dubai)' : 'Day') + '</th><th>New visitors</th><th>Page views</th><th>Home</th><th>Job pages</th><th>Sign-up page</th><th>Accounts</th><th>Profile done</th><th>Applied</th><th>External apply</th></tr></thead><tbody>' +
       '<tr class="adm-total"><td><strong>Total</strong></td><td>' + T0.visitors + '</td><td>' + T0.views + '</td><td>' + T0.home + '</td><td>' + T0.jobs + '</td><td>' + T0.reg + '</td><td>' + T0.acc + '</td><td>' + T0.prof + '</td><td>' + T0.applied + '</td><td>' + T0.ext + '</td></tr>' +
       rows.slice().reverse().map(function (r) {
         return '<tr><td>' + h(hrs ? hourLabel(r.d) : r.d.slice(5)) + '</td><td>' + (r.visitors || '') + '</td><td>' + (r.views || '') + '</td><td>' + (r.home || '') + '</td><td>' + (r.jobs || '') + '</td><td>' + (r.reg || '') + '</td><td>' + (r.acc || '') + '</td><td>' + (r.prof || '') + '</td><td>' + (r.applied || '') + '</td><td>' + (r.ext || '') + '</td></tr>';
@@ -658,9 +658,9 @@
     }).join('') + '</tbody></table></div><p class="muted small">A campaign is the <code>utm_campaign</code> on the link that first brought the person (Google Ads final URLs, posts, e-mails). Visitors are counted once per browser; accounts and profiles are those created in this period' + (hrs ? ' (the last 24 hours)' : '') + '. Clicks, cost and cost per profile are in Google Ads.</p>'
       : '<div class="empty">No campaign links yet. Links with <code>utm_campaign=…</code> show up here.</div>';
     /* visitor match prompt (slide-up and popup): shown / tapped Create my profile / closed */
-    var mnRows = [['list', 'Slide-up on the role list'], ['job', 'Slide-up on a role page'], ['apply', 'Popup after Apply'], ['save', 'Popup after Save']];
+    var mnRows = [['list', 'Slide-up on the job list'], ['job', 'Slide-up on a job page'], ['apply', 'Popup after Apply'], ['save', 'Popup after Save']];
     var mnAny = mnRows.some(function (r) { return tot['mn:seen:' + r[0]]; });
-    var mnTable = mnAny ? '<table class="adm-table adm-table-num" id="adm-mnudge"><thead><tr><th>Where</th><th>Shown</th><th>Tapped Create my profile</th><th>Closed (Not now)</th><th>Tapped Open a role</th></tr></thead><tbody>' + mnRows.map(function (r) {
+    var mnTable = mnAny ? '<table class="adm-table adm-table-num" id="adm-mnudge"><thead><tr><th>Where</th><th>Shown</th><th>Tapped Create my profile</th><th>Closed (Not now)</th><th>Tapped Open a job</th></tr></thead><tbody>' + mnRows.map(function (r) {
       var sn = tot['mn:seen:' + r[0]] || 0, go = tot['mn:go:' + r[0]] || 0;
       return '<tr><td>' + h(r[1]) + '</td><td>' + (sn || '') + '</td><td>' + (go ? go + ' (' + pct(go, sn) + ')' : '') + '</td><td>' + (tot['mn:no:' + r[0]] || '') + '</td><td>' + (r[0] === 'list' ? (tot['mn:open:list'] || '') : '') + '</td></tr>';
     }).join('') + '</tbody></table><p class="muted small">The slide-up shows once per browser. Tapped Create my profile counts the tap, not a finished profile: compare with the funnel above and the campaign table.</p>' : '<div class="empty">No prompt shown yet.</div>';
@@ -669,7 +669,7 @@
     var wzAny = wzRows.some(function (r) { return tot['wz:next:' + r[0]] || tot['wz:later:' + r[0]]; });
     var wzTable = wzAny ? '<table class="adm-table adm-table-num" id="adm-wizsteps"><thead><tr><th>Sign-up step</th><th>Pressed Continue</th><th>Pressed Save and finish later</th></tr></thead><tbody>' + wzRows.map(function (r) {
       return '<tr><td>' + h(r[1]) + '</td><td>' + (tot['wz:next:' + r[0]] || '') + '</td><td>' + (tot['wz:later:' + r[0]] || '') + '</td></tr>';
-    }).join('') + '</tbody></table><p class="muted small">Counts taps, not people: someone who goes back and forth counts twice. “Save and finish later” is offered from the Privacy step on. The step after Specialties creates the profile, so it is counted in the funnel above. “Finish your profile” taps (dashboard, roles list, role page): ' + [['dash', 'dashboard'], ['jobs', 'roles list'], ['job', 'role page'], ['card', 'grey pill on a role card']].map(function (r) { return h(r[1]) + ' ' + (tot['fp:go:' + r[0]] || 0); }).join(', ') + '.</p>' : '<div class="empty">No sign-up step counted yet.</div>';
+    }).join('') + '</tbody></table><p class="muted small">Counts taps, not people: someone who goes back and forth counts twice. “Save and finish later” is offered from the Privacy step on. The step after Specialties creates the profile, so it is counted in the funnel above. “Finish your profile” taps (dashboard, jobs list, job page): ' + [['dash', 'dashboard'], ['jobs', 'jobs list'], ['job', 'job page'], ['card', 'grey pill on a job card']].map(function (r) { return h(r[1]) + ' ' + (tot['fp:go:' + r[0]] || 0); }).join(', ') + '.</p>' : '<div class="empty">No sign-up step counted yet.</div>';
     var pv = Object.keys(tot).filter(function (k) { return /^v:/.test(k) && k !== 'v:admin'; }).sort(function (a, b) { return tot[b] - tot[a]; });
     var pvTable = pv.length ? '<table class="adm-table adm-table-num"><thead><tr><th>Page</th><th>Views</th></tr></thead><tbody>' + pv.map(function (k) { return '<tr><td>' + h(usageLabel(k).replace(/ — views$/, '')) + '</td><td>' + tot[k] + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">No data yet.</div>';
     return '<h1>Traffic</h1><div class="chip-wrap mb16">' + chips + '</div>' +
@@ -771,7 +771,7 @@
     var w = need('settings', 'admin_settings'); if (w) return w;
     var s = A.data.settings;
     return '<h1>Site settings</h1><article class="adm-card"><div class="adm-row"><strong>Sample content</strong> <span class="pill ' + (s.hideSamples ? 'muted-pill' : '') + '">' + (s.hideSamples ? 'Hidden' : 'Showing') + '</span></div>' +
-      '<p class="muted small">Sample professionals, companies, roles and community posts are labelled “Sample”. Hide them all once you have enough real members.</p>' +
+      '<p class="muted small">Sample professionals, companies, jobs and community posts are labelled “Sample”. Hide them all once you have enough real members.</p>' +
       '<div class="adm-actions"><button class="btn btn-outline btn-sm" data-action="adm-samples" data-on="' + (s.hideSamples ? '0' : '1') + '">' + (s.hideSamples ? 'Show sample content' : 'Hide sample content') + '</button></div></article>' +
       '<p class="muted small">The activity log of everything admins did is under <a class="link" href="#/admin/log">Settings → Activity log</a>.</p>';
   }
@@ -843,7 +843,7 @@
           return '<label class="check-row" style="margin:4px 0"><input type="checkbox" name="role" value="' + r + '"' + (v.roles.indexOf(r) !== -1 ? ' checked' : '') + '> <span>' + ROLE_LABEL[r] + '</span></label>'; }).join('') + '</div></div>' + hid;
     }
     return '<form class="adm-card" data-form="adm-cat-ed"><h2 style="margin-top:0">' + title + '</h2>' + fields +
-      (ed.id ? '<p class="muted small">Id: <code>' + h(ed.id) + '</code> — ids never change, so existing profiles and roles keep working.</p>' : '<p class="muted small">The id is made from the name and then stays fixed.</p>') +
+      (ed.id ? '<p class="muted small">Id: <code>' + h(ed.id) + '</code> — ids never change, so existing profiles and jobs keep working.</p>' : '<p class="muted small">The id is made from the name and then stays fixed.</p>') +
       '<div class="adm-actions"><button class="btn btn-primary btn-sm" type="submit"' + (A.cat.busy ? ' disabled' : '') + '>Save</button>' + cb('adm-cat-cancel', 'Cancel', {}, 'btn-ghost') + '</div></form>';
   }
 
@@ -964,7 +964,7 @@
     var par = '';
     if (k === 'country') par = '<label class="field"><span class="label">Region</span><select class="input" name="parent">' + (L.regions || []).filter(function (r) { return !r.hidden || r.id === v.parent; }).map(function (r) { return '<option value="' + h(r.id) + '"' + (r.id === v.parent ? ' selected' : '') + '>' + h(r.name) + '</option>'; }).join('') + '</select></label>';
     var cn = k === 'city' ? (lFind(L, 'country', ed.parent) || {}).name : '';
-    var note = ed.id && (k === 'city' || k === 'nationality' || k === 'language') ? '<p class="muted small">Renaming updates every profile and role that uses it.</p>' : '';
+    var note = ed.id && (k === 'city' || k === 'nationality' || k === 'language') ? '<p class="muted small">Renaming updates every profile and job that uses it.</p>' : '';
     return '<form class="adm-card" data-form="adm-lst-ed"><h2 style="margin-top:0">' + (ed.id ? 'Edit ' : 'New ') + lbl + (cn ? ' · ' + h(cn) : '') + '</h2>' +
       '<label class="field"><span class="label">Name' + (k === 'nationality' ? ' <span class="muted">(e.g. Egyptian)</span>' : '') + '</span><input class="input" name="name" maxlength="80" value="' + h(v.name) + '" autocomplete="off"></label>' + par + note +
       '<label class="check-row"><input type="checkbox" name="hidden"' + (v.hidden ? ' checked' : '') + '> <span>Hidden <span class="muted small">— not offered in new choices; anyone who already has it keeps it</span></span></label>' +
@@ -1007,7 +1007,7 @@
       '\n\n## Nationalities\n' + vis(L.nationalities).map(function (x) { return x.name; }).join(', ');
   }
   function vListsExport(L) {
-    return '<div class="adm-card"><h2 style="margin-top:0">Export for the job-import skill</h2><p class="muted">The current countries, cities, languages and nationalities as plain text. Paste it into the “Countries” part of the job-import skill whenever you change the lists, so imported roles use the right ids.</p>' +
+    return '<div class="adm-card"><h2 style="margin-top:0">Export for the job-import skill</h2><p class="muted">The current countries, cities, languages and nationalities as plain text. Paste it into the “Countries” part of the job-import skill whenever you change the lists, so imported jobs use the right ids.</p>' +
       '<textarea class="input" readonly rows="14" style="width:100%;font-family:monospace;font-size:12px" id="adm-lst-export">' + h(lstExport(L)) + '</textarea>' +
       '<div class="adm-actions">' + cb('adm-lst-copy', 'Copy to clipboard', {}, 'btn-primary') + '</div></div>';
   }
@@ -1103,7 +1103,7 @@
     var f = A.ann.f;
     return { title: f.title, body: f.body, link: f.link, link_label: f.link_label, ch_banner: !!f.ch_banner, ch_bell: !!f.ch_bell, ch_email: !!f.ch_email, banner_days: Number(f.banner_days) || 7, who: f.who, country: f.country, role_type: f.who === 'pros' ? f.role_type : '' };
   }
-  function annErr(e) { A.ann.busy = false; APP.toast(String((e && e.message) || 'Could not do that').replace(/^.*?(Please|The|A role|Choose|Unknown)/, '$1')); APP.render(); }
+  function annErr(e) { A.ann.busy = false; APP.toast(String((e && e.message) || 'Could not do that').replace(/^.*?(Please|The|A role|A job|Choose|Unknown)/, '$1')); APP.render(); }
 
   /* ---------- messages: the Arnour team writes to people and reads their replies ---------- */
   function vMessages() {
@@ -1251,16 +1251,16 @@
           } });
         break;
       case 'adm-cert': act('admin_set_cert_revoked', { p_entity: d.e, p_on: d.on === '1' }, d.on === '1' ? 'Badge removed' : 'Badge restored ✓', allKeys()); break;
-      case 'adm-job-status': act('admin_set_job_status', { p_id: d.id, p_status: d.s, p_reason: '' }, d.s === 'open' ? 'Role reopened' : 'Role closed', allKeys()); break;
+      case 'adm-job-status': act('admin_set_job_status', { p_id: d.id, p_status: d.s, p_reason: '' }, d.s === 'open' ? 'Job reopened' : 'Job closed', allKeys()); break;
       case 'adm-job-delete':
-        reasonDialog({ title: 'Delete this role?', sub: 'The company is told. Applications to it are deleted too.', confirmLabel: 'Delete role', danger: true, label: 'Message to the company',
-          run: function (note) { act('admin_delete_job', { p_id: d.id, p_reason: note }, 'Role deleted', allKeys()); } });
+        reasonDialog({ title: 'Delete this job?', sub: 'The company is told. Applications to it are deleted too.', confirmLabel: 'Delete job', danger: true, label: 'Message to the company',
+          run: function (note) { act('admin_delete_job', { p_id: d.id, p_reason: note }, 'Job deleted', allKeys()); } });
         break;
       case 'adm-remove-post':
       case 'adm-inline-remove':
         if (d.kind === 'job') {
-          reasonDialog({ title: 'Delete this role?', sub: 'The company is told.', confirmLabel: 'Delete role', danger: true, label: 'Message to the company',
-            run: function (note) { act('admin_delete_job', { p_id: d.id, p_reason: note }, 'Role deleted', allKeys()).then(function () { if (a === 'adm-inline-remove') location.hash = '#/jobs'; }); } });
+          reasonDialog({ title: 'Delete this job?', sub: 'The company is told.', confirmLabel: 'Delete job', danger: true, label: 'Message to the company',
+            run: function (note) { act('admin_delete_job', { p_id: d.id, p_reason: note }, 'Job deleted', allKeys()).then(function () { if (a === 'adm-inline-remove') location.hash = '#/jobs'; }); } });
           break;
         }
         reasonDialog({ title: 'Remove this ' + (KIND_LABEL[d.kind] || 'post').toLowerCase() + '?', sub: 'The author is told it was removed.', confirmLabel: 'Remove', danger: true, label: 'Message to the author',
@@ -1276,7 +1276,7 @@
       }
       case 'adm-imp-run': {
         var ta2 = document.getElementById('imp-text'); if (ta2) A.imp.text = ta2.value;
-        var c2 = checkImport(A.imp.text), d2 = c2.error ? [] : impDup(c2.rows); if (c2.error || c2.rows.some(function (r, i) { return r.warn.length && !d2[i].kind; })) { A.imp.error = c2.error || 'Fix the flagged roles first'; A.imp.rows = c2.rows || null; APP.render(); break; }
+        var c2 = checkImport(A.imp.text), d2 = c2.error ? [] : impDup(c2.rows); if (c2.error || c2.rows.some(function (r, i) { return r.warn.length && !d2[i].kind; })) { A.imp.error = c2.error || 'Fix the flagged jobs first'; A.imp.rows = c2.rows || null; APP.render(); break; }
         if (A.imp.busy) break; A.imp.busy = true; APP.render();
         B.rpc('admin_import_external_jobs', { p_jobs: JSON.parse(A.imp.text) }).then(function (r) {
           A.imp.busy = false; A.imp.result = r; A.imp.rows = null; A.imp.known = null; A.imp.text = ''; A.imp.error = '';
@@ -1303,7 +1303,7 @@
           A.cls.busy = false; A.cls.result = res; A.cls.rows = null; A.cls.text = ''; A.cls.error = '';
           allKeys().forEach(reload); reload('overview'); reload('log');
           if (B.fetchCommunity) B.fetchCommunity().then(function (cm) { if (cm && !B.commBusy) B.applyCommunity(APP.db, cm); APP.render(); }, function () { APP.render(); }); else APP.render();
-        }, function (e) { A.cls.busy = false; A.cls.error = String((e && e.message) || 'Could not close the roles'); APP.render(); });
+        }, function (e) { A.cls.busy = false; A.cls.error = String((e && e.message) || 'Could not close the jobs'); APP.render(); });
         break;
       }
       case 'adm-feed-add': {
@@ -1331,14 +1331,14 @@
         var keys = bl.filter(function (i) { return !bun[i.key]; }).map(function (i) { return i.key; });
         if (A.feed.busy[d.id]) break; A.feed.busy[d.id] = 'bring'; APP.render();
         B.rpc('admin_feed_select', { p_id: d.id, p_keys: keys }).then(function (r) {
-          A.feed.busy[d.id] = ''; A.feed.unticked[d.id] = {}; A.feed.note[d.id] = keys.length ? 'Reading ' + keys.length + ' role' + (keys.length === 1 ? '' : 's') + ' into drafts…' : 'No role was ticked: all were set aside.';
+          A.feed.busy[d.id] = ''; A.feed.unticked[d.id] = {}; A.feed.note[d.id] = keys.length ? 'Reading ' + keys.length + ' job' + (keys.length === 1 ? '' : 's') + ' into drafts…' : 'No job was ticked: all were set aside.';
           feedRefresh(d.id); if (keys.length) feedRead(d.id);
         }, function (e) { A.feed.busy[d.id] = ''; A.feed.note[d.id] = 'Could not do that: ' + String((e && e.message) || 'error'); APP.render(); });
         break;
       }
       case 'adm-feed-read': feedRead(d.id); break;
       case 'adm-feed-retry':
-        B.rpc('admin_feed_retry', { p_id: d.id }).then(function (n) { A.feed.note[d.id] = n + ' role' + (n === 1 ? '' : 's') + ' put back in the queue.'; feedRefresh(d.id); if (n) feedRead(d.id); }, function (e) { APP.toast('Could not do that: ' + String((e && e.message) || 'error')); });
+        B.rpc('admin_feed_retry', { p_id: d.id }).then(function (n) { A.feed.note[d.id] = n + ' job' + (n === 1 ? '' : 's') + ' put back in the queue.'; feedRefresh(d.id); if (n) feedRead(d.id); }, function (e) { APP.toast('Could not do that: ' + String((e && e.message) || 'error')); });
         break;
       case 'adm-feed-all': A.feed.open[d.id] = !A.feed.open[d.id]; delete A.data['feeditems:' + d.id]; APP.render(); break;
       case 'adm-feed-toggle': {
@@ -1351,7 +1351,7 @@
           onConfirm: function () { act('admin_cred_remove', { p_id: d.id }, 'Badge removed', ['certs']); } });
         break;
       case 'adm-feed-remove':
-        APP.openDialog({ title: 'Disconnect ' + h(d.n) + '?', sub: 'Arnour stops checking this page. Drafts and roles already made stay with the company.', danger: true, confirmLabel: 'Disconnect',
+        APP.openDialog({ title: 'Disconnect ' + h(d.n) + '?', sub: 'Arnour stops checking this page. Drafts and jobs already made stay with the company.', danger: true, confirmLabel: 'Disconnect',
           onConfirm: function () { B.rpc('admin_feed_remove', { p_id: d.id }).then(function () { delete A.data['feeditems:' + d.id]; APP.toast('Disconnected'); feedRefresh(); }, function (e) { APP.toast('Could not do that: ' + String((e && e.message) || 'error')); }); } });
         break;
       case 'adm-feed-secret': {

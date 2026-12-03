@@ -15,7 +15,7 @@ APP.views['e-dash'] = function () {
   const systems = (co.sapSystems || []).map(id => APP.productShort(id));
 
   const stats = [
-    [open.length, 'Open roles', '#/e/jobs'],
+    [open.length, 'Open jobs', '#/e/jobs'],
     [applicants.length, 'Total applicants', '#/e/jobs'],
     [unread, 'Unread messages', '#/e/messages'],
     [systems.length, 'SAP systems', '#/e/company']
@@ -71,9 +71,9 @@ APP.views['e-dash'] = function () {
     APP.communityBlockHtml('employer') +
     '</section>' +
     '<aside>' +
-    '<div class="card"><div class="card-h">Your roles</div>' +
-    (jobsMini || '<div class="empty small">No roles posted yet.</div>') +
-    '<a class="btn btn-outline btn-sm mt16" href="#/e/jobs">Manage all roles</a>' +
+    '<div class="card"><div class="card-h">Your jobs</div>' +
+    (jobsMini || '<div class="empty small">No jobs posted yet.</div>') +
+    '<a class="btn btn-outline btn-sm mt16" href="#/e/jobs">Manage all jobs</a>' +
     '</div>' +
     '<div class="card tip-card">' + APP.icon('spark', 18) + '<div><strong>Talent tip</strong><p class="muted small">Use the Find Talent search with the projects slider to find professionals who\'ve shipped similar work before.</p></div></div>' +
     '</aside>' +
@@ -93,13 +93,13 @@ APP.views['e-company'] = function () {
   if (!editing) {
     const shareBox = '<div class="mt16">' + APP.shareHtml({
         title: co.name,
-        text: co.name + (co.industry ? ' (' + co.industry + ')' : '') + ' is hiring for SAP roles on Arnour.',
+        text: co.name + (co.industry ? ' (' + co.industry + ')' : '') + ' is hiring for SAP jobs on Arnour.',
         tags: '#SAP #Hiring',
         url: APP.shareUrl('#/company/' + co.id)
       }) + '</div>';
     const openRoles = jobs.filter(j => j.status === 'open');
     if (co.companyType === 'partner' && APP.ptOwnHtml) {
-      body = '<div class="pt-wide-in">' + APP.ptOwnHtml(co, '<div class="card pt-own-card"><div class="card-h">Open roles</div>' +
+      body = '<div class="pt-wide-in">' + APP.ptOwnHtml(co, '<div class="card pt-own-card"><div class="card-h">Open jobs</div>' +
         (openRoles.length ? openRoles.map(j => '<a class="app-item" href="#/e/jobs/' + j.id + '"><div class="grow"><strong>' + APP.h(j.title) + '</strong><small class="muted">' + (j.applicants || []).length + ' applicant(s)</small></div></a>').join('') : '<p class="muted small">None open right now.</p>') + '</div>') + shareBox + '</div>';
     } else
     body = APP.privacyCardHtml() +
@@ -119,14 +119,14 @@ APP.views['e-company'] = function () {
       (co.companyType === 'partner' ? '' : '<div class="card"><div class="card-h">SAP systems in use</div><div class="chip-wrap">' +
       ((co.sapSystems || []).length ? co.sapSystems.map(id => '<span class="chip">' + APP.h(APP.productShort(id)) + '</span>').join('') : '<span class="muted small">Not listed yet.</span>') +
       '</div></div>') +
-      '<div class="card"><div class="card-h">Open roles</div>' +
+      '<div class="card"><div class="card-h">Open jobs</div>' +
       (jobs.filter(j => j.status === 'open').length
         ? jobs.filter(j => j.status === 'open').map(j => '<a class="app-item" href="#/e/jobs/' + j.id + '"><div class="grow"><strong>' + APP.h(j.title) + '</strong><small class="muted">' + (j.applicants || []).length + ' applicant(s)</small></div></a>').join('')
         : '<div class="empty small">None open right now.</div>') +
       '</div></div>' +
       '<div class="mt16">' + APP.shareHtml({
         title: co.name,
-        text: co.name + (co.industry ? ' (' + co.industry + ')' : '') + ' is hiring for SAP roles on Arnour.',
+        text: co.name + (co.industry ? ' (' + co.industry + ')' : '') + ' is hiring for SAP jobs on Arnour.',
         tags: '#SAP #Hiring',
         url: APP.shareUrl('#/company/' + co.id)
       }) + '</div>' +
@@ -464,7 +464,7 @@ APP.views['e-talent-detail'] = function (ctx) {
       : '<button class="btn btn-primary jd-apply" data-action="start-chat" data-cid="' + c.id + '">' + APP.icon('clip', 15) + ' Message ' + E(c.firstName || name) + '</button>' +
         '<button class="btn btn-outline btn-sm td-cv" data-action="start-chat" data-cid="' + c.id + '">' + APP.icon('file', 13) + ' Request CV</button>' +
         '<p class="muted small td-cvnote">CVs are shared in the inbox when the professional chooses to.</p></div>') +
-    (fitRows ? '<div class="card jd-match"><h2>Fit with your open roles</h2><ul class="td-fits">' + fitRows + '</ul></div>' : '') +
+    (fitRows ? '<div class="card jd-match"><h2>Fit with your open jobs</h2><ul class="td-fits">' + fitRows + '</ul></div>' : '') +
     '</aside>';
 
   const similar = pv ? [] : Object.values(APP.db.consultants)
@@ -534,33 +534,33 @@ APP.views['e-jobs'] = function () {
 
   const tabBtn = (id, label, n) => '<button type="button" role="tab" aria-selected="' + (tab === id) + '" class="seg-tab st-' + id + (tab === id ? ' on' : '') + '" data-action="roles-tab" data-tab="' + id + '">' + label + ' <span class="seg-n">' + n + '</span></button>';
   const nIntro = APP.pendingIntrosFor();
-  const tabs = '<div class="seg-tabs jd-tabs roles-tabs" role="tablist" aria-label="My roles">' +
+  const tabs = '<div class="seg-tabs jd-tabs roles-tabs" role="tablist" aria-label="My jobs">' +
     tabBtn('live', 'Live', liveJobs.length) + tabBtn('drafts', 'Drafts', draftJobs.length) + tabBtn('closed', 'Closed', closedJobs.length) +
     '<a role="tab" aria-selected="' + (tab === 'intros') + '" class="seg-tab' + (tab === 'intros' ? ' on' : '') + '" href="#/e/intros">Introductions' + (nIntro ? ' <span class="seg-n seg-alert">' + nIntro + '</span>' : '') + '</a></div>';
   const nNewA = APP.newApplicants(co);
   const attn = APP.attnLineHtml([
-    nNewA ? '<strong>' + nNewA + ' new applicant' + (nNewA > 1 ? 's' : '') + '</strong> — marked “new” on the roles below' : '',
+    nNewA ? '<strong>' + nNewA + ' new applicant' + (nNewA > 1 ? 's' : '') + '</strong> — marked “new” on the jobs below' : '',
     nIntro ? '<a class="link" href="#/e/intros">' + nIntro + ' introduction request' + (nIntro > 1 ? 's' : '') + ' waiting for your answer</a>' : ''
   ]);
 
   const EMPTY = {
-    live: 'No live roles right now. Post a job, or publish a draft.',
-    drafts: 'No drafts. Roles you save as a draft appear here, and only you can see them.',
-    closed: 'No closed roles yet.'
+    live: 'No live jobs right now. Post a job, or publish a draft.',
+    drafts: 'No drafts. Jobs you save as a draft appear here, and only you can see them.',
+    closed: 'No closed jobs yet.'
   };
   const LEAD = {
     live: 'Professionals can see and apply to these now.',
     drafts: 'Only you can see these. Publish a draft when it is ready.',
-    closed: 'No longer visible to professionals. Reopen a role to bring it back.'
+    closed: 'No longer visible to professionals. Reopen a job to bring it back.'
   };
   const cur = tab === 'live' ? liveJobs : tab === 'drafts' ? draftJobs : closedJobs;
   const list = tab === 'intros' ? '' : cur.map(tab === 'drafts' ? draftCard : roleCard).join('');
   const pane = tab === 'intros' ? APP.introsPageHtml(true)
-    : (allJobs.length ? '<div class="roles-tools"><div class="roles-sw">' + APP.icon('search', 16) + '<input type="search" class="input roles-q" data-roles-q placeholder="Search your roles" aria-label="Search your roles" autocomplete="off" value="' + APP.h(APP.state.rolesQ || '') + '"></div><p class="muted small roles-lead">' + LEAD[tab] + '</p></div>' : '') +
-      '<div class="roles-list">' + (list || '<div class="card empty">' + (allJobs.length ? EMPTY[tab] : 'No roles posted yet — your first job takes about a minute.') + '</div>') +
-      (cur.length ? '<div class="card empty roles-nomatch"' + (cur.some(hit) ? ' hidden' : '') + '>No roles match your search.</div>' : '') + '</div>';
+    : (allJobs.length ? '<div class="roles-tools"><div class="roles-sw">' + APP.icon('search', 16) + '<input type="search" class="input roles-q" data-roles-q placeholder="Search your jobs" aria-label="Search your jobs" autocomplete="off" value="' + APP.h(APP.state.rolesQ || '') + '"></div><p class="muted small roles-lead">' + LEAD[tab] + '</p></div>' : '') +
+      '<div class="roles-list">' + (list || '<div class="card empty">' + (allJobs.length ? EMPTY[tab] : 'No jobs posted yet — your first job takes about a minute.') + '</div>') +
+      (cur.length ? '<div class="card empty roles-nomatch"' + (cur.some(hit) ? ' hidden' : '') + '>No jobs match your search.</div>' : '') + '</div>';
   return '<div class="narrow">' +
-    '<div class="page-head"><h2>My roles</h2>' +
+    '<div class="page-head"><h2>My jobs</h2>' +
     '<button class="btn btn-primary" data-action="go" data-href="#/e/jobs/new">' + APP.icon('plus', 15) + ' Post a job</button></div>' + tabs + (tab === 'live' ? attn : '') + pane +
     '</div>';
 };
@@ -619,7 +619,7 @@ APP.jobFormView = function (mode) {
     '<label class="field"><span class="label">Apply on your own career portal <span class="muted">(optional)</span>' + APP.hintHtml('Add a link and candidates apply on your site instead of on Arnour. Leave it empty to receive applications here.') + '</span><input name="applyUrl" type="url" inputmode="url" class="input" value="' + APP.h(d.applyUrl || '') + '" placeholder="https://careers.yourcompany.com/job/123"' + (showErr && APP.state.jobErr && APP.state.jobErr.applyUrl ? ' aria-invalid="true"' : '') + '>' + err('applyUrl') +
       '</label>' +
     '<label class="field checkbox-field"><input type="checkbox" name="remote" ' + (d.remote ? 'checked' : '') + '> Remote-friendly</label>' +
-    '<label class="field checkbox-field chk-line"><input type="checkbox" name="confidential" ' + (APP.coHidden(co, d) ? 'checked' : '') + '> <span>Keep my company confidential for this role<small class="muted"> — professionals see “Confidential company” on this role until an introduction about it is accepted. Your other roles and company page are not affected.</small></span></label>';
+    '<label class="field checkbox-field chk-line"><input type="checkbox" name="confidential" ' + (APP.coHidden(co, d) ? 'checked' : '') + '> <span>Keep my company confidential for this job<small class="muted"> — professionals see “Confidential company” on this job until an introduction about it is accepted. Your other jobs and company page are not affected.</small></span></label>';
 
   const reqPart =
     '<div class="skill-rows req-list' + ((showErr && APP.state.jobErr && APP.state.jobErr.req) ? ' has-err' : '') + '">' + APP.jobReqRowsHtml(d.requires, 'must') + '</div>' +
@@ -628,12 +628,12 @@ APP.jobFormView = function (mode) {
     '<div id="req-summary">' + APP.jobReqSummary(d) + '</div>';
   const specPart =
     '<details class="opt-box" data-det="spec"' + (openSpec ? ' open' : '') + '><summary>Preferred specialties <span class="muted">(optional)</span>' + (nSpec ? ' <span class="count-pill">' + nSpec + ' selected</span>' : '') + '</summary>' +
-    '<p class="field-hint">Ranks the role higher for professionals with these — never hides it.</p>' +
+    '<p class="field-hint">Ranks the job higher for professionals with these — never hides it.</p>' +
     '<div class="spec-panel">' + APP.specialtyChipsHtml('jobNew', d.preferredSpecialties || [], 'preferredSpecialties', { roles: d.roleType ? [d.roleType] : [], sugLabel: 'Common for this role type' }) + '</div></details>';
   const leadJ = APP.LEAD_RTS.includes(d.roleType);
   const progLbl = leadJ ? ((APP.ROLE_PROFILE[d.roleType] || {}).prog || 'Programs delivered') : '';
   const expertise =
-    '<p class="field-hint">' + APP.icon('spark', 14) + ' For this role, expertise matters most. Pick the specialties in the table below (Nice or Must). Industries rank the role higher for professionals who have them — they never hide it.</p>' +
+    '<p class="field-hint">' + APP.icon('spark', 14) + ' For this job, expertise matters most. Pick the specialties in the table below (Nice or Must). Industries rank the job higher for professionals who have them — they never hide it.</p>' +
     '<div class="field"><span class="label">Industries <span class="muted">(optional)</span></span><div class="chip-wrap">' + APP.chipGroup('jobNew', 'industries', APP.industries, d.industries) + '</div></div>';
   const skills = '<p class="field-hint">' + APP.icon('spark', 14) + ' These drive matching — professionals whose product + module fits rank at the top of their feed.</p>' + reqPart + (leadJ ? '' : specPart);
 
@@ -662,15 +662,15 @@ APP.jobFormView = function (mode) {
     row('Languages', langIn, sw('lang', langMust)) +
     row('Specialties', specIn, sw('spec', !!d.mustSpec), 'If you make specialties a must, a professional needs at least one of the selected ones.') +
     (leadJ ? row('Minimum ' + APP.h(progLbl.toLowerCase()), progIn, '') : '') +
-    (leadJ ? '' : row('Industries', indIn, sw('ind', !!d.mustInd), 'Must: a professional needs at least one of the selected industries, otherwise the role is flagged and ranks lower. Nice: ranks higher.')) +
+    (leadJ ? '' : row('Industries', indIn, sw('ind', !!d.mustInd), 'Must: a professional needs at least one of the selected industries, otherwise the job is flagged and ranks lower. Nice: ranks higher.')) +
     '</div>';
   const mustBox = reqPart;
   const hasNice = (d.requires || []).some(r => r.nice);
   const addNice = '<button type="button" class="add-row" data-action="add-req" data-nice="1">' + APP.icon('plus', 14) + ' Add a nice-to-have product</button>';
   const niceBox = hasNice ? '<div class="skill-rows req-list nice-list">' + APP.jobReqRowsHtml(d.requires, 'nice') + '</div>' + addNice : '';
   const tag = (k) => '<span class="box-tag ' + k + '">' + (k === 'must' ? 'MUST' : 'NICE') + '</span>';
-  const MUST_HINT = 'Professionals who miss a must-have are flagged and cannot rank as a strong match. Keep this list short. The first product is the most important part: it decides who sees your role.';
-  const NICE_HINT = 'Never hides the role. Having these adds points; missing them costs nothing.';
+  const MUST_HINT = 'Professionals who miss a must-have are flagged and cannot rank as a strong match. Keep this list short. The first product is the most important part: it decides who sees your job.';
+  const NICE_HINT = 'Never hides the job. Having these adds points; missing them costs nothing.';
   const CRIT_HINT = 'For each item choose Nice (ranks higher) or Must (flagged if missing). Skip what you are unsure about.';
 
   const pay =
@@ -679,12 +679,12 @@ APP.jobFormView = function (mode) {
     '<input name="rateMin" type="number" inputmode="numeric" min="0" class="input" value="' + APP.h(d.rateMin) + '" placeholder="Min" aria-label="Pay minimum">' +
     '<input name="rateMax" type="number" inputmode="numeric" min="0" class="input" value="' + APP.h(d.rateMax) + '" placeholder="Max" aria-label="Pay maximum">' +
     '<select name="ratePeriod" class="input" aria-label="Pay period">' + APP.opt(APP.ratePeriods, d.ratePeriod) + '</select>' +
-    '</div><p class="field-hint">Leave both blank and the role shows “Pay not disclosed”. One figure alone shows as “From” or “Up to”.</p>' + err('pay');
+    '</div><p class="field-hint">Leave both blank and the job shows “Pay not disclosed”. One figure alone shows as “From” or “Up to”.</p>' + err('pay');
 
   const desc =
     '<label class="field"><textarea name="description" class="input" rows="12" maxlength="8000" aria-label="Description" placeholder="Scope, team, duration, what success looks like… Paste a full job ad if you have one — line breaks are kept.">' + APP.h(d.description) + '</textarea></label>';
 
-  const crumb = '<div class="crumb"><a class="link" href="' + (editing ? '#/e/jobs/' + d.editId : '#/e/jobs') + '">' + (editing ? '← Back to the role' : '← Your roles') + '</a></div>';
+  const crumb = '<div class="crumb"><a class="link" href="' + (editing ? '#/e/jobs/' + d.editId : '#/e/jobs') + '">' + (editing ? '← Back to the job' : '← Your jobs') + '</a></div>';
 
   if (editing) {
     const origE = APP.db.jobs[d.editId];
@@ -695,10 +695,10 @@ APP.jobFormView = function (mode) {
       '<button type="submit" form="f-job-post" class="btn btn-primary btn-sm">' + APP.icon('check', 14) + ' Publish</button></div></div>';
     const draftFoot = '<div class="publish-bar edit-foot"><button type="button" class="btn btn-outline" data-action="edit-cancel">Cancel</button><span class="bar-acts">' +
       '<button type="button" class="btn btn-outline" data-action="job-draft">Save draft</button>' +
-      '<button type="submit" class="btn btn-primary">' + APP.icon('check', 15) + ' Publish role</button></span></div>';
+      '<button type="submit" class="btn btn-primary">' + APP.icon('check', 15) + ' Publish job</button></span></div>';
     /* Edit role: same layout as the company profile editor. A side menu, one section at a time; every section stays in the form so Save always sends all fields. */
     const hasMust = (d.requires || []).some(r => !r.nice && r.productId && r.moduleId);
-    const secs = [{ id: 'role', label: 'The role', sub: 'Title, type and place', ok: !!(d.title && APP.roleTypeById[d.roleType] && d.country) }]
+    const secs = [{ id: 'role', label: 'The job', sub: 'Title, type and place', ok: !!(d.title && APP.roleTypeById[d.roleType] && d.country) }]
       .concat(leadJ ? [{ id: 'expertise', label: 'Expertise', sub: 'Specialties and industries', ok: !!((d.preferredSpecialties || []).length || (d.industries || []).length), opt: true }] : [])
       .concat([
         { id: 'must', label: 'Must have', sub: 'SAP products', ok: hasMust },
@@ -718,21 +718,21 @@ APP.jobFormView = function (mode) {
     const ci = secs.findIndex(x => x.id === cur);
     const H = (t, hint) => '<h3 class="pe-h">' + t + (hint ? APP.hintHtml(hint) : '') + '</h3>';
     const PHE = {
-      role: H('The role', 'What it is and where.') + basics,
-      expertise: leadJ ? H('Expertise', 'Specialties and industries rank the role higher for professionals who have them.') + expertise : '',
+      role: H('The job', 'What it is and where.') + basics,
+      expertise: leadJ ? H('Expertise', 'Specialties and industries rank the job higher for professionals who have them.') + expertise : '',
       must: H('Must have: SAP products ' + tag('must') + ' <span class="req-star">*</span>', MUST_HINT) + mustBox,
-      nice: H('Nice to have: SAP products ' + tag('nice'), NICE_HINT) + (hasNice ? niceBox : '<p class="muted small">Optional. Products that rank a professional higher, but never hide the role.</p>' + addNice),
+      nice: H('Nice to have: SAP products ' + tag('nice'), NICE_HINT) + (hasNice ? niceBox : '<p class="muted small">Optional. Products that rank a professional higher, but never hide the job.</p>' + addNice),
       candidate: H('About the candidate', CRIT_HINT) + crit,
       pay: APP.SHOW_RATES ? H('Pay <span class="muted">(optional)</span>') + pay : '',
       desc: H('Description <span class="muted">(optional)</span>', 'Scope, team and what success looks like.') + desc,
-      preview: cur === 'preview' ? H('This is how professionals will see your role') + '<div class="job-preview" aria-label="Role preview" tabindex="-1">' + APP.asPublicHtml(() => APP.jobCard(APP.jobPreviewObj(d, co), null, '', '')) + '</div>' : ''
+      preview: cur === 'preview' ? H('This is how professionals will see your job') + '<div class="job-preview" aria-label="Job preview" tabindex="-1">' + APP.asPublicHtml(() => APP.jobCard(APP.jobPreviewObj(d, co), null, '', '')) + '</div>' : ''
     };
     const mark = x => x.view ? '<span class="pe-mark opt" aria-hidden="true">👁</span>' : '<span class="pe-mark ' + (x.ok ? 'ok' : x.opt ? 'opt' : 'todo') + '" aria-hidden="true">' + (x.ok ? '✓' : x.opt ? '+' : '!') + '</span>';
     return '<div class="narrow pe-wide job-form">' + crumb +
-      (isDraftE ? draftBar : APP.editBarHtml('Editing role: ' + (d.title || 'Untitled'), 'f-job-post')) +
-      '<p class="muted">' + (isDraftE ? 'This is a draft: only you can see it. Save it to keep working later, or publish when it is ready.' : 'Changes are visible to professionals right away. Applicants stay on the role.') + '</p>' +
+      (isDraftE ? draftBar : APP.editBarHtml('Editing job: ' + (d.title || 'Untitled'), 'f-job-post')) +
+      '<p class="muted">' + (isDraftE ? 'This is a draft: only you can see it. Save it to keep working later, or publish when it is ready.' : 'Changes are visible to professionals right away. Applicants stay on the job.') + '</p>' +
       '<div class="card pe-card"><form data-form="job-post" id="f-job-post" novalidate>' +
-      '<div class="pe-layout"><nav class="pe-nav" aria-label="Role sections">' +
+      '<div class="pe-layout"><nav class="pe-nav" aria-label="Job sections">' +
       secs.map(x => '<button type="button" class="pe-tab' + (x.id === cur ? ' on' : '') + '" data-action="jobedit-sec" data-s="' + x.id + '"' + (x.id === cur ? ' aria-current="true"' : '') + '>' + mark(x) + '<span class="pe-tab-t">' + APP.h(x.label) + '<small>' + APP.h(x.sub) + '</small></span></button>').join('') +
       '</nav><div class="pe-main">' +
       secs.map(x => '<section class="pe-pane" data-pane="' + x.id + '"' + (cur === x.id ? '' : ' hidden') + '>' + PHE[x.id] + '</section>').join('') +
@@ -745,7 +745,7 @@ APP.jobFormView = function (mode) {
 
   /* ---- posting: 3-step wizard. All steps stay in the DOM (hidden) so every field is always submitted and drafts never lose data. ---- */
   const step = Math.min(3, Math.max(1, APP.state.jobStep || 1));
-  const labels = [APP.SHOW_RATES ? 'Role & pay' : 'The role', leadJ ? 'Expertise & SAP' : 'SAP skills', 'Review & publish'];
+  const labels = [APP.SHOW_RATES ? 'Job & pay' : 'The job', leadJ ? 'Expertise & SAP' : 'SAP skills', 'Review & publish'];
   const stepper = '<ol class="wiz-steps" aria-label="Progress">' + labels.map((l, i) => {
     const n = i + 1;
     return '<li class="' + (n === step ? 'cur' : n < step ? 'done' : '') + '"' + (n === step ? ' aria-current="step"' : '') + '>' +
@@ -754,24 +754,24 @@ APP.jobFormView = function (mode) {
   const card = (title, sub, body, cls) => '<section class="card form-sec' + (cls ? ' ' + cls : '') + '"><div class="sec-h"><div><h3>' + title + (sub ? APP.hintHtml(sub) : '') + '</h3></div></div>' + body + '</section>';
   const pl = APP.rtProductFirst(d.roleType), pa = APP.rtProductLevel(d.roleType) && !pl;
   const pv = APP.jobPreviewObj(d, co);
-  const s1 = card('The role', '', basics) + (!APP.SHOW_RATES ? '' : card('Pay <span class="muted">(optional)</span>', 'Roles with a pay range get noticeably more applications.', pay));
-  const s2 = (leadJ ? card('What expertise do you need?', 'Specialties and industries rank the role higher for professionals who have them — they never hide it.', expertise) : '') +
-    card((pl ? 'Must have: which SAP products?' : 'Must have: what SAP experience?') + ' ' + tag('must'), MUST_HINT + (pl ? ' For this role the product matters more than individual modules: pick modules only if they are essential.' : pa ? ' For this role type a product alone is fine (tick “Product only”). Name modules when the job really needs them.' : ''), mustBox, 'box-must') +
+  const s1 = card('The job', '', basics) + (!APP.SHOW_RATES ? '' : card('Pay <span class="muted">(optional)</span>', 'Jobs with a pay range get noticeably more applications.', pay));
+  const s2 = (leadJ ? card('What expertise do you need?', 'Specialties and industries rank the job higher for professionals who have them — they never hide it.', expertise) : '') +
+    card((pl ? 'Must have: which SAP products?' : 'Must have: what SAP experience?') + ' ' + tag('must'), MUST_HINT + (pl ? ' For this job the product matters more than individual modules: pick modules only if they are essential.' : pa ? ' For this role type a product alone is fine (tick “Product only”). Name modules when the job really needs them.' : ''), mustBox, 'box-must') +
     (hasNice ? card('Nice to have: SAP products ' + tag('nice'), NICE_HINT, niceBox, 'box-nice') : '<div class="add-nice-wrap">' + addNice + '</div>') +
     card('About the candidate', CRIT_HINT, crit);
   const s3 = card('Description <span class="muted">(optional)</span>', 'Scope, team and what success looks like.', desc) +
-    '<div class="preview-h"><h3>This is how professionals will see your role</h3><div id="req-summary-2">' + APP.jobReqSummary(d, true) + '</div></div>' +
-    '<div class="job-preview" aria-label="Role preview" tabindex="-1">' + APP.asPublicHtml(() => APP.jobCard(pv, null, '', '')) + '</div>' +
-    '<p class="muted small preview-edit">Something off? <button type="button" class="link" data-action="job-step" data-step="1">Edit role' + (APP.SHOW_RATES ? ' &amp; pay' : '') + '</button> · <button type="button" class="link" data-action="job-step" data-step="2">Edit skills</button></p>';
+    '<div class="preview-h"><h3>This is how professionals will see your job</h3><div id="req-summary-2">' + APP.jobReqSummary(d, true) + '</div></div>' +
+    '<div class="job-preview" aria-label="Job preview" tabindex="-1">' + APP.asPublicHtml(() => APP.jobCard(pv, null, '', '')) + '</div>' +
+    '<p class="muted small preview-edit">Something off? <button type="button" class="link" data-action="job-step" data-step="1">Edit job' + (APP.SHOW_RATES ? ' &amp; pay' : '') + '</button> · <button type="button" class="link" data-action="job-step" data-step="2">Edit skills</button></p>';
   const steps = [s1, s2, s3].map((h, i) => '<div class="jw-step" data-step="' + (i + 1) + '"' + (i + 1 === step ? '' : ' hidden') + '>' + h + '</div>').join('');
   const bar = '<div class="publish-bar">' +
     (step === 1 ? '<button type="button" class="btn btn-outline" data-action="edit-cancel">Cancel</button>' : '<button type="button" class="btn btn-ghost" data-action="job-step" data-step="' + (step - 1) + '">← Back</button>') +
     '<span class="muted small wiz-count">Step ' + step + ' of 3</span>' +
     '<span class="bar-acts"><button type="button" class="btn btn-outline" data-action="job-draft">Save as draft</button>' +
-    (step < 3 ? '<button type="submit" class="btn btn-primary">Continue →</button>' : '<button type="submit" class="btn btn-primary">' + APP.icon('check', 15) + ' Publish role</button>') + '</span></div>';
+    (step < 3 ? '<button type="submit" class="btn btn-primary">Continue →</button>' : '<button type="submit" class="btn btn-primary">' + APP.icon('check', 15) + ' Publish job</button>') + '</span></div>';
 
   return '<div class="narrow job-form job-wizard">' + crumb + APP.coTypePromptHtml() +
-    APP.editBarHtml('Post a new role', null) +
+    APP.editBarHtml('Post a new job', null) +
     '<p class="muted">' + APP.h(co.name) + ' is hiring — three quick steps. Only the title, country and one SAP skill are required.</p>' +
     stepper + (step === 1 ? APP.jdSlotHtml('post') : '') + APP.jdBannerHtml(step) + '<form data-form="job-post" novalidate>' + steps + bar + '</form></div>';
 };
@@ -815,7 +815,7 @@ APP.views['e-job-new'] = function () { return APP.jobFormView('new'); };
 APP.views['e-job-edit'] = function (ctx) {
   const job = APP.job(ctx.p[0]);
   const co = APP.company(APP.db.session.companyId);
-  if (!job || !co || job.companyId !== co.id) return '<div class="empty">Role not found.</div>';
+  if (!job || !co || job.companyId !== co.id) return '<div class="empty">Job not found.</div>';
   if (!APP.jobNewDraft || APP.jobNewDraft.editId !== job.id) {
     const copy = JSON.parse(JSON.stringify(job));
     delete copy.maxExp;
@@ -870,8 +870,8 @@ APP.views['e-job-detail'] = function (ctx) {
   const tab = isDraft ? 'details' : (APP.state.jobTab[job.id] || 'applicants');
   const flt = APP.state.appFilter[job.id] || 'all';
   const tabBtn = (id, label, n) => '<button type="button" role="tab" aria-selected="' + (tab === id) + '" class="seg-tab' + (tab === id ? ' on' : '') + '" data-action="job-tab" data-jid="' + job.id + '" data-tab="' + id + '">' + label + (n != null ? ' <span class="seg-n">' + n + '</span>' : '') + '</button>';
-  const tabs = '<div class="seg-tabs jd-tabs" role="tablist" aria-label="Role sections">' +
-    tabBtn('applicants', 'Applicants', applicants.length) + tabBtn('talent', 'Recommended', strongRecs.length) + tabBtn('details', 'Role details') + '</div>';
+  const tabs = '<div class="seg-tabs jd-tabs" role="tablist" aria-label="Job sections">' +
+    tabBtn('applicants', 'Applicants', applicants.length) + tabBtn('talent', 'Recommended', strongRecs.length) + tabBtn('details', 'Job details') + '</div>';
 
   let body;
   if (tab === 'applicants') {
@@ -890,7 +890,7 @@ APP.views['e-job-detail'] = function (ctx) {
     }
     body = filters + (shown.length ? shown.map(x => APP.talentCard(x.c, {
       score: x.score, job: job, quote: APP.applyQuoteHtml(job, x.c.id), extra: open ? APP.appStageHtml(job, x.c.id) : (job.hiredId === x.c.id ? '<span class="pill inv">Hired through Arnour</span>' : ''),
-      note: x.unmet ? ' <span class="pill warn-pill" title="Since the role was edited, this applicant no longer meets a required language or certification">Doesn’t meet a requirement</span>' : ''
+      note: x.unmet ? ' <span class="pill warn-pill" title="Since the job was edited, this applicant no longer meets a required language or certification">Doesn’t meet a requirement</span>' : ''
     })).join('') : applicants.length ? '<div class="card empty small">No applicants in this filter.</div>'
       : '<div class="card empty">No applications yet — it can take a day or two. Meanwhile, <button type="button" class="link" data-action="job-tab" data-jid="' + job.id + '" data-tab="talent">invite recommended professionals</button>.</div>');
   } else if (tab === 'talent') {
@@ -898,7 +898,7 @@ APP.views['e-job-detail'] = function (ctx) {
       recList + (weakToggle ? '<p class="mt8">' + weakToggle + '</p>' : '');
   } else {
     const secs = APP.jobSections(job, null);
-    body = '<div class="card jd-main">' + (secs.desc || '') + (secs.req || '') + (secs.facts ? '<section class="jd-sec"><h2>Role details</h2><dl class="jd-facts">' + secs.facts + '</dl></section>' : '') +
+    body = '<div class="card jd-main">' + (secs.desc || '') + (secs.req || '') + (secs.facts ? '<section class="jd-sec"><h2>Job details</h2><dl class="jd-facts">' + secs.facts + '</dl></section>' : '') +
       ((secs.desc || secs.req || secs.facts) ? '' : '<p class="muted">No details yet.</p>') +
       '</div>';
   }
@@ -907,26 +907,26 @@ APP.views['e-job-detail'] = function (ctx) {
   const days = job.postedTs ? Math.max(1, Math.ceil((Date.now() - job.postedTs) / 864e5)) : null;
   const stat = (n, l) => '<div class="jd-stat"><b>' + n + '</b><span>' + l + '</span></div>';
   const side = '<aside class="jd-side"><div class="card jd-act">' +
-    (isDraft ? '<button type="button" class="btn btn-primary jd-apply" data-action="job-publish" data-id="' + job.id + '">' + APP.icon('check', 14) + ' Publish role</button>' : '') +
-    '<a class="btn ' + (isDraft ? 'btn-outline btn-sm' : 'btn-primary jd-apply') + '" href="#/e/jobs/' + job.id + '/edit">' + APP.icon('plus', 14) + ' ' + (isDraft ? 'Continue editing' : 'Edit role') + '</a>' +
+    (isDraft ? '<button type="button" class="btn btn-primary jd-apply" data-action="job-publish" data-id="' + job.id + '">' + APP.icon('check', 14) + ' Publish job</button>' : '') +
+    '<a class="btn ' + (isDraft ? 'btn-outline btn-sm' : 'btn-primary jd-apply') + '" href="#/e/jobs/' + job.id + '/edit">' + APP.icon('plus', 14) + ' ' + (isDraft ? 'Continue editing' : 'Edit job') + '</a>' +
     '<a class="btn btn-outline btn-sm" href="#/job/' + job.id + '" data-action="preview-public" data-href="#/job/' + job.id + '" data-back="#/e/jobs/' + job.id + '">' + APP.icon('ext', 14) + ' Preview as professional</a>' +
-    (isDraft || !job.external ? '' : open ? '<button type="button" class="btn btn-outline btn-sm jd-close" data-action="close-job" data-id="' + job.id + '">Close role</button>'
-      : '<button type="button" class="btn btn-outline btn-sm" data-action="reopen-job" data-id="' + job.id + '">Reopen role</button>') +
+    (isDraft || !job.external ? '' : open ? '<button type="button" class="btn btn-outline btn-sm jd-close" data-action="close-job" data-id="' + job.id + '">Close job</button>'
+      : '<button type="button" class="btn btn-outline btn-sm" data-action="reopen-job" data-id="' + job.id + '">Reopen job</button>') +
     (job.external ? '' : '<button type="button" class="btn btn-ghost btn-sm jd-del" data-action="job-delete" data-id="' + job.id + '">' + APP.icon('x', 14) + ' Delete</button>') +
     '</div>' +
     (job.external ? '' : (() => {
       const cur = open ? 'open' : isDraft ? 'draft' : 'closed';
       const opt = (id, cls, label, off, tip) => '<button type="button" class="st-opt ' + cls + (cur === id ? ' on' : '') + '" data-action="job-status" data-id="' + job.id + '" data-to="' + id + '" aria-pressed="' + (cur === id) + '"' + (off ? ' disabled title="' + tip + '"' : '') + '>' + label + '</button>';
       const note = 'Current Status: ' + (open ? '<b>Live</b>: professionals can see it and apply.' : isDraft ? '<b>Draft</b>: only you can see it.' : '<b>Closed</b>: no longer visible to professionals.');
-      return '<div class="card jd-status"><h2 class="jd-side-h">Change Status</h2><div class="st-switch" role="group" aria-label="Role status">' +
+      return '<div class="card jd-status"><h2 class="jd-side-h">Change Status</h2><div class="st-switch" role="group" aria-label="Job status">' +
         opt('open', 'live', 'Live', false, '') + opt('draft', 'draft', 'Draft', false, '') + opt('closed', 'closed', 'Closed', isDraft, 'A draft was never live. Publish it first, or delete it.') +
         '</div><p class="muted small st-note">' + note + '</p></div>' +
-        '<div class="card jd-reuse"><h2 class="jd-side-h">Reuse this role</h2><p class="muted small">Start a new role with the same details. Nothing is saved until you click Save as draft or Publish.</p>' +
-        '<button type="button" class="btn btn-outline btn-sm" data-action="job-duplicate" data-id="' + job.id + '">' + APP.icon('plus', 14) + ' Duplicate as new role</button></div>';
+        '<div class="card jd-reuse"><h2 class="jd-side-h">Reuse this job</h2><p class="muted small">Start a new job with the same details. Nothing is saved until you click Save as draft or Publish.</p>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="job-duplicate" data-id="' + job.id + '">' + APP.icon('plus', 14) + ' Duplicate as new job</button></div>';
     })()) +
     '<div class="card"><h2 class="jd-side-h">At a glance</h2><div class="jd-stats">' +
     stat(applicants.length, 'Applicants') + stat(scored.filter(x => APP.appStage(job, x.c.id) === 'shortlisted').length, 'Shortlisted') + stat(nStrongApp(scored), 'Strong matches') + stat(invited.length, 'Invited') + (isDraft ? '' : stat(days != null ? days : '–', open ? 'Days open' : 'Days since posted')) + '</div></div>' + /* a draft has no posted date yet */
-    '<div class="card"><h2 class="jd-side-h">Share this role</h2>' + APP.shareHtml({
+    '<div class="card"><h2 class="jd-side-h">Share this job</h2>' + APP.shareHtml({
       title: job.title + (co ? ' — ' + co.name : ''),
       text: job.title + (co ? ' at ' + co.name : '') + ' · ' + APP.locText(job, job.remote ? 'Remote' : '') + (job.remote && (job.city || job.country) ? ' (remote ok)' : '') + ' — now hiring on Arnour, the SAP talent network.',
       tags: '#SAP #SAPJobs #Hiring',
@@ -935,7 +935,7 @@ APP.views['e-job-detail'] = function (ctx) {
   function nStrongApp(list) { return list.filter(x => x.score >= 75).length; }
 
   return '<div class="jd">' +
-    APP.crumbHtml('#/e/jobs', 'Your roles') +
+    APP.crumbHtml('#/e/jobs', 'Your jobs') +
     '<header class="jd-head card"><h1 class="jd-title">' + E(job.title) + ' <span class="pill ' + (open ? 'inv' : 'muted-pill') + '">' + (open ? 'Open' : isDraft ? 'Draft' : 'Closed') + '</span>' + (APP.coHidden(co, job) ? ' <span class="pill anon-pill">' + APP.icon('lock', 12) + ' Confidential</span>' : '') + '</h1>' +
     '<div class="job-meta">' +
     '<span>' + APP.icon('briefcase') + E(job.employmentType) + '</span>' +
@@ -943,7 +943,7 @@ APP.views['e-job-detail'] = function (ctx) {
     (APP.SHOW_RATES ? '<span>' + APP.icon('file') + E(APP.fmtRange(job)) + '</span>' : '') +
     (job.duration ? '<span>' + APP.icon('check') + E(job.duration) + '</span>' : '') +
     '</div>' +
-    (isDraft ? '<p class="draft-note">' + APP.icon('lock', 14) + ' <span><b>Draft.</b> Only you can see this role. Professionals see it after you publish.</span></p>' : '') +
+    (isDraft ? '<p class="draft-note">' + APP.icon('lock', 14) + ' <span><b>Draft.</b> Only you can see this job. Professionals see it after you publish.</span></p>' : '') +
     '<p class="muted small jd-posted">' + (isDraft ? 'Saved ' : 'Posted ') + APP.timeAgo(isDraft ? (job.editedTs || job.postedTs) : job.postedTs) + (job.editedTs ? ' · Edited ' + APP.timeAgo(job.editedTs) : '') + '</p>' +
     (APP.safeApplyUrl(job) ? '<p class="ext-note-e">' + APP.icon('ext', 14) + '<span>Candidates apply on <a class="ext-link" href="' + E(APP.safeApplyUrl(job)) + '" target="_blank" rel="noopener noreferrer">' + E(new URL(APP.safeApplyUrl(job)).hostname.replace(/^www\./, '')) + '</a>. Professionals who tell us they applied there appear below as applicants.</span></p>' : '') + '</header>' +
     '<div class="jd-grid"><div class="jd-left">' + (isDraft ? '' : tabs) + body + '</div>' + side + '</div></div>';
@@ -975,7 +975,7 @@ APP.asPublicHtml = function (fn) { const was = APP.asPublic; APP.asPublic = true
     const pp = APP.state.previewPublic, s = APP.db.session;
     if (!pp || !s || s.role !== 'employer' || pp.href !== location.hash) return orig(ctx);
     const banner = '<div class="card preview-banner">' + APP.icon('lock', 16) + '<div><b>Preview: this is how professionals see it</b>' +
-      '<div class="muted small">On confidential roles your company stays hidden until an introduction about that role is accepted.</div></div>' +
+      '<div class="muted small">On confidential jobs your company stays hidden until an introduction about that job is accepted.</div></div>' +
       '<a class="btn btn-outline btn-sm" href="' + APP.h(pp.back) + '" style="margin-left:auto">Back</a></div>';
     return APP.asPublicHtml(() => banner + orig(ctx));
   };

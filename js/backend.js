@@ -53,7 +53,7 @@
     if (/edit window over/i.test(m)) return 'Messages can be edited for 15 minutes after sending.';
     if (/conversation closed|not available/i.test(m)) return 'This conversation is closed.';
     if (/introduction required/i.test(m)) return 'This person or company is private — send an introduction request first.';
-    if (/role not open/i.test(m)) return 'That role is no longer open.';
+    if (/role not open/i.test(m)) return 'That job is no longer open.';
     if (/not allowed|not your/i.test(m)) return 'That action is not allowed for your account.';
     return 'Your last change could not be saved, so it was undone. Please try again.';
   }
@@ -220,8 +220,8 @@
   };
   /* what the list pages draw under the cards in paged mode */
   APP.pagedFootHtml = function (p) {
-    if (p.err) return '<div class="card empty pg-foot"><p class="muted">The roles could not be loaded. <button type="button" class="link-btn" data-action="jobs-more" data-key="' + APP.h(p.key) + '">Try again</button></p></div>';
-    if (p.loading) return '<div class="pg-foot pg-wait" aria-busy="true"><p class="sr-only" role="status">Loading roles…</p>' + [0, 1, 2].map(function () { return '<div class="card skel-card"><span class="skeleton skel-line sk-w40"></span><span class="skeleton skel-line sk-w90"></span><span class="skeleton skel-line sk-w70"></span></div>'; }).join('') + '</div>';
+    if (p.err) return '<div class="card empty pg-foot"><p class="muted">The jobs could not be loaded. <button type="button" class="link-btn" data-action="jobs-more" data-key="' + APP.h(p.key) + '">Try again</button></p></div>';
+    if (p.loading) return '<div class="pg-foot pg-wait" aria-busy="true"><p class="sr-only" role="status">Loading jobs…</p>' + [0, 1, 2].map(function () { return '<div class="card skel-card"><span class="skeleton skel-line sk-w40"></span><span class="skeleton skel-line sk-w90"></span><span class="skeleton skel-line sk-w70"></span></div>'; }).join('') + '</div>';
     if (p.total !== null && p.ids.length < p.total) return '<div class="pg-foot"><p class="muted small">Showing ' + p.ids.length + ' of ' + p.total + '</p><button type="button" class="btn btn-outline" data-action="jobs-more" data-key="' + APP.h(p.key) + '">Show more</button></div>';
     return '';
   };
@@ -1099,7 +1099,7 @@
       '<div class="seg-tabs live-roles" role="tablist">' +
       '<a role="tab" aria-selected="' + (role === 'c') + '" class="seg-tab' + (role === 'c' ? ' on' : '') + '" href="#/register/c">I\'m an SAP professional</a>' +
       '<a role="tab" aria-selected="' + (role === 'e') + '" class="seg-tab' + (role === 'e' ? ' on' : '') + '" href="#/register/e">I\'m a company</a></div>' +
-      '<p class="muted small center">' + (role === 'c' ? 'Build your SAP profile and get roles ranked by fit.' : 'Create your company profile and post precise SAP roles.') + '</p>' +
+      '<p class="muted small center">' + (role === 'c' ? 'Build your SAP profile and get jobs ranked by fit.' : 'Create your company profile and post precise SAP jobs.') + '</p>' +
       B.oauthHtml(role) +
       '<form data-form="live-register" data-role="' + role + '" novalidate>' +
       '<label class="field"><span class="label">Work or personal email</span><input class="input" type="email" name="email" autocomplete="email" required></label>' +
@@ -1154,14 +1154,14 @@
     document.title = 'Account suspended — Arnour';
     var why = B.suspended && B.suspended.reason ? '<p class="live-note warn"><strong>Reason:</strong> ' + esc(B.suspended.reason) + '</p>' : '';
     return card('<h1>Your account is suspended</h1>' +
-      '<p class="muted center">Your profile, roles and messages are hidden from other members while the suspension is in place, and you cannot post or send messages.</p>' + why +
+      '<p class="muted center">Your profile, jobs and messages are hidden from other members while the suspension is in place, and you cannot post or send messages.</p>' + why +
       '<p class="center">If you think this is a mistake, write to <a href="mailto:contact@arnour.com?subject=Suspended%20account%20' + encodeURIComponent((B.user && B.user.email) || '') + '">contact@arnour.com</a> from the email address you signed up with and we will look at it.</p>' +
       '<button class="btn btn-outline btn-block" data-action="sign-out">Sign out</button>' +
       '<p class="center small mt16"><a href="#/terms">Terms</a> · <a href="#/privacy">Privacy</a></p>');
   };
 
   /* ---------- email notifications (settings on the Account page, unsubscribe page) ---------- */
-  var EMAIL_KINDS = { matches: 'new matching roles', invites: 'invitation and introduction', messages: 'new message', applicants: 'new applicant', community: 'community answer', announcements: 'news and announcement', all: 'all Arnour' };
+  var EMAIL_KINDS = { matches: 'new matching jobs', invites: 'invitation and introduction', messages: 'new message', applicants: 'new applicant', community: 'community answer', announcements: 'news and announcement', all: 'all Arnour' };
   function emailPrefsHtml(role) {
     var head = '<div class="card-h" style="margin-top:24px">Email notifications</div>';
     if (!role) return '';
@@ -1176,8 +1176,8 @@
     return head + '<p class="muted small">Sent to <strong>' + esc(p.email || (B.user && B.user.email)) + '</strong>. Every email has a one-click unsubscribe link.</p>' +
       '<form data-form="live-email" class="ep-form">' +
       (role === 'consultant'
-        ? '<label class="field"><span class="label">New roles that match you (75%+)</span><select name="ep_matches" class="input">' + opt([['daily', 'Daily summary (8 am UAE time)'], ['instant', 'Right away'], ['weekly', 'Weekly summary (Mondays)'], ['off', 'Off']], p.matches || 'daily') + '</select></label>'
-        : '<label class="field"><span class="label">New applicants on your roles</span><select name="ep_applicants" class="input">' + opt([['instant', 'Right away'], ['daily', 'Daily summary (8 am UAE time)'], ['off', 'Off']], p.applicants || 'instant') + '</select></label>') +
+        ? '<label class="field"><span class="label">New jobs that match you (75%+)</span><select name="ep_matches" class="input">' + opt([['daily', 'Daily summary (8 am UAE time)'], ['instant', 'Right away'], ['weekly', 'Weekly summary (Mondays)'], ['off', 'Off']], p.matches || 'daily') + '</select></label>'
+        : '<label class="field"><span class="label">New applicants on your jobs</span><select name="ep_applicants" class="input">' + opt([['instant', 'Right away'], ['daily', 'Daily summary (8 am UAE time)'], ['off', 'Off']], p.applicants || 'instant') + '</select></label>') +
       sw('invites', role === 'consultant' ? 'Invitations, introductions and application updates' : 'Introduction requests', role === 'consultant' ? 'A company invites you to apply, wants to connect, or shortlists you' : 'A professional wants to connect, or accepts your request', p.invites !== false) +
       sw('messages', 'New messages', 'Only if unread after 15 minutes — at most one email per chat per hour', p.messages !== false) +
       sw('community', 'Community answers', 'Someone answers your question, or your answer is accepted', p.community !== false) +
@@ -1228,7 +1228,7 @@
       '<p class="muted small">Last updated: ' + esc(CFG.legalDate || 'October 2026') + '</p>' +
       '<p>Arnour is a marketplace that connects SAP professionals with companies that need them. By creating an account you agree to these terms.</p>' +
       '<h3>Your account</h3><p>You must be at least 18 and provide accurate information. You are responsible for your password and for what happens under your account. One person, one account.</p>' +
-      '<h3>What you may do</h3><p>Use Arnour to find work or hire SAP expertise. Do not post false profiles or roles, harass others, scrape the site, send spam, or share other people\'s details without permission.</p>' +
+      '<h3>What you may do</h3><p>Use Arnour to find work or hire SAP expertise. Do not post false profiles or jobs, harass others, scrape the site, send spam, or share other people\'s details without permission.</p>' +
       '<h3>Privacy modes</h3><p>If you choose to keep your identity or company private, we hide it from the other side until you accept an introduction. Once you accept, the details you chose to share become visible to that person or company.</p>' +
       '<h3>Content</h3><p>You keep ownership of what you post. You allow Arnour to display it to other users as described on the site. We may remove content that breaks these terms.</p>' +
       '<h3>No guarantees</h3><p>Arnour does not guarantee jobs, candidates or the accuracy of what users post. Agreements between professionals and companies are between them. The service is provided as is, and our liability is limited to the extent the law allows.</p>' +
@@ -1240,9 +1240,9 @@
     return legal('Privacy Policy',
       '<p class="muted small">Last updated: ' + esc(CFG.legalDate || 'October 2026') + '</p>' +
       '<p>This explains what Arnour collects and how it is used.</p>' +
-      '<h3>What we collect</h3><p>Your email address and password (stored securely, never in readable form); the profile information you enter (for example name, skills, experience, rates, company details, roles); your messages, applications and introductions; and basic technical data needed to run the site.</p>' +
-      '<h3>Who sees it</h3><p>Other members see your profile according to your privacy choice. If you turn on private mode, your name, photo, LinkedIn, summary, city, nationality and CV are hidden until you accept an introduction. Companies can hide their name and details the same way, for the whole company or per role. Messages are only visible to the two people in the conversation. A profile photo or company logo is a small picture stored under a random file name; its address is given only to people who are allowed to see your name, so it stays hidden while your profile or company is private.</p>' +
-      '<h3>How it is used</h3><p>To run the marketplace: match roles and professionals, deliver messages and notifications, and keep the site secure. We do not sell your data.</p>' +
+      '<h3>What we collect</h3><p>Your email address and password (stored securely, never in readable form); the profile information you enter (for example name, skills, experience, rates, company details, jobs); your messages, applications and introductions; and basic technical data needed to run the site.</p>' +
+      '<h3>Who sees it</h3><p>Other members see your profile according to your privacy choice. If you turn on private mode, your name, photo, LinkedIn, summary, city, nationality and CV are hidden until you accept an introduction. Companies can hide their name and details the same way, for the whole company or per job. Messages are only visible to the two people in the conversation. A profile photo or company logo is a small picture stored under a random file name; its address is given only to people who are allowed to see your name, so it stays hidden while your profile or company is private.</p>' +
+      '<h3>How it is used</h3><p>To run the marketplace: match jobs and professionals, deliver messages and notifications, and keep the site secure. We do not sell your data.</p>' +
       '<h3>Where it is stored</h3><p>Data is stored with our hosting and database providers (Supabase and Netlify). Emails are sent from noreply@arnour.com.</p>' +
       '<h3>Your rights</h3><p>You can edit your profile at any time and delete your account from the Account page, which removes your profile, messages and applications. To ask for a copy of your data or raise a concern, write to <a href="mailto:contact@arnour.com">contact@arnour.com</a>.</p>' +
       '<h3>Reading your CV with AI (optional)</h3><p>If you choose “Start from your CV” when you create your profile, the text of your CV is read once, with email addresses and phone numbers removed on your device first, and sent to our AI provider, Anthropic (Claude), through our own server so it can suggest answers for your profile. The text is used only to produce those suggestions: we do not store it, it is not used to train AI models, and nobody else sees it. We keep a short record that a CV was read (who and when, never what it said) to limit use. You check and change every answer before anything is saved. The CV file itself is stored privately on your profile like any CV you upload, and you can remove it at any time.</p>' +
@@ -1254,7 +1254,7 @@
   APP.footerHtml = function () {
     return '<footer class="site-footer"><div class="site-footer-inner">' +
       '<span class="brand sm"><span class="brand-logo" aria-hidden="true">A</span>Arnour</span>' +
-      '<nav aria-label="Footer">' + (B.user ? '<a href="#/home">Home page</a>' : '') + '<a href="#/jobs">Open roles</a><a href="#/community">Community</a>' +
+      '<nav aria-label="Footer">' + (B.user ? '<a href="#/home">Home page</a>' : '') + '<a href="#/jobs">Open jobs</a><a href="#/community">Community</a>' +
       (B.user ? '<a href="#/account">Account</a>' : '<a href="#/login">Sign in</a><a href="#/register">Join</a>') +
       '<a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="mailto:contact@arnour.com">Contact</a><a href="#" data-action="fb-open">Report a problem</a>' + (window.ArnourConsent && ArnourConsent.on() ? '<a href="#" data-action="consent-open">Measurement choice</a>' : '') + '</nav>' +
       '<small>© Arnour. The SAP-only job site for the Middle East.</small></div></footer>';

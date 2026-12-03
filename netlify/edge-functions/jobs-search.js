@@ -5,8 +5,8 @@
 import { SITE, rpc, buildPage, cut } from '../edge-lib/seo.mjs';
 import { parseSearch, filtersQuery, searchPhrase, searchTitle } from '../edge-lib/searchlink.mjs';
 
-const DEFAULT_TITLE = 'Open SAP roles | Arnour';
-const DEFAULT_DESC = 'Browse open SAP roles on Arnour, the SAP talent network: matched on exact SAP product and module, anonymous until both sides say yes.';
+const DEFAULT_TITLE = 'Open SAP jobs | Arnour';
+const DEFAULT_DESC = 'Browse open SAP jobs on Arnour, the SAP talent network: matched on exact SAP product and module, anonymous until both sides say yes.';
 
 /* the names a title needs, from the same public lists the site loads (catalog and lists); any of them may be missing */
 export function namesFrom(catalog, lists) {
@@ -51,7 +51,7 @@ export default async (request, context) => {
       const lead = (total ? total + ' open: ' : '') + ph.text.replace(/^Open /, '').replace(/ on Arnour$/, '');
       page = {
         title: cut(title, 90) + ' | Arnour',
-        desc: cut(lead + '. Arnour matches SAP professionals and roles on exact product and module, anonymous until both sides say yes.', 200),
+        desc: cut(lead + '. Arnour matches SAP professionals and jobs on exact product and module, anonymous until both sides say yes.', 200),
         canonical: self, robots: 'noindex,follow', ld: [], fallback: null, path: url.pathname
       };
     }

@@ -10,7 +10,7 @@
     ['inappropriate', 'Inappropriate content'], ['privacy', 'Shares private information'], ['other', 'Something else']
   ];
   var REASON_LABEL = {}; REASONS.forEach(function (r) { REASON_LABEL[r[0]] = r[1]; });
-  var KIND_LABEL = { question: 'Question', answer: 'Answer', article: 'Article', comment: 'Comment', profile: 'Profile', company: 'Company', job: 'Role', conversation: 'Conversation' };
+  var KIND_LABEL = { question: 'Question', answer: 'Answer', article: 'Article', comment: 'Comment', profile: 'Profile', company: 'Company', job: 'Job', conversation: 'Conversation' };
   var REMOVABLE = ['question', 'answer', 'article', 'comment', 'job'];
 
   APP.reportMeta = { REASONS: REASONS, REASON_LABEL: REASON_LABEL, KIND_LABEL: KIND_LABEL, REMOVABLE: REMOVABLE };

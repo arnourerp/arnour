@@ -532,7 +532,7 @@ APP.coTypePromptHtml = function () {
   const co = APP.company(s.companyId);
   if (!co || APP.coTypeById[co.companyType]) return '';
   return '<form class="card co-type-prompt" data-form="co-type"><div class="card-h">' + APP.icon('building', 16) + ' One quick question</div>' +
-    '<p class="muted small">Professionals like to know who they are dealing with. Tell us which describes you best. It shows as a small label on your company page and roles.</p>' +
+    '<p class="muted small">Professionals like to know who they are dealing with. Tell us which describes you best. It shows as a small label on your company page and jobs.</p>' +
     APP.coTypeFieldHtml('') +
     '<button type="submit" class="btn btn-primary btn-sm">Save</button></form>';
 };
@@ -865,7 +865,7 @@ APP.getStartedHtml = function (role) {
     const touched = (c.savedJobIds || []).length > 0 || Object.values(APP.db.jobs || {}).some(j => (j.applicants || []).indexOf(k) !== -1);
     tasks = [
       { t: 'Complete your profile', d: 'Companies find you here', done: full, href: '#/c/profile' },
-      { t: 'Apply to or save a role', d: 'Start with your best matches', done: touched, href: '#/c/jobs' },
+      { t: 'Apply to or save a job', d: 'Start with your best matches', done: touched, href: '#/c/jobs' },
       { t: 'Answer one question', d: 'An accepted answer earns 15 points', done: answered, href: '#/community', act: 'comm-open-tab' },
       { t: 'Ask one question', d: 'SAP people reply in your own language', done: asked, href: '#/community/ask' }
     ];
@@ -875,7 +875,7 @@ APP.getStartedHtml = function (role) {
     const chats = Object.values(APP.db.conversations || {}).some(cv => cv.eId === k);
     tasks = [
       { t: 'Add your SAP systems', d: 'So talent and discussions fit you', done: (co.sapSystems || []).length > 0, href: '#/e/company' },
-      { t: 'Post your first role', d: 'We rank matching professionals for you', done: jobs > 0, href: '#/e/jobs/new' },
+      { t: 'Post your first job', d: 'We rank matching professionals for you', done: jobs > 0, href: '#/e/jobs/new' },
       { t: 'Message a professional', d: 'Search the talent pool', done: chats, href: '#/e/talent' },
       { t: 'Ask or answer in the community', d: 'See what SAP people are discussing', done: asked || answered, href: '#/community' }
     ];
@@ -1048,7 +1048,7 @@ APP.respondIntro = function (id, accept, opts) {
   const reqKey = i.from === 'e' ? i.eid : i.cid;
   if (accept) {
     const side = i.from;
-    const text = i.note || (side === 'e' ? 'Hi ' + c.firstName + ', your profile looks relevant for a role we are hiring for.' : 'Hi, I am interested in ' + (job ? 'the ' + job.title + ' role' : 'opportunities with you') + '.');
+    const text = i.note || (side === 'e' ? 'Hi ' + c.firstName + ', your profile looks relevant for a job we are hiring for.' : 'Hi, I am interested in ' + (job ? 'the ' + job.title + ' job' : 'opportunities with you') + '.');
     const cv = APP.createConversation(i.cid, i.eid, { side: side, text: text });
     if (i.jobId && !cv.jobId) cv.jobId = i.jobId;
     if (i.from === 'e' && opts.shareCv) APP.pushMessage(cv.id, 'c', 'Sharing my CV with you.', true);
@@ -1066,14 +1066,14 @@ APP.confirmRequestIntro = function (cid) {
   const s = APP.db.session, c = APP.consultant(cid);
   if (!s || s.role !== 'employer' || !c) return;
   const jobs = APP.companyJobs(s.companyId).filter(j => j.status === 'open');
-  if (!jobs.length) { APP.toast('Post a role first — requests are tied to one of your open roles'); APP.go('#/e/jobs/new'); return; }
+  if (!jobs.length) { APP.toast('Post a job first — requests are tied to one of your open jobs'); APP.go('#/e/jobs/new'); return; }
   const nm = APP.consultantFullName(c);
   APP.openDialog({
     title: 'Request an introduction',
     sub: APP.h(nm) + ' keeps their identity private. If they accept, you both see each other’s details and can chat.',
-    body: '<label class="field"><span class="label">Which role is this about?</span><select id="dlg-sel" class="input">' + jobs.map(j => '<option value="' + j.id + '">' + APP.h(j.title) + '</option>').join('') + '</select></label>' +
+    body: '<label class="field"><span class="label">Which job is this about?</span><select id="dlg-sel" class="input">' + jobs.map(j => '<option value="' + j.id + '">' + APP.h(j.title) + '</option>').join('') + '</select></label>' +
       '<label class="field"><span class="label">Message <span class="muted">(optional)</span></span><textarea id="dlg-note" class="input" rows="3" maxlength="300" placeholder="Why you would like to talk…"></textarea><span class="muted small dlg-count" id="dlg-count">0 / 300</span></label>' +
-      '<p class="muted small">If the role is confidential, your company name is shared only if they accept.</p>',
+      '<p class="muted small">If the job is confidential, your company name is shared only if they accept.</p>',
     confirmLabel: 'Send request',
     onConfirm: function (v) {
       if (!v.sel) return;
@@ -1129,9 +1129,9 @@ APP.visibilityHtml = function (o) {
       a: ['Hide my identity', 'Companies see your skills and experience. Your name, photo, LinkedIn and CV are shared only when you accept their request.'],
       b: ['Show my name', 'Companies see your full profile, with your name and photo, straight away.'],
       hid: 'Hidden until you accept: name, photo, LinkedIn, summary, city, nationality and CV.' },
-    co: { title: 'Should your company name show on new roles?', lead: 'This is the starting choice for every role you post. You can still change it on each role.',
-      a: ['Hide our identity', 'Professionals see the role and the industry, not which company is hiring, until you accept their interest.'],
-      b: ['Show our company name', 'Professionals see your company name and logo on your roles.'],
+    co: { title: 'Should your company name show on new jobs?', lead: 'This is the starting choice for every job you post. You can still change it on each job.',
+      a: ['Hide our identity', 'Professionals see the job and the industry, not which company is hiring, until you accept their interest.'],
+      b: ['Show our company name', 'Professionals see your company name and logo on your jobs.'],
       hid: 'Hidden until you accept: company name, logo, website and contact.' },
     pt: { title: 'Who can see your company name?', lead: 'Customers find you by what your team delivers, not by your name.',
       a: ['Hide our identity', 'Customers see your products, modules and reach. Your name, contact person and the text about your team are shared only when you accept a request.'],
@@ -1207,7 +1207,7 @@ APP.introsPageHtml = function (embed) {
   const pend = all.filter(i => i.status === 'pending' && incoming(i)), sent = all.filter(i => i.status === 'pending' && !incoming(i)), done = all.filter(i => i.status !== 'pending');
   const sec = (t, l) => l.length ? '<div class="feed-head mt16"><h3>' + t + ' (' + l.length + ')</h3></div>' + l.map(row).join('') : '';
   return (embed ? '<div>' : '<div class="narrow"><h2 class="page-title">Introductions</h2>') +
-    '<p class="muted">' + (isC ? 'Companies that would like to connect, and roles where you expressed interest. Your identity stays private until you accept.' : 'Professionals you asked to connect with, and anonymous interest in your roles. Identities are revealed when an introduction is accepted.') + '</p>' +
+    '<p class="muted">' + (isC ? 'Companies that would like to connect, and jobs where you expressed interest. Your identity stays private until you accept.' : 'Professionals you asked to connect with, and anonymous interest in your jobs. Identities are revealed when an introduction is accepted.') + '</p>' +
     (all.length ? sec('Waiting for your answer', pend) + sec('Waiting for their answer', sent) + sec('Answered', done)
       : '<div class="card empty">No introductions yet.' + (isC ? ' When a company asks to connect, it appears here.' : ' Use “Request introduction” on an anonymous profile to start one.') + '</div>') +
     '</div>';
@@ -1497,8 +1497,8 @@ APP.roleFit = function (c, rt) {
   const adj = mine.some(m => (APP.RT_ADJACENT[m] || []).indexOf(rt) !== -1 || (APP.RT_ADJACENT[rt] || []).indexOf(m) !== -1) ||
     (rt === 'technical' && mine.indexOf('functional') !== -1 && APP.roleEvidence(c, 'technical')) ||
     (rt === 'functional' && mine.indexOf('technical') !== -1 && APP.roleEvidence(c, 'functional'));
-  return adj ? { f: 0.75, note: 'Role is ' + nm + '; you are ' + APP.roleTypeLabel(mine[0]) + ' (related)' }
-             : { f: 0.5, note: 'Role is ' + nm + '; you are ' + APP.roleTypeLabel(mine[0]) };
+  return adj ? { f: 0.75, note: 'Job is ' + nm + '; you are ' + APP.roleTypeLabel(mine[0]) + ' (related)' }
+             : { f: 0.5, note: 'Job is ' + nm + '; you are ' + APP.roleTypeLabel(mine[0]) };
 };
 
 /* Credit 0–1 of one requirement row for one professional, read the way the job's role type reads skills.
@@ -1606,7 +1606,7 @@ APP.matchDetail = function (c, job) {
     const y = +c.yearsExp || 0, u = Math.min(1, y / job.minExp), ratio = y / job.minExp;
     const f = !known ? 0.6 : y < job.minExp ? 1 - pf.slope * (1 - u) : (ratio <= 2 ? 1 : Math.max(0.85, 1 - 0.05 * (ratio - 2)));
     rd.push({ w: R.exp, f: f, label: 'Experience', note: known ? y + ' yrs vs ' + job.minExp + '+ wanted' : 'Not on the profile' });
-    if (known && y < job.minExp) gaps.push('Experience: ' + y + ' yrs, role wants ' + job.minExp + '+');
+    if (known && y < job.minExp) gaps.push('Experience: ' + y + ' yrs, job wants ' + job.minExp + '+');
   }
   if (R.lvl && job.level) {
     const f = (APP.LEVEL_FIT[job.level] && APP.LEVEL_FIT[job.level][c.level]) || 0.8;
@@ -1616,7 +1616,7 @@ APP.matchDetail = function (c, job) {
     const need = +job.minPrograms, have = +c.programs || 0;
     const lbl = (APP.ROLE_PROFILE[rt] && APP.ROLE_PROFILE[rt].prog) || 'Programs delivered';
     rd.push({ w: R.prog, f: have >= need ? 1 : have > 0 ? 0.4 + 0.6 * have / need : 0.4, label: lbl, note: have ? have + ' vs ' + need + '+ wanted' : 'Not on the profile' });
-    if (have < need) gaps.push(lbl + ': ' + have + ', role wants ' + need + '+');
+    if (have < need) gaps.push(lbl + ': ' + have + ', job wants ' + need + '+');
   }
   const rw = rd.reduce((a, x) => a + x.w, 0);
   const ready = rw ? rd.reduce((a, x) => a + x.f * x.w, 0) / rw : 1;
@@ -1654,7 +1654,7 @@ APP.matchDetail = function (c, job) {
     if (jc) {
       const l = !cc ? 0.4 : (job.city && c.city === job.city) ? 1 : cc.id === jc.id ? 0.9 : cc.region === jc.region ? 0.6 : 0.3;
       add('loc', 'Location', l);
-      if (cc && l < 0.9) gaps.push('Based in ' + (c.city || cc.name) + ', role is in ' + (job.city || jc.name));
+      if (cc && l < 0.9) gaps.push('Based in ' + (c.city || cc.name) + ', job is in ' + (job.city || jc.name));
     }
   }
   const cw = ctx.reduce((a, x) => a + x.w, 0);
@@ -1807,7 +1807,7 @@ APP.notifyMatches = function (job, before) {
     const sc = APP.matchScore(c, job);
     /* after an edit, only people who did not already match the earlier version hear about it */
     if (before && APP.jobVisibleToConsultant(c, before) && APP.matchScore(c, before) >= 70) continue;
-    if (sc >= 70) { APP.addNotif(c.id, 'job', (before ? 'Updated role now matches your profile at ' : 'New role matches your profile at ') + sc + '%: ' + job.title + (co ? ' — ' + APP.coLabel(co, job, c.id).replace('A confidential company', 'Confidential company') : ''), '#/job/' + job.id); n++; }
+    if (sc >= 70) { APP.addNotif(c.id, 'job', (before ? 'Updated job now matches your profile at ' : 'New job matches your profile at ') + sc + '%: ' + job.title + (co ? ' — ' + APP.coLabel(co, job, c.id).replace('A confidential company', 'Confidential company') : ''), '#/job/' + job.id); n++; }
   }
   return n;
 };
@@ -2215,7 +2215,7 @@ APP.matchPartsHtml = function (d) {
   return '<ul class="mb-parts">' + core.map(p => row(p)).join('') + role.map(p => row(p)).join('') + '</ul>' +
     (ready.length ? '<h5 class="mb-sub">Experience &amp; seniority <span>' + d.readyFit + '%</span></h5><ul class="mb-parts mb-other">' + ready.map(p => row(p)).join('') + '</ul>' : '') +
     (other.length ? '<h5 class="mb-sub">Context <span>' + d.otherFit + '%</span></h5><ul class="mb-parts mb-other">' + other.map(p => row(p)).join('') + '</ul>' : '') +
-    '<p class="muted small mb-how">Score = skills × role type × experience &amp; seniority × context. Product and module count together, so a different module earns nothing. Industry, specialties, languages and location can lift or lower the score by at most ' + d.ctxSwing + '%. Required certification and languages still hide roles from people who don’t meet them.</p>';
+    '<p class="muted small mb-how">Score = skills × role type × experience &amp; seniority × context. Product and module count together, so a different module earns nothing. Industry, specialties, languages and location can lift or lower the score by at most ' + d.ctxSwing + '%. Required certification and languages still hide jobs from people who don’t meet them.</p>';
 };
 
 APP.matchDrawerHtml = function (c, job) {
@@ -2442,7 +2442,7 @@ APP.confirmWithdraw = function (jobId) {
   const co = APP.coFor(APP.company(job.companyId), job) || {};
   APP.openDialog({
     title: 'Withdraw your application?',
-    sub: APP.h(job.title) + ' at ' + APP.h(co.name || 'the company') + ' will be removed from their applicant list, and they are told you withdrew. You can apply again while the role is open.',
+    sub: APP.h(job.title) + ' at ' + APP.h(co.name || 'the company') + ' will be removed from their applicant list, and they are told you withdrew. You can apply again while the job is open.',
     body: '',
     confirmLabel: 'Withdraw application', danger: true,
     onConfirm: function () { APP.withdrawApplication(jobId); }
@@ -2738,7 +2738,7 @@ APP.searchModShort = function (n) {
   return /^[A-Z0-9][A-Z0-9/ +&.-]{1,9}$/.test(m[2]) && /[a-z]/.test(m[1]) ? m[2] : m[1].trim();
 };
 
-/* The words for a search: { head: "SAP S/4HANA Public Cloud SD functional roles in Egypt", extras[], text, tags }. */
+/* The words for a search: { head: "SAP S/4HANA Public Cloud SD functional jobs in Egypt", extras[], text, tags }. */
 APP.searchPhrase = function (f) {
   f = f || {};
   const bits = [], p = f.product ? String(APP.productShort(f.product) || '').trim() : '';
@@ -2751,7 +2751,7 @@ APP.searchPhrase = function (f) {
   let where = '';
   if (f.country) where = String(APP.countryName(f.country) || '').trim();
   else if (f.region && f.region !== 'all') where = String(APP.regionName(f.region) || '').trim();
-  const head = skill + role + ' roles' + (where ? ' in ' + where : '');
+  const head = skill + role + ' jobs' + (where ? ' in ' + where : '');
   const extras = [];
   if (f.workMode === 'remote') extras.push('remote-friendly'); else if (f.workMode === 'onsite') extras.push('on-site');
   if ((f.types || []).length) extras.push(f.types.join(' / ').toLowerCase());
@@ -2798,7 +2798,7 @@ APP.openShareSearch = function () {
     icons +
     '<button type="button" class="share-pill" data-action="share" data-channel="post"' + attrs + ' title="Copies the words, the link and hashtags">' + APP.shareIcon('post', 16) + ' <span class="share-pill-t">Copy post text</span></button>' +
     '</div>' +
-    '<p class="field-hint">To put it in a comment on LinkedIn or Facebook, copy the link or the post text and paste it there. Whoever opens it sees the roles open at that moment; no sign-in needed.</p>';
+    '<p class="field-hint">To put it in a comment on LinkedIn or Facebook, copy the link or the post text and paste it there. Whoever opens it sees the jobs open at that moment; no sign-in needed.</p>';
   APP.openDialog({ title: 'Share this search', body: body, confirmLabel: 'Copy link', cancelLabel: 'Close', onConfirm: () => APP.doShare('copy', it, null) });
   const inp = document.getElementById('ss-link');
   if (inp) inp.addEventListener('focus', () => { try { inp.select(); } catch (e) { /* ignore */ } });
@@ -2878,7 +2878,7 @@ APP.appStage = (job, cid) => (job && job.appStage && job.appStage[cid]) || 'new'
 /* what the professional sees on My jobs → Applied */
 APP.appProgressHtml = function (j, cid) {
   const ts = (j.appliedTs || {})[cid], viewed = (j.appViewed || {})[cid], short = APP.appStage(j, cid) === 'shortlisted';
-  if (j.status !== 'open') return '<span class="app-status app-closed">Role closed · the company is not moving forward</span>';
+  if (j.status !== 'open') return '<span class="app-status app-closed">Job closed · the company is not moving forward</span>';
   const step = (on, label, when) => '<li class="' + (on ? 'done' : '') + '">' + (on ? APP.icon('check', 12) : '<i></i>') + '<span>' + label + (on && when ? ' <small>' + APP.timeAgo(when) + '</small>' : '') + '</span></li>';
   return '<ol class="app-steps" aria-label="Application progress">' + step(true, 'Applied', ts) + step(!!viewed || short, 'Viewed', viewed) + step(short, 'Shortlisted', null) + '</ol>';
 };
@@ -2903,7 +2903,7 @@ APP.tabbarHtml = function () {
     ['#/community', 'users', 'Community', nq], ['#/c/messages', 'msg', 'Messages', m], ['#/c/profile', 'clip', 'Profile', 0]
   ] : [
     ['#/e/dashboard', 'home', 'Home', 0], ['#/e/talent', 'search', 'Talent', 0],
-    ['#/e/jobs', 'briefcase', 'Roles', APP.newApplicants(u) + APP.waitingForMe()], ['#/community', 'users', 'Community', nq], ['#/e/messages', 'msg', 'Messages', m]
+    ['#/e/jobs', 'briefcase', 'Jobs', APP.newApplicants(u) + APP.waitingForMe()], ['#/community', 'users', 'Community', nq], ['#/e/messages', 'msg', 'Messages', m]
   ];
   return '<nav class="tabbar" aria-label="Main">' + tabs.map(t =>
     '<a class="tab' + (h === t[0] || (t[0] !== '#/c/dashboard' && t[0] !== '#/e/dashboard' && h.indexOf(t[0]) === 0) || (t[0] === '#/c/jobs' && /^#\/c\/(applied|saved|intros)/.test(h)) || (t[0] === '#/e/jobs' && h === '#/e/intros') ? ' active' : '') + '" href="' + t[0] + '">' +
@@ -2931,16 +2931,16 @@ APP.navbar = function () {
   const ncount = APP.communityNew();
   const home = isC ? '#/c/dashboard' : '#/e/dashboard';
   const searchTarget = isC ? '#/c/jobs' : '#/e/talent';
-  const ph = isC ? 'Search SAP roles, e.g. S/4HANA FICO' : 'Search SAP talent, e.g. SuccessFactors Recruiting';
+  const ph = isC ? 'Search SAP jobs, e.g. S/4HANA FICO' : 'Search SAP talent, e.g. SuccessFactors Recruiting';
   return '<header class="nav">' +
     '<div class="nav-inner">' +
     '<a class="brand" href="' + home + '"><span class="brand-logo">A</span>Arnour</a>' +
-    '<form data-form="nav-search" data-target="' + searchTarget + '" class="nav-search" role="search"><span class="nav-search-ico">' + APP.icon('search') + '</span><input name="q" value="' + APP.h(APP.state.navQ || '') + '" placeholder="Search roles, people, companies, SAP modules…" aria-label="Search Arnour" autocomplete="off"></form>' +
+    '<form data-form="nav-search" data-target="' + searchTarget + '" class="nav-search" role="search"><span class="nav-search-ico">' + APP.icon('search') + '</span><input name="q" value="' + APP.h(APP.state.navQ || '') + '" placeholder="Search jobs, people, companies, SAP modules…" aria-label="Search Arnour" autocomplete="off"></form>' +
     '<nav class="nav-actions">' +
     (isC
       ? '<a class="nav-link' + (/^#\/c\/(jobs|applied|saved|intros)/.test(location.hash) ? ' active' : '') + '" href="#/c/jobs">' + APP.icon('briefcase', 16) + ' Jobs' + APP.countBadge(APP.newStrongMatches(u) + APP.waitingForMe(), 'New strong matches (75%+), invitations and introductions waiting for your answer') + '</a>'
       : '<a class="nav-link' + (location.hash.indexOf('#/e/talent') === 0 ? ' active' : '') + '" href="#/e/talent">' + APP.icon('search', 16) + ' Talent</a>' +
-        '<a class="nav-link' + ((location.hash.indexOf('#/e/jobs') === 0 && location.hash !== '#/e/jobs/new') || location.hash === '#/e/intros' ? ' active' : '') + '" href="#/e/jobs">' + APP.icon('briefcase', 16) + ' My roles' + APP.countBadge(APP.newApplicants(u) + APP.waitingForMe(), 'New applicants and introductions waiting for your answer') + '</a>') +
+        '<a class="nav-link' + ((location.hash.indexOf('#/e/jobs') === 0 && location.hash !== '#/e/jobs/new') || location.hash === '#/e/intros' ? ' active' : '') + '" href="#/e/jobs">' + APP.icon('briefcase', 16) + ' My jobs' + APP.countBadge(APP.newApplicants(u) + APP.waitingForMe(), 'New applicants and introductions waiting for your answer') + '</a>') +
     '<a class="nav-link' + (location.hash.indexOf('#/community') === 0 ? ' active' : '') + '" href="#/community">' + APP.icon('users', 16) + ' Community' + (ncount ? '<span class="nav-count" title="New unanswered questions in your SAP areas since your last visit">' + ncount + '</span>' : '') + (u.communitySeen ? '' : '<span class="new-dot" title="New — the community is where SAP people ask and answer"></span>') + (u.communitySeen || u.pointerGone ? '' : '<span class="nav-pointer" id="nav-pointer">New: ask and answer SAP questions</span>') + '</a>' +
     (isC ? '' : '<a class="btn btn-primary btn-sm nav-post" href="#/e/jobs/new">' + APP.icon('plus', 14) + ' Post a job</a>') +
     '<a class="nav-ico nav-search-m" href="#/search" title="Search" aria-label="Search">' + APP.icon('search', 20) + '</a>' +
@@ -2953,7 +2953,7 @@ APP.navbar = function () {
     '<a class="menu-item" href="' + (isC ? '#/c/profile' : '#/e/company') + '">' + (isC ? 'View my profile' : 'Company profile') + '</a>' +
     (isC
       ? '<a class="menu-item" href="' + (APP.waitingForMe() ? '#/c/intros' : '#/c/applied') + '">My jobs' + (APP.waitingForMe() ? ' <span class="count-pill">' + APP.waitingForMe() + '</span>' : '') + '</a>'
-      : '<a class="menu-item" href="' + (APP.pendingIntrosFor() ? '#/e/intros' : '#/e/jobs') + '">My roles' + ((APP.pendingIntrosFor() + APP.newApplicants(u)) ? ' <span class="count-pill">' + (APP.pendingIntrosFor() + APP.newApplicants(u)) + '</span>' : '') + '</a>') +
+      : '<a class="menu-item" href="' + (APP.pendingIntrosFor() ? '#/e/intros' : '#/e/jobs') + '">My jobs' + ((APP.pendingIntrosFor() + APP.newApplicants(u)) ? ' <span class="count-pill">' + (APP.pendingIntrosFor() + APP.newApplicants(u)) + '</span>' : '') + '</a>') +
     '<button class="menu-item" data-action="sign-out">Sign out</button>' +
     (APP.LIVE && APP.backend && APP.backend.isAdmin ? '<a class="menu-item" href="#/admin">Admin</a>' : '') +
     (APP.LIVE ? '<button class="menu-item" data-action="fb-open">Report a problem</button><a class="menu-item" href="#/account">Account</a>' : '<button class="menu-item danger" data-action="reset-demo">Reset demo data</button>') +
@@ -2967,7 +2967,7 @@ APP.pubHeader = function () {
   return '<header class="nav pub">' +
     '<div class="nav-inner pub-inner">' +
     '<a class="brand" href="#/"><span class="brand-logo">A</span>Arnour</a>' +
-    '<form data-form="nav-search" class="nav-search" role="search"><span class="nav-search-ico">' + APP.icon('search') + '</span><input name="q" value="' + APP.h(APP.state.navQ || '') + '" placeholder="Search roles, people, companies, SAP modules…" aria-label="Search Arnour" autocomplete="off"></form>' +
+    '<form data-form="nav-search" class="nav-search" role="search"><span class="nav-search-ico">' + APP.icon('search') + '</span><input name="q" value="' + APP.h(APP.state.navQ || '') + '" placeholder="Search jobs, people, companies, SAP modules…" aria-label="Search Arnour" autocomplete="off"></form>' +
     '<nav class="nav-actions">' +
     '<a class="nav-ico nav-search-m" href="#/search" title="Search" aria-label="Search">' + APP.icon('search', 20) + '</a>' +
     (APP.isAdminSession() ? '<a class="nav-link' + (/^#\/talent(\/|$)/.test(location.hash) ? ' active' : '') + '" href="#/talent">' + APP.icon('search', 16) + ' Talent</a>' : '') +
@@ -3073,7 +3073,7 @@ APP.specialtyChipsHtml = function (scope, selected, group, opts) {
   const outside = known.filter(id => sug.indexOf(id) === -1).length;
   const mkey = scope + ':' + g + ':more';
   const mOpen = mkey in open ? open[mkey] : false;
-  const suggested = '<div class="spec-suggest"><span class="spec-group-name">' + (opts.sugLabel || ('Suggested for your role' + (opts.roles.length > 1 ? 's' : ''))) + '</span>' +
+  const suggested = '<div class="spec-suggest"><span class="spec-group-name">' + (opts.sugLabel || ('Suggested for your job' + (opts.roles.length > 1 ? 's' : ''))) + '</span>' +
     '<div class="chip-wrap">' + sug.map(id => { const it = APP.SPECIAL_IDX[id]; return chip(id, it.short || it.name, sel(id), it.name); }).join('') + '</div></div>';
   return strip + suggested +
     '<details class="spec-more" data-spec-key="' + mkey + '"' + (mOpen ? ' open' : '') + '><summary>Add other specialties' + (outside ? ' <span class="spec-count on">' + outside + ' selected</span>' : '') + '</summary>' + panels + '</details>';
@@ -3244,7 +3244,7 @@ APP.skillCardsHtml = function (target, skills, mode) {
     return '<div class="prod-card" data-prod="' + APP.h(pid) + '">' +
       '<div class="req-card-h"><label class="field prod-sel"><span class="label">SAP product</span><select class="input" data-prod-sel data-target="' + target + '" data-pid="' + APP.h(pid) + '">' + opts + '</select></label>' +
       '<button type="button" class="icon-btn" data-action="prod-rm" data-target="' + target + '" data-pid="' + APP.h(pid) + '" title="Remove this product" aria-label="Remove this product">' + APP.icon('x', 15) + '</button></div>' +
-      '<div class="field"><span class="label">Modules ' + (mode === 'modules' ? 'you work with' : 'you\'ve delivered') + ' <span class="muted">(' + (leadT ? 'optional, choose any' : 'choose one or more') + ')</span>' + (strictT ? APP.hintHtml('Without modules you match only roles that ask for the product alone. Roles that name specific modules need you to tick them.') : '') + '</span>' +
+      '<div class="field"><span class="label">Modules ' + (mode === 'modules' ? 'you work with' : 'you\'ve delivered') + ' <span class="muted">(' + (leadT ? 'optional, choose any' : 'choose one or more') + ')</span>' + (strictT ? APP.hintHtml('Without modules you match only jobs that ask for the product alone. Jobs that name specific modules need you to tick them.') : '') + '</span>' +
       APP.moduleChipsHtml(pid, sel, 'data-target="' + target + '" data-pid="' + APP.h(pid) + '"', target + ':' + pid, false) + '</div>' +
       (lines ? '<div class="mod-lines"><div class="mod-lines-h">Projects delivered and SAP certification, per module' + (mode === 'optional' ? ' <span class="muted">(project numbers optional)</span>' : '') + '</div>' + lines + '</div>' : '') +
       (sel.length && !lines ? '<div class="cert-box"><div class="mod-lines-h"><b>SAP certification</b> <span class="muted">(optional)</span> <span class="muted small">— select the modules you\'re certified in</span></div><div class="chip-wrap">' + certChips + '</div></div>' : '') +
@@ -3274,7 +3274,7 @@ APP.productChipsHtml = function (target, skills) {
 };
 APP.jobPreviewObj = function (d, co) {
   const rows = (d.requires || []).filter(r => r.productId && (r.moduleId || APP.rtProductLevel(d.roleType))).map(r => Object.assign({}, r, { moduleId: r.moduleId || '*' }));
-  return Object.assign({}, d, { requires: rows, id: 'preview', companyId: (co && co.id) || (APP.db.session && APP.db.session.companyId), applicants: [], invited: [], postedTs: Date.now(), status: 'open', title: d.title || 'Untitled role' });
+  return Object.assign({}, d, { requires: rows, id: 'preview', companyId: (co && co.id) || (APP.db.session && APP.db.session.companyId), applicants: [], invited: [], postedTs: Date.now(), status: 'open', title: d.title || 'Untitled job' });
 };
 APP.jobMatchCount = function (d) {
   const job = APP.jobPreviewObj(d);
@@ -3320,7 +3320,7 @@ APP.jobStepErrors = function (d, step) {
   if (step === 1) {
     if (!String(d.title || '').trim()) e.title = 'Add a job title';
     if (!APP.roleTypeById[d.roleType]) e.roleType = 'Choose the type of role — it decides how professionals are ranked';
-    if (!d.country) e.country = 'Select the country for this role';
+    if (!d.country) e.country = 'Select the country for this job';
     if (d.applyUrl && String(d.applyUrl).trim() && !APP.safeApplyUrl(d)) e.applyUrl = 'Enter a full link such as https://careers.yourcompany.com/job/123';
     if (APP.SHOW_RATES && d.rateMin && d.rateMax && +d.rateMin > +d.rateMax) e.pay = 'Pay minimum should be lower than the maximum';
   }
@@ -3334,7 +3334,7 @@ APP.jobStepErrors = function (d, step) {
         const star = []; rows.forEach((r, i) => { if (r.productId && r.moduleId === '*') star.push(i); });
         if (star.length) {
           const names = star.map(i => APP.productShort(rows[i].productId)).filter((x, i, a) => a.indexOf(x) === i);
-          e.req = 'Pick at least one module for ' + names.join(', ') + ': a Functional role needs a module, not just the product'; e.rows = star;
+          e.req = 'Pick at least one module for ' + names.join(', ') + ': a Functional job needs a module, not just the product'; e.rows = star;
         }
       }
     }
@@ -3466,7 +3466,7 @@ APP.canAccessRoute = function (route) {
   if (s.role !== need) return { to: APP.homeFor(s), msg: need === 'employer' ? 'That page is for companies. Here is your dashboard.' : 'That page is for professionals. Here is your dashboard.' };
   if (route.view === 'e-job-edit' || route.view === 'e-job-detail') {
     const j = APP.db.jobs && APP.db.jobs[route.p[0]];
-    if (j && j.companyId !== s.companyId) return { to: '#/e/jobs', msg: 'That role belongs to another company.' };
+    if (j && j.companyId !== s.companyId) return { to: '#/e/jobs', msg: 'That job belongs to another company.' };
   }
   return null;
 };
@@ -3622,9 +3622,9 @@ APP.syncFormsToDrafts = function (skip) {
 
 APP.pageTitle = function (view) {
   const T = { landing: 'Arnour — SAP Jobs in the Middle East, Matched by Module', welcome: 'SAP jobs matched to your modules', login: 'Sign in', register: 'Join Arnour', forgot: 'Reset your password', reset: 'Choose a new password', 'check-email': 'Check your email', account: 'Account',
-    community: 'Community', 'community-q': 'Question', 'community-a': 'Article', 'community-ask': 'Ask a question', 'community-share': 'Share an article', 'community-people': 'People', jobs: 'Open SAP roles', 'job-detail': 'Role', 'talent-public': 'Professional profile', 'company-public': 'Company',
+    community: 'Community', 'community-q': 'Question', 'community-a': 'Article', 'community-ask': 'Ask a question', 'community-share': 'Share an article', 'community-people': 'People', jobs: 'Open SAP jobs', 'job-detail': 'Job', 'talent-public': 'Professional profile', 'company-public': 'Company',
     'wiz-c': 'Create your profile', 'wiz-e': 'Create your company profile', 'c-dash': 'Home', 'c-profile': 'My profile', 'c-jobs': 'Jobs', 'c-saved': 'My jobs', 'c-preview': 'Profile preview', 'c-msgs': 'Messages', 'c-msg': 'Messages',
-    'e-dash': 'Home', 'e-company': 'Company profile', 'e-talent': 'Talent', 'a-talent': 'Talent', 'e-talent-detail': 'Talent', 'e-jobs': 'My roles', 'e-job-new': 'Post a job', 'e-job-edit': 'Edit role', 'e-job-detail': 'Role', 'e-msgs': 'Messages', 'e-msg': 'Messages', terms: 'Terms of Use', privacy: 'Privacy Policy', admin: 'Admin', suspended: 'Account suspended' };
+    'e-dash': 'Home', 'e-company': 'Company profile', 'e-talent': 'Talent', 'a-talent': 'Talent', 'e-talent-detail': 'Talent', 'e-jobs': 'My jobs', 'e-job-new': 'Post a job', 'e-job-edit': 'Edit job', 'e-job-detail': 'Job', 'e-msgs': 'Messages', 'e-msg': 'Messages', terms: 'Terms of Use', privacy: 'Privacy Policy', admin: 'Admin', suspended: 'Account suspended' };
   const t = T[view];
   return !t ? 'Arnour' : (view === 'landing' ? t : t + ' — Arnour');
 };
@@ -3756,8 +3756,8 @@ APP.rateHtml = function (c) {
 APP.footerHtml = function () {
   return '<footer class="site-footer"><div class="site-footer-inner">' +
     '<span class="brand sm"><span class="brand-logo" aria-hidden="true">A</span>Arnour</span>' +
-    '<nav aria-label="Footer">' + (APP.db.session ? '<a href="#/home">Home page</a>' : '') + '<a href="#/jobs">Open roles</a><a href="#/community">Community</a><a href="#/login">Sign in</a><a href="#/register">Join</a><a href="mailto:contact@arnour.com">Contact</a>' + (APP.LIVE ? '<a href="#" data-action="fb-open">Report a problem</a>' : '') + '</nav>' +
-    '<small>Prototype for customer validation — all companies, profiles and roles shown are sample data.</small>' +
+    '<nav aria-label="Footer">' + (APP.db.session ? '<a href="#/home">Home page</a>' : '') + '<a href="#/jobs">Open jobs</a><a href="#/community">Community</a><a href="#/login">Sign in</a><a href="#/register">Join</a><a href="mailto:contact@arnour.com">Contact</a>' + (APP.LIVE ? '<a href="#" data-action="fb-open">Report a problem</a>' : '') + '</nav>' +
+    '<small>Prototype for customer validation — all companies, profiles and jobs shown are sample data.</small>' +
     '</div></footer>';
 };
 
@@ -3795,7 +3795,7 @@ APP.profileSections = function (d, rp) {
   const skills = (d.skills || []).filter(k => k.productId && k.moduleId);
   const spec = (d.specialties || []).length + (Array.isArray(d.otherSkills) ? d.otherSkills.length : (has(d.otherSkills) ? 1 : 0));
   const list = [
-    { id: 'basics', label: 'Basics', ok: has(d.firstName) && has(d.lastName) && has(d.headline) && !!d.roleType && !!d.country && (d.languages || []).length > 0, hint: 'Name, role, country, languages', req: true },
+    { id: 'basics', label: 'Basics', ok: has(d.firstName) && has(d.lastName) && has(d.headline) && !!d.roleType && !!d.country && (d.languages || []).length > 0, hint: 'Name, job, country, languages', req: true },
     { id: 'privacy', label: 'Privacy', ok: true, hint: d.anon ? 'Name hidden until you accept' : 'Name visible', req: false },
     { id: 'experience', label: 'Experience', ok: +d.yearsExp > 0 && has(d.availability), hint: 'Years, availability, industries', req: true },
     { id: 'skills', label: 'SAP skills', ok: skills.length > 0, hint: skills.length ? skills.length + ' skill' + (skills.length === 1 ? '' : 's') : 'Add your products and modules', req: true },
@@ -3845,7 +3845,7 @@ APP.wizFinishC = function (d, later) {
 
 /* the small grey pill that replaces the match percentage on role cards while the profile has no SAP skills */
 APP.matchLockedHtml = function () {
-  return '<button type="button" class="match match-locked" data-action="finish-profile" data-where="card" data-sec="skills" title="Add your SAP skills to see how well you match each role" aria-label="Add your SAP skills to see your match">Add skills to see match</button>';
+  return '<button type="button" class="match match-locked" data-action="finish-profile" data-where="card" data-sec="skills" title="Add your SAP skills to see how well you match each job" aria-label="Add your SAP skills to see your match">Add skills to see match</button>';
 };
 
 /* "Finish your profile" box with the Example match card: dashboard, roles list and role page of a profile without SAP skills */
@@ -3857,7 +3857,7 @@ APP.finishProfileHtml = function (c, where) {
   return '<div class="card finish-card" data-where="' + APP.h(where) + '">' +
     '<div class="finish-top"><div class="finish-txt">' +
     '<h2>Finish your profile to see your matches</h2>' +
-    '<p class="muted">Your profile is saved. Add your ' + (lead ? 'SAP landscape' : 'SAP products and modules') + ' and every role gets a match % from your real experience, with what fits and what to check. This is what it will look like:</p>' +
+    '<p class="muted">Your profile is saved. Add your ' + (lead ? 'SAP landscape' : 'SAP products and modules') + ' and every job gets a match % from your real experience, with what fits and what to check. This is what it will look like:</p>' +
     '<div class="finish-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Profile complete"><span style="width:' + Math.max(4, pct) + '%"></span></div>' +
     '<p class="muted small finish-pct">' + pct + '% of your profile is complete</p>' +
     '<button type="button" class="btn btn-primary" data-action="finish-profile" data-where="' + APP.h(where) + '" data-sec="' + sec + '">' + APP.icon('spark', 15) + ' Add my SAP skills</button>' +
@@ -3879,8 +3879,8 @@ APP.editInfo = function (hash) {
   if (/^#\/c\/profile$/.test(h) && st.profileEdit && APP.profileDraft) return { draft: APP.profileDraft, what: 'your profile', exit: null, off: function () { st.profileEdit = false; APP.profileDraft = null; } };
   if (/^#\/e\/company$/.test(h) && st.coEdit && APP.profileDraft) return { draft: APP.profileDraft, what: 'your company profile', exit: null, off: function () { st.coEdit = false; APP.profileDraft = null; } };
   let m = h.match(/^#\/e\/jobs\/([^/]+)\/edit$/);
-  if (m && APP.jobNewDraft && APP.jobNewDraft.editId === m[1]) return { draft: APP.jobNewDraft, what: 'this role', exit: '#/e/jobs/' + m[1], off: function () { APP.jobNewDraft = null; } };
-  if (/^#\/e\/jobs\/new$/.test(h) && APP.jobNewDraft && !APP.jobNewDraft.editId) return { draft: APP.jobNewDraft, what: 'this new role', exit: '#/e/jobs', off: function () { APP.jobNewDraft = null; st.jobStep = 1; } };
+  if (m && APP.jobNewDraft && APP.jobNewDraft.editId === m[1]) return { draft: APP.jobNewDraft, what: 'this job', exit: '#/e/jobs/' + m[1], off: function () { APP.jobNewDraft = null; } };
+  if (/^#\/e\/jobs\/new$/.test(h) && APP.jobNewDraft && !APP.jobNewDraft.editId) return { draft: APP.jobNewDraft, what: 'this new job', exit: '#/e/jobs', off: function () { APP.jobNewDraft = null; st.jobStep = 1; } };
   return null;
 };
 APP._editBase = null;
@@ -3937,7 +3937,7 @@ APP.navPrev = function () {
 APP.navLabel = function (hash) {
   const cut = (t) => { t = String(t || '').trim(); return t.length > 34 ? t.slice(0, 32) + '…' : t; };
   let m;
-  if ((m = hash.match(/^#\/(?:job|e\/jobs)\/([^/?]+)$/)) && m[1] !== 'new') { const j = APP.job(m[1]); return j ? cut(j.title) : 'the role'; }
+  if ((m = hash.match(/^#\/(?:job|e\/jobs)\/([^/?]+)$/)) && m[1] !== 'new') { const j = APP.job(m[1]); return j ? cut(j.title) : 'the job'; }
   if ((m = hash.match(/^#\/(?:talent|e\/talent)\/([^/?]+)$/))) { const c = APP.consultant(m[1]); return c ? cut(APP.consultantFullName(c)) : 'the profile'; }
   if ((m = hash.match(/^#\/company\/([^/?]+)$/))) { const co = APP.company(m[1]); return co && !co._anon ? cut(co.name) : 'the company page'; }
   if ((m = hash.match(/^#\/community\/q\/([^/?]+)$/))) { const q = (APP.db.questions || {})[m[1]]; return q ? cut(q.title) : 'the question'; }
@@ -3946,7 +3946,7 @@ APP.navLabel = function (hash) {
   if ((m = hash.match(/^#\/search\?q=([^&]*)/))) { const sq = decodeURIComponent(m[1] || '').trim(); return sq ? 'results for “' + cut(sq) + '”' : 'search'; }
   const map = [[/^#\/community\/people/, 'People'], [/^#\/community/, 'Community'], [/^#\/c\/jobs/, 'your job search'], [/^#\/c\/(saved)/, 'My jobs'],
     [/^#\/c\/applied/, 'your applications'], [/^#\/c\/intros/, 'Introductions'], [/^#\/c\/profile/, 'My profile'], [/^#\/c\/dashboard|^#\/e\/dashboard|^#\/?$|^#\/home/, 'Home'],
-    [/^#\/e\/talent/, 'Talent search'], [/^#\/e\/jobs/, 'My roles'], [/^#\/e\/intros/, 'Introductions'], [/^#\/e\/company/, 'Company profile'], [/^#\/jobs/, 'Open roles'],
+    [/^#\/e\/talent/, 'Talent search'], [/^#\/e\/jobs/, 'My jobs'], [/^#\/e\/intros/, 'Introductions'], [/^#\/e\/company/, 'Company profile'], [/^#\/jobs/, 'Open jobs'],
     [/^#\/account/, 'Account'], [/^#\/admin/, 'Admin']];
   for (const x of map) if (x[0].test(hash)) return x[1];
   return 'the previous page';
@@ -4778,7 +4778,7 @@ APP.onClick = function (el, e) {
       if (ctx === 'company' && s0.role === 'employer') {
         const co = APP.company(s0.companyId); if (!co) break;
         co.confidentialDefault = on; APP.save(); APP.render();
-        APP.toast(on ? 'New roles start confidential' : 'New roles show your company name'); break;
+        APP.toast(on ? 'New jobs start confidential' : 'New jobs show your company name'); break;
       }
       break;
     }
@@ -4803,7 +4803,7 @@ APP.onClick = function (el, e) {
         if (!c) break;
         const ex0 = APP.convBetween(c.id, s.companyId); if (ex0) { APP.go('#/e/messages/' + ex0.id); break; }
         const cv = APP.createConversation(c.id, s.companyId, null, jid);
-        APP.chatDraft[cv.id] = { q: 'Hi' + (APP.canSeePerson(c) && c.firstName ? ' ' + c.firstName : '') + ', your profile looks relevant for a role we are hiring for. Are you available for a quick call?' };
+        APP.chatDraft[cv.id] = { q: 'Hi' + (APP.canSeePerson(c) && c.firstName ? ' ' + c.firstName : '') + ', your profile looks relevant for a job we are hiring for. Are you available for a quick call?' };
         APP.go('#/e/messages/' + cv.id);
       } else if (d.cid) {
         if (d.cid === s.consultantId) break;
@@ -4819,7 +4819,7 @@ APP.onClick = function (el, e) {
         if (ex) { APP.go('#/c/messages/' + ex.id); break; }
         const job = jid ? APP.job(jid) : null;
         const cv = APP.createConversation(s.consultantId, co.id, null, jid);
-        APP.chatDraft[cv.id] = { q: job ? 'Hi, I am interested in the role "' + job.title + '". Could we talk?' : 'Hi, I am interested in roles at ' + (co._anon ? 'your company' : co.name) + '. Do you have openings that match my profile?' };
+        APP.chatDraft[cv.id] = { q: job ? 'Hi, I am interested in the job "' + job.title + '". Could we talk?' : 'Hi, I am interested in jobs at ' + (co._anon ? 'your company' : co.name) + '. Do you have openings that match my profile?' };
         APP.go('#/c/messages/' + cv.id);
       }
       break;
@@ -4830,7 +4830,7 @@ APP.onClick = function (el, e) {
       const sd = APP.convSide(cv);
       APP.openDialog({
         title: 'Share your identity?',
-        sub: cv.c2Id ? 'This professional will see your name, photo, LinkedIn and full profile.' : (APP.db.session.role === 'employer' ? 'The professional will see your company name for this role.' : 'The company will see your name, photo, LinkedIn, CV and full profile.'),
+        sub: cv.c2Id ? 'This professional will see your name, photo, LinkedIn and full profile.' : (APP.db.session.role === 'employer' ? 'The professional will see your company name for this job.' : 'The company will see your name, photo, LinkedIn, CV and full profile.'),
         confirmLabel: 'Share my identity',
         onConfirm: function () {
           const done = function () { if (sd === 'c') cv.revC = true; else cv.revE = true; APP.toast('Identity shared ✓'); APP.render(); };
@@ -4941,11 +4941,11 @@ APP.onClick = function (el, e) {
       const s0 = APP.db.session, cand = APP.consultant(d.cid);
       if (!s0 || s0.role !== 'employer' || !cand) break;
       const open = APP.companyJobs(s0.companyId).filter(j => j.status === 'open' && (j.applicants || []).indexOf(cand.id) === -1 && (j.invited || []).indexOf(cand.id) === -1);
-      if (!open.length) { APP.toast('No open roles left to invite ' + (cand.firstName || 'them') + ' to'); break; }
+      if (!open.length) { APP.toast('No open jobs left to invite ' + (cand.firstName || 'them') + ' to'); break; }
       APP.openDialog({
         title: 'Invite to apply',
-        sub: 'Choose the role to invite ' + APP.h(APP.consultantFullName(cand)) + ' to.',
-        body: '<label class="field"><span class="label">Role</span><select id="dlg-sel" class="input">' + open.map(j => '<option value="' + j.id + '">' + APP.h(j.title) + '</option>').join('') + '</select></label>',
+        sub: 'Choose the job to invite ' + APP.h(APP.consultantFullName(cand)) + ' to.',
+        body: '<label class="field"><span class="label">Job</span><select id="dlg-sel" class="input">' + open.map(j => '<option value="' + j.id + '">' + APP.h(j.title) + '</option>').join('') + '</select></label>',
         confirmLabel: 'Send invitation',
         onConfirm: (v) => { APP.onClick({ dataset: { action: 'invite', cid: cand.id, jid: v.sel } }); }
       });
@@ -5037,7 +5037,7 @@ APP.onClick = function (el, e) {
       j.status = 'open'; j.postedTs = Date.now();
       const nn = APP.notifyMatches(j);
       if (nn) APP.addNotif(j.companyId, 'app', nn + ' professional' + (nn > 1 ? 's' : '') + ' match "' + j.title + '" at 70%+ and ' + (nn > 1 ? 'have' : 'has') + ' been notified', '#/e/jobs/' + j.id);
-      APP.save(); APP.render(); APP.toast('Role published ✓ — professionals can see it now');
+      APP.save(); APP.render(); APP.toast('Job published ✓ — professionals can see it now');
       break;
     }
 
@@ -5047,12 +5047,12 @@ APP.onClick = function (el, e) {
       const nApp = (j.applicants || []).length;
       const draft = j.status === 'draft';
       APP.openDialog({
-        title: 'Delete ' + APP.h(j.title || 'this role') + '?',
-        sub: draft ? 'This draft is removed for good.' : 'The role is removed for good' + (nApp ? ', together with its ' + nApp + ' application' + (nApp > 1 ? 's' : '') + ' and their notes' : '') + '. This cannot be undone. To keep the history, close the role instead.',
+        title: 'Delete ' + APP.h(j.title || 'this job') + '?',
+        sub: draft ? 'This draft is removed for good.' : 'The job is removed for good' + (nApp ? ', together with its ' + nApp + ' application' + (nApp > 1 ? 's' : '') + ' and their notes' : '') + '. This cannot be undone. To keep the history, close the job instead.',
         confirmLabel: 'Delete', danger: true,
         onConfirm: function () {
           delete APP.db.jobs[j.id];
-          APP.save(); APP.toast(draft ? 'Draft deleted' : 'Role deleted');
+          APP.save(); APP.toast(draft ? 'Draft deleted' : 'Job deleted');
           APP.go('#/e/jobs');
         }
       });
@@ -5070,12 +5070,12 @@ APP.onClick = function (el, e) {
       if (to === 'closed') { if (from === 'open') run('close-job'); else APP.toast('A draft was never live. Publish it first, or delete it.'); break; }
       const nApp = (j.applicants || []).length;
       APP.openDialog({
-        title: 'Move ' + APP.h(j.title || 'this role') + ' to drafts?',
+        title: 'Move ' + APP.h(j.title || 'this job') + ' to drafts?',
         sub: from === 'closed'
-          ? 'The role stays hidden from professionals. You can edit it and publish it again.'
-          : 'Professionals will no longer find this role, and only you can see it.' + (nApp ? ' Its ' + nApp + ' applicant' + (nApp > 1 ? 's' : '') + ' keep their application and see the role marked On hold. We do not send them a message.' : '') + ' Publish it again whenever you are ready.',
+          ? 'The job stays hidden from professionals. You can edit it and publish it again.'
+          : 'Professionals will no longer find this job, and only you can see it.' + (nApp ? ' Its ' + nApp + ' applicant' + (nApp > 1 ? 's' : '') + ' keep their application and see the job marked On hold. We do not send them a message.' : '') + ' Publish it again whenever you are ready.',
         confirmLabel: 'Move to drafts',
-        onConfirm: function () { j.status = 'draft'; APP.save(); APP.render(); APP.toast('Role moved to drafts'); }
+        onConfirm: function () { j.status = 'draft'; APP.save(); APP.render(); APP.toast('Job moved to drafts'); }
       });
       break;
     }
@@ -5101,14 +5101,14 @@ APP.onClick = function (el, e) {
       };
       const cur = APP.jobNewDraft;
       if (cur && !cur.editId && String(cur.title || '').trim()) {
-        APP.openDialog({ title: 'Replace the role you were starting?', sub: 'You have a new role that is not saved yet. Duplicating this role replaces it.', confirmLabel: 'Replace', onConfirm: make });
+        APP.openDialog({ title: 'Replace the job you were starting?', sub: 'You have a new job that is not saved yet. Duplicating this job replaces it.', confirmLabel: 'Replace', onConfirm: make });
       } else make();
       break;
     }
 
     case 'reopen-job': {
       const j = APP.job(d.id);
-      if (j && j.companyId === APP.db.session.companyId) { j.status = 'open'; APP.save(); APP.render(); APP.toast('Role reopened ✓'); }
+      if (j && j.companyId === APP.db.session.companyId) { j.status = 'open'; APP.save(); APP.render(); APP.toast('Job reopened ✓'); }
       break;
     }
 
@@ -5121,17 +5121,17 @@ APP.onClick = function (el, e) {
         .map(c => '<option value="' + c.id + '">' + APP.h(APP.consultantFullName(c)) + (APP.appStage(j, c.id) === 'shortlisted' ? ' (shortlisted)' : '') + '</option>').join('');
       APP.openDialog({
         title: 'Close ' + APP.h(j.title) + '?',
-        sub: 'It disappears from the job feed and professionals can no longer apply.' + (nApp ? ' Applicants you did not hire get a short, polite message that the role is closed.' : '') + ' You can reopen it any time.',
+        sub: 'It disappears from the job feed and professionals can no longer apply.' + (nApp ? ' Applicants you did not hire get a short, polite message that the job is closed.' : '') + ' You can reopen it any time.',
         body: '<label class="field"><span class="label">Did you hire someone through Arnour? <span class="muted">(optional)</span></span><select id="dlg-hired" class="input">' +
           '<option value="">Skip this question</option>' + opts + '<option value="none">No one from Arnour</option></select></label>',
-        confirmLabel: 'Close role', danger: true,
+        confirmLabel: 'Close job', danger: true,
         onConfirm: function () {
           const sel = document.getElementById('dlg-hired'), hv = sel ? sel.value : '';
           const hired = hv && hv !== 'none' ? hv : '';
           const close = function () {
             if (hv) j.hiredId = hired;
-            if (!APP.LIVE) (j.applicants || []).forEach(cid => { if (cid !== hired) APP.addNotif(cid, 'job', 'The role "' + j.title + '" is now closed. Thank you for applying — ' + APP.coLabel(APP.company(j.companyId), j, cid) + ' has decided not to move forward this time.', '#/c/applied'); });
-            j.status = 'closed'; APP.save(); APP.render(); APP.toast(hired ? 'Role closed · congratulations on the hire 🎉' : 'Role closed');
+            if (!APP.LIVE) (j.applicants || []).forEach(cid => { if (cid !== hired) APP.addNotif(cid, 'job', 'The job "' + j.title + '" is now closed. Thank you for applying — ' + APP.coLabel(APP.company(j.companyId), j, cid) + ' has decided not to move forward this time.', '#/c/applied'); });
+            j.status = 'closed'; APP.save(); APP.render(); APP.toast(hired ? 'Job closed · congratulations on the hire 🎉' : 'Job closed');
           };
           if (APP.LIVE && APP.backend && hv) APP.backend.rpc('set_job_hired', { p_job: j.id, p_cid: hired || null }).then(close, close);
           else close();
@@ -5149,7 +5149,7 @@ APP.onClick = function (el, e) {
         if (to === 'shortlisted') { j.appViewed = j.appViewed || {}; if (!j.appViewed[d.cid]) j.appViewed[d.cid] = Date.now(); }
         if (!APP.LIVE && to === 'shortlisted' && was !== 'shortlisted') APP.addNotif(d.cid, 'job', APP.coLabel(APP.company(j.companyId), j, d.cid) + ' shortlisted you for "' + j.title + '"', '#/c/applied');
         if (!APP.LIVE) APP.save();
-        APP.toast(to === 'shortlisted' ? 'Shortlisted ✓ — they have been told' : to === 'declined' ? 'Marked not selected — they will be told politely when the role closes' : 'Moved back to new');
+        APP.toast(to === 'shortlisted' ? 'Shortlisted ✓ — they have been told' : to === 'declined' ? 'Marked not selected — they will be told politely when the job closes' : 'Moved back to new');
         APP.renderKeep();
       };
       if (APP.LIVE && APP.backend) APP.backend.rpc('set_application_stage', { p_job: j.id, p_cid: d.cid, p_stage: to }).then(apply, function () { APP.toast('Could not update the applicant. Please try again.'); });
@@ -5468,7 +5468,7 @@ APP.onSubmit = function (f) {
         if (f.querySelector('[name="programs"]')) d.programs = Math.max(0, +g('programs') || 0);
         if (f.querySelector('[name="otherSkills"]')) d.otherSkills = g('otherSkills');
         if (APP.isLeadRole(d) && (d.specialties || []).length < 2) {
-          const msg = 'Pick at least 2 specialties — for your role they matter most to companies';
+          const msg = 'Pick at least 2 specialties — for your job they matter most to companies';
           APP.wizC.err = { spec: msg }; APP.toast(msg); APP._formSyncSkip = ['wiz-c']; APP.render();
           const el = document.querySelector('.wiz-sec.has-err'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
@@ -5725,28 +5725,28 @@ APP.onSubmit = function (f) {
       }
       if (!d.title) { APP.jobEditJump('role'); APP.toast('Please add a job title'); return; }
       if (!APP.roleTypeById[d.roleType]) { APP.jobEditJump('role'); APP.toast('Please choose the role type'); return; }
-      if (!d.country) { APP.jobEditJump('role'); APP.toast('Please select the country for this role'); return; }
+      if (!d.country) { APP.jobEditJump('role'); APP.toast('Please select the country for this job'); return; }
       if (APP.SHOW_RATES && d.rateMin && d.rateMax && d.rateMin > d.rateMax) { APP.jobEditJump('pay'); APP.toast('Pay minimum should be lower than maximum'); return; }
       /* Don't strip incomplete rows from the draft itself — otherwise a failed publish silently deletes the rows the poster is still filling in. */
       const reqRows = (d.requires || []).filter(r => r.productId && r.moduleId);
       if (!reqRows.some(r => !r.nice)) { APP.jobEditJump('must'); APP.toast('Add at least one required SAP skill — pick a product and a module'); return; }
       if (d.editId) {
         const orig = APP.db.jobs[d.editId];
-        if (!orig || orig.companyId !== APP.db.session.companyId) { APP.toast('Role not found'); return; }
+        if (!orig || orig.companyId !== APP.db.session.companyId) { APP.toast('Job not found'); return; }
         const before = JSON.parse(JSON.stringify(orig));
         const sig = j => JSON.stringify([(j.requires || []).map(r => [r.productId, r.moduleId, r.minProjects, !!r.orPrev, !!r.nice]), j.country, j.city, !!j.remote, j.languages, j.certification, j.level, j.minExp, !!j.mustLevel, !!j.mustExp, !!j.mustSpec, !!j.mustInd, j.industries]);
         const keep = { id: orig.id, companyId: orig.companyId, applicants: orig.applicants || [], invited: orig.invited || [], postedTs: orig.postedTs, status: orig.status };
         const upd = Object.assign({}, d, { requires: reqRows.map(r => Object.assign({}, r)) }, keep, { editedTs: Date.now() });
         delete upd.editId; delete upd.maxExp;
         APP.db.jobs[orig.id] = upd;
-        let msg = 'Role updated ✓';
+        let msg = 'Job updated ✓';
         if (upd.status === 'open' && sig(before) !== sig(upd)) {
           const nn = APP.notifyMatches(upd, before);
           if (nn) msg += ' · ' + nn + ' new match' + (nn > 1 ? 'es' : '') + ' notified';
         }
         if (editingDraft) { /* publishing a draft: it goes live now, like a new role */
           upd.status = 'open'; upd.postedTs = Date.now(); delete upd.editedTs;
-          msg = 'Role published ✓';
+          msg = 'Job published ✓';
           const nn2 = APP.notifyMatches(upd);
           if (nn2) APP.addNotif(upd.companyId, 'app', nn2 + ' professional' + (nn2 > 1 ? 's' : '') + ' match "' + upd.title + '" at 70%+ and ' + (nn2 > 1 ? 'have' : 'has') + ' been notified', '#/e/jobs/' + upd.id);
         }

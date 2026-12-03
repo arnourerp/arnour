@@ -91,7 +91,7 @@ const CERT_WORD = { none: 'no certification needed', preferred: 'certification p
 const TAGS = { ae: '#UAE', sa: '#SaudiArabia', gb: '#UK', us: '#USA' };
 
 /* nm = { product(id) -> short name, module(productId, moduleId) -> name, country(id), region(id) } (each may return '' when unknown).
-   Returns { head, extras[], text, tags }. head: "SAP S/4HANA Public Cloud SD functional roles in Egypt". */
+   Returns { head, extras[], text, tags }. head: "SAP S/4HANA Public Cloud SD functional jobs in Egypt". */
 export function searchPhrase(f, nm) {
   f = f || {}; nm = nm || {};
   const bits = [];
@@ -105,7 +105,7 @@ export function searchPhrase(f, nm) {
   let where = '';
   if (f.country) where = String((nm.country && nm.country(f.country)) || '').trim();
   else if (f.region && f.region !== 'all') where = String((nm.region && nm.region(f.region)) || '').trim();
-  const head = skill + role + ' roles' + (where ? ' in ' + where : '');
+  const head = skill + role + ' jobs' + (where ? ' in ' + where : '');
   const extras = [];
   if (f.workMode === 'remote') extras.push('remote-friendly'); else if (f.workMode === 'onsite') extras.push('on-site');
   if ((f.types || []).length) extras.push(f.types.join(' / ').toLowerCase());
@@ -121,9 +121,9 @@ export function searchPhrase(f, nm) {
   return { head, extras, text, tags };
 }
 
-/* the card title for a link: "12 open SAP S/4HANA Public Cloud SD roles in Egypt"; without a count (unknown or zero) just the roles */
+/* the card title for a link: "12 open SAP S/4HANA Public Cloud SD jobs in Egypt"; without a count (unknown or zero) just the jobs */
 export function searchTitle(f, nm, total) {
   const ph = searchPhrase(f, nm);
-  if (typeof total === 'number' && total > 0) return total + ' open ' + (total === 1 ? ph.head.replace(/ roles\b/, ' role') : ph.head);
+  if (typeof total === 'number' && total > 0) return total + ' open ' + (total === 1 ? ph.head.replace(/ jobs\b/, ' job') : ph.head);
   return ph.head;
 }

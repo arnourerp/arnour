@@ -44,17 +44,17 @@
       '<button type="button" class="btn btn-sm ' + (link ? 'btn-primary' : 'btn-outline') + '" data-jd-act="mode-link" aria-pressed="' + link + '">Use a link</button></div>';
     return '<section class="card form-sec cv-import jd-import" data-sec="jdimp">' +
       '<div class="sec-h"><div><h3>' + (admin ? 'Read a job ad' : 'Start from a job description or job link <span class="muted">(optional)</span>' + APP.hintHtml('Paste your job ad, or give us the link to it on your careers page, and we fill in this form for you, so you only check and correct it. It takes about 10 seconds.<br><br>With a link we open the page once to read the job. Email addresses, phone numbers and web links are removed, then the ad is read once by AI (Anthropic\'s Claude). Nothing is stored by Arnour or used to train AI. English ads only.')) + '</h3>' +
-      (admin ? '<p class="muted small">Paste one posting, add the employer and the link, and the role is added to the list below. Check it, then import.</p>' : '') + '</div></div>' +
+      (admin ? '<p class="muted small">Paste one posting, add the employer and the link, and the job is added to the list below. Check it, then import.</p>' : '') + '</div></div>' +
       modes +
       (busy ? '<p class="live-note cv-reading" role="status"><span class="cv-spin" aria-hidden="true"></span> ' + (S.src === 'link' ? 'Opening the link and reading the ad…' : 'Reading the ad…') + '</p>'
         : link ? '<label class="field"><span class="label">Link to the job' + APP.hintHtml('Use the link to one job on your own careers page or HR system. It must open without signing in.') + '</span><input class="input" type="url" inputmode="url" data-jd-link aria-label="Link to the job" value="' + esc(S.link) + '" placeholder="https://careers.yourcompany.com/job/123"></label>' +
-          '<div class="cv-import-row"><button type="button" class="btn btn-primary btn-sm" data-jd-act="read-link">' + APP.icon('spark', 14) + ' Fill in the role from the link</button>' +
+          '<div class="cv-import-row"><button type="button" class="btn btn-primary btn-sm" data-jd-act="read-link">' + APP.icon('spark', 14) + ' Fill in the job from the link</button>' +
           '<button type="button" class="link-btn" data-jd-act="dismiss">No thanks, I will fill it in myself</button></div>'
         : '<textarea class="input" rows="6" data-jd-text aria-label="Job description" placeholder="' + ph + '">' + esc(S.text) + '</textarea>' +
           (admin ? '<div class="form-grid"><label class="field"><span class="label">Employer name</span><input class="input" data-jd-admin="employer" value="' + esc(S.admin.employer) + '" placeholder="Leave empty to use the name in the ad"></label>' +
             '<label class="field"><span class="label">Link to the posting *</span><input class="input" data-jd-admin="url" value="' + esc(S.admin.url) + '" placeholder="https://careers.example.com/job/123"></label>' +
             '<label class="field"><span class="label">Source</span><select class="input" data-jd-admin="source">' + ['Company career page', 'Recruiter / agency posting'].map(function (o) { return '<option' + (S.admin.source === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label></div>' : '') +
-          '<div class="cv-import-row"><button type="button" class="btn btn-primary btn-sm" data-jd-act="read">' + APP.icon('spark', 14) + ' ' + (admin ? 'Read the ad and add it' : 'Fill in the role') + '</button>' +
+          '<div class="cv-import-row"><button type="button" class="btn btn-primary btn-sm" data-jd-act="read">' + APP.icon('spark', 14) + ' ' + (admin ? 'Read the ad and add it' : 'Fill in the job') + '</button>' +
           (admin ? '' : '<button type="button" class="link-btn" data-jd-act="dismiss">No thanks, I will fill it in myself</button>') + '</div>') +
       (S.state === 'error' && S.msg ? '<p class="field-error" role="alert">' + esc(S.msg) + '</p>' : '') +
       (admin && S.adminMsg ? '<p class="live-note" role="status">' + esc(S.adminMsg) + '</p>' : '') +
@@ -63,7 +63,7 @@
   };
   function foundHtml(done) {
     return '<section class="card form-sec cv-import cv-found jd-import" data-sec="jdimp"><div class="sec-h"><div><h3>' + APP.icon('check', 16) + (done.src === 'link' ? ' We read the job from your link' : ' We read your job description') + '</h3></div></div>' +
-      (done.parts.length ? '<p>We filled in ' + esc(done.parts.join(', ')) + '. <b>Please check every step</b> before you publish. Nothing is published until you press Publish role.</p>' : '<p>We could not find much to fill in. Please complete the form yourself.</p>') +
+      (done.parts.length ? '<p>We filled in ' + esc(done.parts.join(', ')) + '. <b>Please check every step</b> before you publish. Nothing is published until you press Publish job.</p>' : '<p>We could not find much to fill in. Please complete the form yourself.</p>') +
       (done.short ? '<p class="muted small">The ad was longer than 8,000 characters, so the description was shortened. Please check the end of it.</p>' : '') +
       '</section>';
   }
@@ -278,7 +278,7 @@
     var res = APP.adminImpAdd ? APP.adminImpAdd(row) : { ok: false, msg: 'The import page is not open.' };
     if (!res.ok) return fail('', res.msg);
     S.text = ''; S.admin.url = ''; S.admin.employer = '';
-    S.adminMsg = 'Added “' + (row.title || 'role') + '” (' + plural(row.requires.length, 'skill') + ') to the list below.' + (notes.length ? ' Not stated in the ad: ' + notes.join(', ') + '.' : '') + ' Check it, then import.';
+    S.adminMsg = 'Added “' + (row.title || 'job') + '” (' + plural(row.requires.length, 'skill') + ') to the list below.' + (notes.length ? ' Not stated in the ad: ' + notes.join(', ') + '.' : '') + ' Check it, then import.';
     refresh();
   }
 })();

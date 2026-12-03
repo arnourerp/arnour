@@ -2,7 +2,7 @@
    Header box → live suggestions while typing; Enter → #/search?q=… with sections, tabs, highlights and filters.
    Privacy: private professionals and confidential roles are found by skills only, never by a name. */
 (function () {
-  const SECTIONS = { roles: 'Roles', people: 'People', companies: 'Companies', community: 'Community' };
+  const SECTIONS = { roles: 'Jobs', people: 'People', companies: 'Companies', community: 'Community' };
   const ORDER = { consultant: ['roles', 'community', 'people', 'companies'], employer: ['people', 'roles', 'companies', 'community'], visitor: ['roles', 'companies', 'community'] };
   const norm = (s) => String(s == null ? '' : s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
   const words = (q) => norm(q).replace(/[^\p{L}\p{N}/.+#&-]+/gu, ' ').split(/\s+/).filter(w => w.length >= 1).slice(0, 8);
@@ -10,7 +10,7 @@
   /* search text for skills: product + module names and codes; FI or CO also answer to "FICO" */
   const skillText = (list) => (list || []).map(r => APP.productShort(r.productId) + ' ' + (r.moduleId && r.moduleId !== '*' ? APP.skillName(r.productId, r.moduleId) + ' ' + r.moduleId + (r.moduleId === 'fi' || r.moduleId === 'co' ? ' fico' : '') : '') + ' ' + r.productId).join(' ');
   const skillLabels = (list) => { const seen = {}; return (list || []).map(r => (r.moduleId && r.moduleId !== '*' ? APP.skillName(r.productId, r.moduleId) + ' · ' : '') + APP.productShort(r.productId)).filter(x => !seen[x] && (seen[x] = 1)).join('  ·  '); };
-  const KIND = { roles: 'Role', people: 'Person', companies: 'Company', community: 'Community' };
+  const KIND = { roles: 'Job', people: 'Person', companies: 'Company', community: 'Community' };
   APP.searchOrder = () => ORDER[who()] || ORDER.visitor;
 
   /* fields: [[text, weight], …]; every word must appear somewhere; title-like fields count more */
@@ -90,14 +90,14 @@
       const sc = scoreOf([[co.name, 3], [co.industry, 1.5], [(co.sapSystems || []).map(p => APP.productShort(p) + ' ' + p).join(' '), 1.5], [[co.city, APP.countryName && APP.countryName(co.country)].join(' '), 1], [co.about, 0.6]], ws);
       if (!sc) return;
       const open = Object.values(APP.db.jobs || {}).filter(j => j.companyId === co.id && j.status === 'open' && !j.confidential).length;
-      res.companies.push({ kind: 'companies', id: co.id, score: sc, title: co.name, sub: [co.industry, APP.locText(co), open ? open + ' open role' + (open > 1 ? 's' : '') : ''].filter(Boolean).join(' · '),
+      res.companies.push({ kind: 'companies', id: co.id, score: sc, title: co.name, sub: [co.industry, APP.locText(co), open ? open + ' open job' + (open > 1 ? 's' : '') : ''].filter(Boolean).join(' · '),
         snippet: co.about, href: APP.authorHref ? APP.authorHref(co.id) : '#/company/' + co.id, industry: co.industry || '', products: co.sapSystems || [], obj: co });
     });
     /* imported (external) employers appear as companies too, so a search for their name finds their roles */
     const ext = {};
     res.roles.forEach(r => { const j = r.obj; if (j.external && j.extEmployer && scoreOf([[j.extEmployer, 3]], ws)) { const k = norm(j.extEmployer); (ext[k] = ext[k] || { name: j.extEmployer, n: 0 }).n++; } });
     Object.keys(ext).forEach(k => res.companies.push({ kind: 'companies', id: 'ext:' + k, score: scoreOf([[ext[k].name, 3]], ws), title: ext[k].name,
-      sub: 'Hiring through its own career site · ' + ext[k].n + ' role' + (ext[k].n > 1 ? 's' : '') + ' on Arnour', href: '#/search?q=' + encodeURIComponent(ext[k].name) + '&t=roles', external: true, industry: '', products: [] }));
+      sub: 'Hiring through its own career site · ' + ext[k].n + ' job' + (ext[k].n > 1 ? 's' : '') + ' on Arnour', href: '#/search?q=' + encodeURIComponent(ext[k].name) + '&t=jobs', external: true, industry: '', products: [] }));
     /* community */
     const comm = (x, kind) => {
       const sc = scoreOf([[x.title, 3], [x.productId ? APP.productShort(x.productId) + ' ' + (x.moduleId ? APP.skillName(x.productId, x.moduleId) : '') : APP.topicName ? APP.topicName(x.topic) : '', 1.5],
@@ -152,7 +152,7 @@
       filters = '<form data-form="search-filters" class="filter-inline sr-filters">' + f.join('') + (st.product || st.country || st.industry || st.roleType ? '<button type="button" class="btn btn-ghost btn-sm" data-action="search-reset">Clear filters</button>' : '') + '</form>';
     }
     let body;
-    if (!q) body = '<div class="card empty">Type a role, a name, a company, a product or a module — for example “S/4HANA FICO”, “SuccessFactors” or “Aramco”.</div>';
+    if (!q) body = '<div class="card empty">Type a job, a name, a company, a product or a module — for example “S/4HANA FICO”, “SuccessFactors” or “Aramco”.</div>';
     else if (!total) body = '<div class="card empty">Nothing matches “' + APP.h(q) + '”' + (tab !== 'all' && (st.product || st.country || st.industry || st.roleType) ? ' with these filters' : '') + '. Try fewer words, or a product or module name.</div>';
     else if (tab === 'all') body = order.filter(k => counts[k]).map(k => '<section class="sr-sec"><div class="sr-sec-h"><h2>' + SECTIONS[k] + ' <span class="muted">' + counts[k] + '</span></h2>' +
       (counts[k] > 4 ? '<a class="link" href="' + APP.searchHref(q, k) + '">See all ' + counts[k] + ' →</a>' : '') + '</div>' + all[k].filter(pass).slice(0, 4).map(r => itemHtml(r, ws)).join('') + '</section>').join('');
@@ -160,9 +160,9 @@
       const list = all[tab].filter(pass);
       body = list.slice(0, st.show).map(r => itemHtml(r, ws)).join('') + (list.length > st.show ? '<div class="btn-row center"><button type="button" class="btn btn-outline" data-action="search-more">Show more</button></div>' : '');
     }
-    const priv = who() === 'visitor' ? '<p class="muted small mt8">Sign in to search SAP professionals too.</p>' : '<p class="muted small mt8">' + APP.icon('lock', 12) + ' Private profiles and confidential roles are found by their skills, never by a name.</p>';
+    const priv = who() === 'visitor' ? '<p class="muted small mt8">Sign in to search SAP professionals too.</p>' : '<p class="muted small mt8">' + APP.icon('lock', 12) + ' Private profiles and confidential jobs are found by their skills, never by a name.</p>';
     return '<div class="narrow sr-page">' + APP.crumbHtml(APP.db.session ? (APP.db.session.role === 'consultant' ? '#/c/dashboard' : '#/e/dashboard') : '#/', 'Home') +
-      '<form data-form="search-page" class="sr-box"><input name="q" class="input" value="' + APP.h(q) + '" placeholder="Search roles, people, companies, products, modules…" aria-label="Search"><button class="btn btn-primary" type="submit">' + APP.icon('search', 15) + ' Search</button></form>' +
+      '<form data-form="search-page" class="sr-box"><input name="q" class="input" value="' + APP.h(q) + '" placeholder="Search jobs, people, companies, products, modules…" aria-label="Search"><button class="btn btn-primary" type="submit">' + APP.icon('search', 15) + ' Search</button></form>' +
       tabs + filters + body + priv + '</div>';
   };
 
