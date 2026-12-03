@@ -34,8 +34,9 @@ await go(A,'#/admin/sharelinks'); await A.waitForSelector('#adm-sharelinks',{tim
 const rows=()=>A.evaluate(()=>[...document.querySelectorAll('#adm-sharelinks .sl-row')].map(r=>({n:r.querySelector('strong').textContent,u:(r.querySelector('.sl-url')||{}).value,k:!!r.querySelector('[data-action=adm-sl-keep]')})).filter(x=>x.k));
 let R=await rows();
 t('Share links is its own tab, in the menu, and no longer on Traffic',await A.evaluate(()=>document.querySelector('.adm-main h1').textContent==='Share links'&&!![...document.querySelectorAll('.adm-tab')].find(a=>/Share links/.test(a.textContent))));
-t('nine channels',R.length===9&&['Facebook page','Facebook group','Facebook ad','LinkedIn page','LinkedIn post','LinkedIn ad','WhatsApp','E-mail','X'].every((n,i)=>R[i].n===n),R.map(r=>r.n));
+t('twelve channels (posts, ads and private messages)',R.length===12&&['Facebook page','Facebook group','Facebook ad','LinkedIn page','LinkedIn post','LinkedIn ad','WhatsApp','E-mail','X','Facebook message (Messenger)','LinkedIn message','X message (DM)'].every((n,i)=>R[i].n===n),R.map(r=>r.n));
 t('home + Facebook page keeps the name profile-button',R[0].u==='https://arnour.com/?utm_source=facebook&utm_medium=page&utm_campaign=profile-button',R[0]);
+t('private message links are tagged apart from posts',R[9].u.includes('utm_source=facebook&utm_medium=message')&&R[10].u.includes('utm_source=linkedin&utm_medium=message')&&R[11].u.includes('utm_source=x&utm_medium=message'),[R[9].u,R[10].u,R[11].u]);
 t('home + LinkedIn post uses the page default',R[4].u==='https://arnour.com/?utm_source=linkedin&utm_medium=post&utm_campaign=arnour-home',R[4]);
 t('the other channels',R[6].u.includes('utm_source=whatsapp')&&R[7].u.includes('utm_source=email')&&R[8].u.includes('utm_source=x&'),[R[6].u,R[7].u,R[8].u]);
 await A.click('[data-action=adm-sl-page][data-p=welcome]'); await A.waitForTimeout(300); R=await rows();
@@ -57,7 +58,7 @@ t('a typed campaign name is cleaned and used for every channel',R.every(r=>r.u.i
 await A.click('[data-action=adm-sl-page][data-p=other]'); await A.waitForTimeout(300);
 t('other: nothing until a link is pasted',(await rows()).length===0);
 await A.fill('#sl-other','https://www.arnour.com/job/x-12?utm_source=old&utm_campaign=old&ref=1#top'); await A.press('#sl-other','Enter'); await A.waitForTimeout(400); R=await rows();
-t('other: a role link is tagged, old utm removed, other words and # kept',R.length===9&&R[0].u==='https://arnour.com/job/x-12?ref=1&utm_source=facebook&utm_medium=page&utm_campaign=share#top',R[0]);
+t('other: a role link is tagged, old utm removed, other words and # kept',R.length===12&&R[0].u==='https://arnour.com/job/x-12?ref=1&utm_source=facebook&utm_medium=page&utm_campaign=share#top',R[0]);
 await A.fill('#sl-other','https://evil.com/x'); await A.press('#sl-other','Enter'); await A.waitForTimeout(400);
 t('other: a foreign link is refused',(await rows()).length===0&&/Only arnour.com/.test(await A.textContent('#adm-sharelinks')));
 await A.fill('#sl-other','https://arnour.com.evil.com/x'); await A.press('#sl-other','Enter'); await A.waitForTimeout(400);

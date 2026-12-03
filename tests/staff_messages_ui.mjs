@@ -62,6 +62,15 @@ await P.fill('textarea.chat-ta','Thank you! Happy to be here.'); await P.press('
 const rep=await sql(`select side,text from messages where conv_id=$1 and side='c'`,[cv]);
 t('the reply reaches the database on the professional side',rep.length===1&&rep[0].text==='Thank you! Happy to be here.',rep);
 
+/* the admin sees the reply as a number on an envelope in the site's top bar, on any page */
+await go(A,'#/talent/'+proId); await A.waitForSelector('[data-action=adm-message]');
+t('the top bar has an envelope for the admin that opens Admin > Messages',await A.evaluate(()=>{ const a=document.querySelector('.nav-inbox'); return !!a&&a.getAttribute('href')==='#/admin/messages'; }));
+t('the profile page has one Message as Arnour team button, not two',await A.locator('[data-action=adm-message]').count()===1);
+await A.evaluate(()=>APP.adminStaffPoll()); await A.waitForSelector('.nav-inbox .badge',{timeout:5000});
+t('the envelope shows 1 unread reply',await A.evaluate(()=>document.querySelector('.nav-inbox .badge').textContent==='1'));
+await A.click('.nav-inbox'); await A.waitForSelector('.adm-main',{timeout:8000}); await A.waitForTimeout(500);
+t('the envelope opens the Messages tab',await A.evaluate(()=>/^#\/admin\/messages/.test(location.hash)));
+
 /* 3. a message to a company */
 await go(A,'#/company/'+coId); await A.waitForSelector('[data-action=adm-message]',{timeout:10000});
 await A.locator('[data-action=adm-message]').first().click(); await A.waitForSelector('#dlg-note'); await A.fill('#dlg-note','Hello Gulf Retail'); await A.click('#dlg-ok'); await A.waitForTimeout(800);

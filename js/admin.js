@@ -24,12 +24,21 @@
   function load(key, fn, args) {
     if (A.loading[key]) return;
     A.loading[key] = true; delete A.err[key];
-    B.rpc(fn, args || {}).then(function (d) { A.data[key] = d; }, function (e) { A.err[key] = (e && e.message) || 'Could not load'; }).then(function () {
+    B.rpc(fn, args || {}).then(function (d) { A.data[key] = d; if (key === 'staffN') staffShow(d); }, function (e) { A.err[key] = (e && e.message) || 'Could not load'; }).then(function () {
       A.loading[key] = false;
       if (/^#\/admin/.test(location.hash)) APP.render();
     });
   }
   function reload(key) { delete A.data[key]; }
+  /* the envelope in the site's top bar shows how many replies wait in Admin > Messages */
+  function staffShow(n) {
+    if (typeof n !== 'number' || n === APP.staffUnread) return;
+    APP.staffUnread = n; if (!/^#\/admin/.test(location.hash)) APP.render();
+  }
+  function staffPoll() {
+    if (!B.isAdmin || document.hidden) return;
+    B.rpc('admin_staff_unread', {}).then(function (n) { if (typeof n === 'number') { A.data.staffN = n; staffShow(n); } }, function () {});
+  }
   function act(fn, args, okMsg, keys) {
     return B.rpc(fn, args).then(function () {
       (keys || []).forEach(reload); reload('overview'); reload('log');
@@ -42,7 +51,7 @@
   /* ---------- views ---------- */
   /* sidebar groups: [group title, [[tab id, label, one-line hint], ...]] */
   var GROUPS = [
-    ['Overview', [['overview', 'Dashboard', 'Numbers at a glance'], ['traffic', 'Traffic', 'Visitors, sign-ups and what people did'], ['sharelinks', 'Share links', 'Tagged links to copy for Facebook, LinkedIn, WhatsApp, e-mail and X'], ['health', 'Health', 'Errors and email delivery']]],
+    ['Overview', [['overview', 'Dashboard', 'Numbers at a glance'], ['traffic', 'Traffic', 'Visitors, sign-ups and what people did'], ['sharelinks', 'Share links', 'Tagged links to copy for posts, ads and private messages'], ['health', 'Health', 'Errors and email delivery']]],
     ['People & roles', [['people', 'People', 'Professionals and companies'], ['unfinished', 'Unfinished', 'Accounts without a profile and professional profiles saved without SAP skills'], ['certs', 'Certifications', 'Badges professionals added from Credly: open them, and remove one if it is wrong'], ['roles', 'Roles', 'Posted and imported roles'], ['reports', 'Reports', 'Content people reported'], ['community', 'Community', 'Questions, answers, articles']]],
     ['Content', [['catalog', 'SAP catalog', 'Products, modules, specialties'], ['lists', 'Countries & languages', 'Countries, cities, regions, nationalities, languages'], ['import', 'Import jobs', 'Add roles from company career pages'], ['feeds', 'Job feeds', 'Check a company careers page every day and bring its SAP roles in as drafts']]],
     ['Communicate', [['messages', 'Messages', 'Write to people as the Arnour team, and read their replies'], ['reminders', 'Reminders', 'Follow-up e-mails to people who did not finish their profile, waiting for your approval'], ['announce', 'Announcements', 'Banner, bell and email to users'], ['feedback', 'Feedback', 'What people sent you']]],
@@ -533,7 +542,7 @@
 
   /* ---------- Traffic: share links (tagged links you can copy for every channel) ---------- */
   var SL_PAGES = [['home', 'Home page', '/', '', 'arnour-home'], ['welcome', 'Welcome page (ads)', '/', '#/welcome', 'welcome'], ['jobsall', 'All jobs', '/jobs', '', 'all-sap-jobs'], ['jobs', 'Jobs in Egypt', '/jobs?country=eg', '', 'eg-sap-jobs'], ['jobsae', 'Jobs in UAE', '/jobs?country=ae', '', 'ae-sap-jobs'], ['jobssa', 'Jobs in Saudi Arabia', '/jobs?country=sa', '', 'sa-sap-jobs'], ['signup', 'Sign-up', '/', '#/onboard', 'signup'], ['other', 'Another page or role…', '', '', 'share']];
-  var SL_CHANNELS = [['fb-page', 'Facebook page', 'facebook', 'page'], ['fb-group', 'Facebook group', 'facebook', 'group'], ['fb-ad', 'Facebook ad', 'facebook', 'paid_social'], ['li-page', 'LinkedIn page', 'linkedin', 'page'], ['li-post', 'LinkedIn post', 'linkedin', 'post'], ['li-ad', 'LinkedIn ad', 'linkedin', 'paid_social'], ['whatsapp', 'WhatsApp', 'whatsapp', 'message'], ['email', 'E-mail', 'email', 'email'], ['x', 'X', 'x', 'post']];
+  var SL_CHANNELS = [['fb-page', 'Facebook page', 'facebook', 'page'], ['fb-group', 'Facebook group', 'facebook', 'group'], ['fb-ad', 'Facebook ad', 'facebook', 'paid_social'], ['li-page', 'LinkedIn page', 'linkedin', 'page'], ['li-post', 'LinkedIn post', 'linkedin', 'post'], ['li-ad', 'LinkedIn ad', 'linkedin', 'paid_social'], ['whatsapp', 'WhatsApp', 'whatsapp', 'message'], ['email', 'E-mail', 'email', 'email'], ['x', 'X', 'x', 'post'], ['fb-msg', 'Facebook message (Messenger)', 'facebook', 'message'], ['li-msg', 'LinkedIn message', 'linkedin', 'message'], ['x-dm', 'X message (DM)', 'x', 'message']];
   /* campaign names already in use keep their name, so earlier numbers stay in the same rows of "By campaign" */
   var SL_KEEP = { 'home|fb-page': 'profile-button', 'home|li-page': 'profile-button', 'welcome|fb-ad': 'eg-sap-consultants-fb', 'jobs|fb-page': 'eg-sap-jobs', 'jobs|fb-group': 'eg-sap-jobs' };
   function slClean(c) { return String(c || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
@@ -1143,7 +1152,7 @@
         if (!text) { APP.toast('Write a message first'); return; }
         B.rpc('admin_staff_send', { p_target: target, p_text: text }).then(function (r) {
           reload('staffbox'); reload('staffN'); reload('log');
-          APP.toast('Sent as Arnour team ✓');
+          APP.toast('Sent as Arnour team ✓ Replies appear under the envelope icon (Messages)'); staffPoll();
           if (/^#\/admin\/messages/.test(location.hash)) APP.render();
         }, function (e) {
           var m = String((e && e.message) || '');
@@ -1648,4 +1657,5 @@
     return prevSubmit.apply(this, arguments);
   };
   APP.adminLoaded = true;
+  APP.adminStaffPoll = staffPoll; staffPoll(); setInterval(staffPoll, 60000);
 })();

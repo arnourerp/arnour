@@ -36,7 +36,7 @@
     var inner = '';
     if (B.isAdmin) {
       if (REMOVABLE.indexOf(kind) !== -1) inner += '<button type="button" class="link-btn danger" data-action="adm-inline-remove" data-kind="' + h(kind) + '" data-id="' + h(id) + '">Remove (admin)</button>';
-      if (kind === 'profile' || kind === 'company') inner += '<button type="button" class="link-btn" data-action="adm-message" data-id="' + h(id) + '">Message as Arnour team</button> <a class="link-btn" href="#/admin/people/' + h(id) + '">Manage (admin)</a>';
+      if (kind === 'profile' || kind === 'company') inner += '<a class="link-btn" href="#/admin/people/' + h(id) + '">Manage (admin)</a>'; /* the page's own button does the messaging */
     } else inner = APP.reportBtn(kind, id, mine);
     if (!inner) return '';
     return wrap ? '<div class="mod-row">' + inner + '</div>' : '<span class="mod-tools">' + inner + '</span>';
