@@ -80,6 +80,12 @@
     if (GID) window.gtag('config', GID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
     var s = document.createElement('script');
     s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GID || ID);
+    /* Google's tag still sends its automatic first page view and takes the TITLE from the browser tab (the values set above are not used for it):
+       the tab carries the page type while the tag starts, then the real title returns (unless the page already changed it) */
+    var realTitle = document.title, fake = pl.view;
+    try { document.title = fake; } catch (e) { /* ignore */ }
+    var back = function () { setTimeout(function () { try { if (document.title === fake) document.title = realTitle; } catch (e) { /* ignore */ } }, 400); };
+    s.onload = back; s.onerror = back;
     document.head.appendChild(s);
   }
   /* a finished profile: role 'c' (professional) or 'e' (company). Sent only with consent and a label; returns true when sent. */
@@ -133,7 +139,8 @@
     else if (loaded && window.gtag) window.gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', analytics_storage: 'denied' }); /* changed their mind: stop for the rest of the visit */
   };
   /* the three static landing pages carry this file without the app: they only send their own page view (no bar there; in Europe nothing is sent until a choice is made in the app) */
-  var LP = /^\/(about|sap-consultants|sap-jobs)\/?$/.exec(String(window.location.pathname || ''));
+  var LP = /^\/(about|sap-consultants|sap-jobs)(\/[a-z0-9-]+){0,2}\/?$/.exec(String(window.location.pathname || ''));
+  if (LP && LP[1] === 'sap-jobs' && LP[2]) LP[1] = 'sap-jobs-list';   /* the country / area listing pages are one page type */
   C.start = function () {
     if (!C.on()) return;
     if (LP) { if (C.granted()) { load(); C.page(LP[1], true); } return; }

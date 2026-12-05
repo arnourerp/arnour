@@ -22,6 +22,7 @@ async function open(cfg,tz,url,app=true){
   await p.exposeFunction('__sb',async(raw)=>be.handle(raw));
   await p.route('**/js/vendor/supabase.js*',r=>r.fulfill({contentType:'application/javascript',body:MOCK}));
   await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+  await p.route(/\/sap-jobs\/[a-z-]+\/[a-z-]+/,r=>r.fulfill({contentType:'text/html',body:fs.readFileSync(process.env.ARNOUR_ROOT+'/sap-jobs/index.html','utf8')}));  /* the live edge function serves these; here the static page stands in */
   await p.route('**/js/config.js*',r=>r.fulfill({contentType:'application/javascript',body:cfg}));
   await p.route('**/*googletagmanager.com/**',r=>{ p.__g.push(r.request().url()); r.fulfill({contentType:'application/javascript',body:'/* tag stand-in */'}); });
   await p.route(/(googleadservices|doubleclick|google-analytics)\.(com|net)|google\.com\/(pagead|ccm)/,r=>{ p.__g.push(r.request().url()); r.fulfill({status:204,body:''}); });
@@ -85,6 +86,12 @@ const go=async(p,h)=>{ await p.evaluate(x=>{location.hash=x;},h); await p.waitFo
 { const p=await open(GA_ONLY,'Asia/Dubai','sap-jobs/?utm_source=linkedin&utm_medium=group&utm_campaign=x1&token=secret',false);
   const v=await sets(p);
   t('landing page: its own page type with the campaign, nothing else, and no bar',v.length===1&&v[0].page_path==='/sap-jobs/'&&/utm_source=linkedin&utm_medium=group&utm_campaign=x1/.test(v[0].page_location)&&!/secret/.test(JSON.stringify(v))&&await p.locator('#consent-bar').count()===0,v);
+  await p.context().close(); }
+{ const p=await open(GA_ONLY,'Asia/Dubai','sap-jobs/egypt/fico?utm_source=x&token=secret',false);
+  const v=await sets(p);
+  t('listing page (/sap-jobs/<country>/<area>): page type sap-jobs-list, no country or area, no stray query',v.length===1&&v[0].page_path==='/sap-jobs-list/'&&v[0].page_title==='sap-jobs-list'&&!/egypt|fico|secret/.test(JSON.stringify(v)),v);
+  await p.waitForTimeout(700);
+  t('the tab title shows the page type only while the tag starts, then the real title is back',await p.evaluate(()=>document.title!=='sap-jobs-list'&&document.title.length>10),await p.evaluate(()=>document.title));
   await p.context().close(); }
 { const p=await open(GA_ONLY,'Europe/Berlin','about/',false);
   t('landing page in Europe: nothing is sent and no bar is drawn',p.__g.length===0&&await p.locator('#consent-bar').count()===0&&await p.evaluate(()=>typeof window.gtag==='undefined')); await p.context().close(); }
