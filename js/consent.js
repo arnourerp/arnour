@@ -45,7 +45,6 @@
     return out.length ? '?' + out.join('&') : '';
   }
   /* what Google may see for this screen: the page TYPE as title, a made-up path, and only allowlisted campaign tags */
-  var autoView = '';
   function place(view, landing) {
     view = String(view || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'app';
     var path = landing ? '/' + view + '/' : '/app/' + view, ref = lastLoc;
@@ -72,7 +71,7 @@
     /* Google's own tag sends one automatic page view when it starts, with the real page title and full address (a role title, an id,
        any query). Whatever it reads comes from here, so the sanitized values are set BEFORE the config calls; that automatic view then
        is our page view of this screen and page() below does not send a second one. */
-    var nv = nowView(), pl = place(nv.v, nv.l); lastLoc = pl.base; autoView = pl.view;
+    var nv = nowView(), pl = place(nv.v, nv.l);
     window.gtag('set', pl.p);
     /* no automatic page view from either tag: it would carry the real page title and address (a role title, an id) into Analytics; our own sanitized page_view replaces it */
     if (ID) window.gtag('config', ID, { send_page_view: false });
@@ -98,15 +97,19 @@
   };
   /* ---- Google Analytics: page types and a few events, nothing personal ---- */
   /* view = a page type such as 'job-detail' or 'jobs'; landing = true for the static pages (/about/, /sap-jobs/, /sap-consultants/) */
+  var lastSent = { base: '', t: 0 };
   C.page = function (view, landing) {
     if (!GID || !C.granted()) return false;
-    var wasLoaded = loaded; load();
-    var pl = place(view, landing);
-    if (!wasLoaded || autoView === pl.view) { autoView = ''; return true; }   /* the automatic view of this load already carries it */
-    autoView = '';
-    lastLoc = pl.base;
+    load();
+    var pl = place(view, landing), now = Date.now();
+    /* Analytics' own automatic page view (Enhanced measurement) is switched off in the data stream: it sent the address without the part
+       after the # (every first screen read "/") and the real title. So every screen, the first of a visit included, is sent here once;
+       the same screen asked for twice within 2 seconds (consent accepted while the route is tracked) counts once. */
+    if (lastSent.base === pl.base && now - lastSent.t < 2000) return true;
+    lastSent = { base: pl.base, t: now };
     window.gtag('set', pl.p);
     window.gtag('event', 'page_view', pl.p);
+    lastLoc = pl.base;
     return true;
   };
   /* events: only these names, and only these two plain parameters */
