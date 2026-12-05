@@ -5,6 +5,9 @@ export const SB = 'https://refardkcseixbcaauabo.supabase.co';
 export const KEY = 'sb_publishable_6ycFGEqbq9RAc1Fi1163Hg_JY7DqefQ'; // public (publishable) key, same as js/config.js
 export const BOARD_NAME = 'Jobs on Arnour'; // the board that hosts external listings is never shown as the employer
 
+/* a city's governorate / emirate / province for the cities we see most (empty for others: nothing is guessed) */
+const REGION = { cairo: 'Cairo Governorate', giza: 'Giza Governorate', alexandria: 'Alexandria Governorate', dubai: 'Dubai', 'abu dhabi': 'Abu Dhabi', sharjah: 'Sharjah', riyadh: 'Riyadh Province', jeddah: 'Makkah Province', dammam: 'Eastern Province', 'al khobar': 'Eastern Province', muscat: 'Muscat Governorate' };
+export const regionFor = (city) => REGION[String(city || '').trim().toLowerCase()] || '';
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
 /* safe inside a <script type="application/ld+json"> block */
@@ -80,7 +83,7 @@ export function jobPostingLd(job, companies) {
     identifier: { '@type': 'PropertyValue', name: 'Arnour', value: job.id },
     datePosted: new Date(Number(job.postedTs) || Date.now()).toISOString().slice(0, 10),
     hiringOrganization: { '@type': 'Organization', name: emp },
-    jobLocation: { '@type': 'Place', address: Object.assign({ '@type': 'PostalAddress', addressCountry: String(job.country).toUpperCase() }, job.city ? { addressLocality: job.city } : {}) },
+    jobLocation: { '@type': 'Place', address: Object.assign({ '@type': 'PostalAddress', addressCountry: String(job.country).toUpperCase() }, job.city ? { addressLocality: job.city } : {}, regionFor(job.city) ? { addressRegion: regionFor(job.city) } : {}) },
     directApply: false,
     url: SITE + '/job/' + job.id
   };
@@ -100,12 +103,13 @@ export function jobMeta(job, companies) {
 }
 
 const FALLBACK_STYLE = 'max-width:860px;margin:0 auto;padding:32px 24px;font-family:Inter,system-ui,sans-serif;color:#0F172A;line-height:1.6';
-export function jobFallbackHtml(job, companies) {
+export function jobFallbackHtml(job, companies, links) {
   const emp = employerName(job, companies);
   const where = [job.city, job.country && String(job.country).toUpperCase()].filter(Boolean).join(', ');
   return '<div class="seo-fallback" style="' + FALLBACK_STYLE + '"><h1>' + esc(job.title) + '</h1>' +
     '<p><strong>' + esc(emp) + '</strong>' + (where ? ' · ' + esc(where) : '') + (job.employmentType ? ' · ' + esc(job.employmentType) : '') + '</p>' +
     toParas(job.description) +
+    ((links || []).length ? '<p>More: ' + links.map((l) => '<a href="' + esc(l.path) + '">' + esc(l.label) + '</a>').join(' · ') + '</p>' : '') +
     '<p><a href="/sap-jobs/">More SAP jobs</a> · <a href="/#/register/c">Create a profile to apply</a> · <a href="/about/">About Arnour</a></p>' +
     '<noscript><p>Arnour needs JavaScript to run the app.</p></noscript></div>';
 }
@@ -132,13 +136,14 @@ export function buildPage(shell, o) {
   return h;
 }
 
-export function sitemapXml(staticXml, jobs, companies, partners) {
+export function sitemapXml(staticXml, jobs, companies, partners, pages) {
   const head = String(staticXml || '').match(/<urlset[^>]*>/);
   const open = head ? head[0] : '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
   const keep = [...String(staticXml || '').matchAll(/<url>[\s\S]*?<\/url>/g)].map((x) => x[0]);
   const rows = (jobs || []).filter((j) => jobIndexable(j, companies)).sort((a, b) => (Number(b.postedTs) || 0) - (Number(a.postedTs) || 0))
     .map((j) => '  <url><loc>' + SITE + '/job/' + esc(j.id) + '</loc><lastmod>' + new Date(Number(j.postedTs) || Date.now()).toISOString().slice(0, 10) + '</lastmod></url>');
   const prow = (partners || []).filter(partnerIndexable).map((p) => '  <url><loc>' + SITE + '/partner/' + esc(p.id) + '</loc></url>');
-  const all = rows.concat(prow);
+  const pgrow = (pages || []).map((p) => '  <url><loc>' + SITE + esc(p.path) + '</loc><lastmod>' + esc(p.lastmod) + '</lastmod></url>');
+  const all = pgrow.concat(rows, prow);
   return '<?xml version="1.0" encoding="UTF-8"?>\n' + open + '\n' + keep.map((u) => '  ' + u).join('\n') + (all.length ? '\n' + all.join('\n') : '') + '\n</urlset>\n';
 }

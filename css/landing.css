@@ -114,3 +114,15 @@ h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
 .lp-btn{border-radius:8px}
 .lp-nav a.lp-btn{background:#fff;color:#16336B}
 .sap-ring{background:conic-gradient(#2450B2 calc(var(--p) * 1%),#E2E7F0 0)!important}
+
+/* ===== SEO listing pages (2026-12-05) ===== */
+.lp-crumbs{max-width:960px;margin:0 auto;padding:14px 20px 0;font-size:13px;color:#5B6B7F}
+.lp-crumbs a{color:#16336B}
+.lp-facts{color:#334155}
+.lp-jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lp-jobs li{margin:0;padding:10px 14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;display:flex;flex-direction:column;gap:2px}
+.lp-jobs li a{font-weight:700;color:#16336B;text-decoration:none}
+.lp-jobs li a:hover{text-decoration:underline}
+.lp-jobs li span{font-size:13px;color:#5B6B7F}
+.lp-chips li small{color:#5B6B7F;font-size:11.5px}
+.lp-chips li a{color:#16336B;text-decoration:none}
