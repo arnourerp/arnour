@@ -10,7 +10,7 @@
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
 
 export const ROOT = process.env.ARNOUR_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PAGES = ['index.html', 'about/index.html', 'sap-consultants/index.html', 'sap-jobs/index.html'];
+export const PAGES = ['index.html', 'about/index.html', 'sap-consultants/index.html', 'sap-jobs/index.html', 'sap-jobs-dashboard/index.html'];
 const HASHED_DIRS = ['js', 'css'];
 
 function walk(dir, out) {

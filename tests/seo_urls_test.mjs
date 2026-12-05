@@ -92,11 +92,11 @@ t('partner feed missing (release not run): jobs still indexable', r.status === 2
 const smCtx = () => ({ next: async () => new Response(staticSitemap, { headers: { 'content-type': 'application/xml' } }) });
 r = await sitemap.default(new Request('https://arnour.com/sitemap.xml'), smCtx()); body = await r.text();
 const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-t('sitemap: 4 static pages + only indexable jobs', locs.length === 4 + 2 + 1 && locs.includes('https://arnour.com/job/x-1') && locs.includes('https://arnour.com/job/j-8') && locs.slice(0, 4).every((u) => !u.includes('/job/')), locs);
+t('sitemap: 5 static pages (home, 3 landing pages, the SAP jobs dashboard) + only indexable jobs', locs.length === 5 + 2 + 1 && locs.includes('https://arnour.com/job/x-1') && locs.includes('https://arnour.com/job/j-8') && locs.slice(0, 5).every((u) => !u.includes('/job/')), locs);
 t('sitemap: no samples, confidential, closed, expired, anonymous or hash links', !locs.some((u) => /x-[2-7]|j-9|j-10|#/.test(u)));
 t('sitemap: valid xml wrapper and lastmod dates', body.startsWith('<?xml') && body.includes('</urlset>') && [...body.matchAll(/<lastmod>([^<]+)</g)].every((m) => /^\d{4}-\d{2}-\d{2}$/.test(m[1])));
 lib.resetFeedCache(); feedOk = false; r = await sitemap.default(new Request('https://arnour.com/sitemap.xml'), smCtx()); body = await r.text();
-t('sitemap: database down falls back to the static file', [...body.matchAll(/<loc>/g)].length === 4);
+t('sitemap: database down falls back to the static file', [...body.matchAll(/<loc>/g)].length === 5);
 feedOk = true; lib.resetFeedCache();
 t('sitemap: named partner added, confidential/sample/empty partners left out', locs.includes('https://arnour.com/partner/co-pnamed') && !locs.some((u) => /partner\/(cx|co-psample|co-pempty)/.test(u)), locs);
 t('edge routes are declared', JSON.stringify(pages.config.path) === '["/job/*","/company/*","/partner/*"]' && sitemap.config.path === '/sitemap.xml');
@@ -114,7 +114,7 @@ sandbox.APP.LIVE = false; t('demo mode keeps hash links', su('#/job/j1') === 'ht
 
 /* ---- project files ---- */
 const sm = staticSitemap;
-t('static sitemap kept as the fallback (4 pages)', [...sm.matchAll(/<loc>/g)].length === 4);
+t('static sitemap kept as the fallback (5 pages)', [...sm.matchAll(/<loc>/g)].length === 5);
 t('robots.txt still points to the sitemap', /Sitemap: https:\/\/arnour\.com\/sitemap\.xml/.test(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8')));
 console.log(fails ? 'FAILS ' + fails : 'ALL PASSED');
 process.exit(fails ? 1 : 0);

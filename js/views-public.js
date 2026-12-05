@@ -110,8 +110,13 @@ APP.views.landing = function () {
     '<h1>Find SAP jobs that match your <span class="hl">modules.</span></h1>' +
     '<p class="hero-sub">The SAP-only job site for the Middle East. Add your skills and every job shows how well it fits you.</p>' +
     '<div class="hero-actions">' +
-    '<div class="hero-act"><a class="btn btn-light btn-lg hero-browse" href="#/jobs">Browse ' + (dataReady ? liveRoles + ' SAP jobs' : 'SAP jobs') + ' →</a><small>Free to browse · no login needed</small></div>' +
-    '<div class="hero-act"><a class="btn btn-lg hero-create" href="#/onboard">Create my profile →</a><small>Upload your CV and it fills itself in</small></div>' +
+    '<div class="hero-act"><div class="hero-one">' +
+      '<div class="hero-browse hc-t">Browse ' + (dataReady ? liveRoles + ' SAP jobs' : 'SAP jobs') + '</div>' +
+      '<div class="hero-views">' +
+      '<a class="hv-list" href="#/jobs">' + APP.icon('list', 18) + '<span>List</span></a>' +
+      '<a class="hv-dash" href="' + APP.dashUrl() + '">' + APP.icon('chart', 18) + '<span>Dashboard</span></a>' +
+      '</div></div><small>Free to browse · no login needed</small></div>' +
+    '<div class="hero-act"><a class="hero-create hero-two" href="#/onboard"><span class="hc-t">Create my profile</span><span class="hc-r">' + APP.icon('upload', 17) + '<span>Upload your CV and it fills itself in</span></span></a></div>' +
     '</div>' +
     '<p class="hero-co">Hiring SAP talent? <a href="#/onboard-e">I\'m a company →</a></p>' +
     '<p class="hero-proof"><span>' + prods + ' SAP products</span><span>' + mods + ' modules</span><span>Built for Egypt, the GCC and MENA talent</span></p>' +

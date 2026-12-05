@@ -20,7 +20,8 @@ t('no local script or stylesheet tag without a version', PAGES.every((p) => !/\b
 t('outside addresses are left alone', /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Inter[^"]*"/.test(idx) && !/fonts\.googleapis\.com[^"]*\?v=/.test(idx));
 for (const p of PAGES.slice(1)) {
   const u = localRefs(rd(p)).map((x) => x.url);
-  t(p + ': landing.css and attribution.js versioned', u.includes('/css/landing.css') && u.includes('/js/attribution.js'));
+  const dash = p.startsWith('sap-jobs-dashboard/');   /* the dashboard has its own styles inside the page; it loads config, attribution and consent */
+  t(p + ': ' + (dash ? 'config.js, attribution.js and consent.js' : 'landing.css and attribution.js') + ' versioned', dash ? ['/js/config.js', '/js/attribution.js', '/js/consent.js'].every((x) => u.includes(x)) : u.includes('/css/landing.css') && u.includes('/js/attribution.js'));
 }
 
 /* files loaded later use the same version */

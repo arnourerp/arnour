@@ -1372,6 +1372,9 @@ APP.fmtSize = function (bytes) {
 /* ---------------------------- icons ---------------------------- */
 
 APP.ICO = {
+  upload: '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
+  chart: '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  list: '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   msg: '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   bell: '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
   filter: '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"/></svg>',
@@ -2963,6 +2966,9 @@ APP.navbar = function () {
     '</header>' + APP.tabbarHtml();
 };
 
+/* the SAP jobs dashboard is its own page; on a file:// practice copy it sits in the folder next to index.html */
+APP.dashUrl = function () { return location.protocol === 'file:' ? 'sap-jobs-dashboard/index.html' : '/sap-jobs-dashboard/'; };
+
 APP.pubHeader = function () {
   return '<header class="nav pub">' +
     '<div class="nav-inner pub-inner">' +
@@ -2972,6 +2978,7 @@ APP.pubHeader = function () {
     '<a class="nav-ico nav-search-m" href="#/search" title="Search" aria-label="Search">' + APP.icon('search', 20) + '</a>' +
     (APP.isAdminSession() ? '<a class="nav-link' + (/^#\/talent(\/|$)/.test(location.hash) ? ' active' : '') + '" href="#/talent">' + APP.icon('search', 16) + ' Talent</a>' : '') +
     '<a class="nav-link' + (location.hash.indexOf('#/jobs') === 0 ? ' active' : '') + '" href="#/jobs">' + APP.icon('briefcase', 16) + ' Jobs</a>' +
+    '<a class="nav-link nav-market" href="' + APP.dashUrl() + '">' + APP.icon('chart', 16) + ' Job market</a>' +
     '<a class="nav-link' + (location.hash.indexOf('#/community') === 0 ? ' active' : '') + '" href="#/community">' + APP.icon('users', 16) + ' Community</a>' +
     (APP.LIVE && APP.backend && APP.backend.user
       /* signed in without a profile (an admin, or someone who has not finished sign-up): never offer Sign in / Join */

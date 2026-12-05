@@ -2870,3 +2870,30 @@ table,.match,.sap-ring{font-variant-numeric:tabular-nums}
 .sl-url { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-muted); width: 100%; }
 .sl-h { font-size: 16px; margin: 18px 0 4px; padding-top: 12px; border-top: 2px solid var(--border-subtle); }
 .sl-err { color: var(--danger); font-size: 14px; }
+
+/* ===== Home: two equal boxes, Browse (List | Dashboard) and Create my profile (2026-12-06) ===== */
+.hero-actions{max-width:640px;align-items:start}
+.hero-one,.hero-two{display:block;border-radius:12px;overflow:hidden;text-align:center;text-decoration:none;border:1px solid transparent;box-sizing:border-box}
+.hero-one .hc-t,.hero-two .hc-t{display:flex;align-items:center;justify-content:center;height:58px;padding:0 14px;font:700 17.5px/1.2 'Plus Jakarta Sans',Inter,system-ui,sans-serif;text-decoration:none}
+.hero-views,.hero-two .hc-r{height:54px;box-sizing:border-box}
+/* box 1: white */
+.hero-one{background:#fff;border-color:#fff}
+.hero-one .hc-t{color:#0F1E3D;background:#fff;cursor:default}
+.hero-views{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #E2E7F0}
+.hero-views a{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15.5px;text-decoration:none;padding:0 10px}
+.hero-views .hv-list{color:#16336B;background:#fff}
+.hero-views .hv-list:hover{background:#EAF0FB}
+.hero-views .hv-dash{background:#EDBE55;color:#0F1E3D}
+.hero-views .hv-dash:hover{background:#F3CC6F}
+/* box 2: navy outline, same rows */
+.hero-two{background:rgb(255 255 255 / .06);border-color:#9DB5E8;color:#fff}
+.hero-two .hc-t{color:#fff}
+.hero-two .hc-r{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-top:1px solid rgb(255 255 255 / .22);background:rgb(255 255 255 / .09);color:#E6EDFB;font-weight:600;font-size:14.5px}
+.hero-two:hover{background:rgb(255 255 255 / .1)}
+.hero-two:hover .hc-r{background:rgb(255 255 255 / .17);color:#fff}
+.hero-one a:focus-visible{outline:2px solid #EDBE55;outline-offset:-3px}
+.hero-views .hv-dash:focus-visible{outline-color:#0F1E3D}
+.hero-two:focus-visible{outline:2px solid #EDBE55;outline-offset:3px}
+@media (max-width:600px){.hero-actions{max-width:none}}
+.nav-link.nav-market{position:relative}
+.nav-link.nav-market::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:#D4B36A;border-radius:2px}

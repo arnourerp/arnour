@@ -141,8 +141,8 @@
     if (v === 'yes') { load(); try { var r = !LP && window.APP && APP.parseRoute && APP.parseRoute(); if (r && r.view) C.page(r.view); } catch (e) { /* ignore */ } }
     else if (loaded && window.gtag) window.gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', analytics_storage: 'denied' }); /* changed their mind: stop for the rest of the visit */
   };
-  /* the three static landing pages carry this file without the app: they only send their own page view (no bar there; in Europe nothing is sent until a choice is made in the app) */
-  var LP = /^\/(about|sap-consultants|sap-jobs)(\/[a-z0-9-]+){0,2}\/?$/.exec(String(window.location.pathname || ''));
+  /* the static landing pages (and the SAP jobs dashboard page) carry this file without the app: they only send their own page view (no bar there; in Europe nothing is sent until a choice is made in the app) */
+  var LP = /^\/(about|sap-consultants|sap-jobs-dashboard|sap-jobs)(\/[a-z0-9-]+){0,2}\/?$/.exec(String(window.location.pathname || ''));
   if (LP && LP[1] === 'sap-jobs' && LP[2]) LP[1] = 'sap-jobs-list';   /* the country / area listing pages are one page type */
   C.start = function () {
     if (!C.on()) return;

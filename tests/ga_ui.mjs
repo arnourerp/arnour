@@ -88,6 +88,10 @@ const go=async(p,h)=>{ await p.evaluate(x=>{location.hash=x;},h); await p.waitFo
   const v=await pv(p);
   t('landing page: its own page type with the campaign, nothing else, and no bar',v.length===1&&v[0].page_path==='/sap-jobs/'&&/utm_source=linkedin&utm_medium=group&utm_campaign=x1/.test(v[0].page_location)&&!/secret/.test(JSON.stringify(v))&&await p.locator('#consent-bar').count()===0,v);
   await p.context().close(); }
+{ const p=await open(GA_ONLY,'Asia/Dubai','sap-jobs-dashboard/?utm_source=linkedin&utm_medium=post&utm_campaign=dash1&token=secret',false);
+  const v=await pv(p);
+  t('SAP jobs dashboard page: its own page type with the campaign, nothing else, and no bar',v.length===1&&v[0].page_path==='/sap-jobs-dashboard/'&&/utm_source=linkedin&utm_medium=post&utm_campaign=dash1/.test(v[0].page_location)&&!/secret/.test(JSON.stringify(v))&&await p.locator('#consent-bar').count()===0,v);
+  await p.context().close(); }
 { const p=await open(GA_ONLY,'Asia/Dubai','sap-jobs/egypt/fico?utm_source=x&token=secret',false);
   const v=await pv(p);
   t('listing page (/sap-jobs/<country>/<area>): page type sap-jobs-list, no country or area, no stray query',v.length===1&&v[0].page_path==='/sap-jobs-list/'&&v[0].page_title==='sap-jobs-list'&&!/egypt|fico|secret/.test(JSON.stringify(v)),v);
