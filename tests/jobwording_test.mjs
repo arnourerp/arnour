@@ -1,4 +1,4 @@
-/* Release 64 (044_job_wording.sql): notifications, e-mails, admin messages and reminder texts say "job"; the e-mail grouping reads old and new words; safe to run twice. */
+/* Release 64 (044_job_wording.sql) and 65 (045_job_wording_badge.sql): notifications, e-mails, admin messages and reminder texts say "job"; the e-mail grouping reads old and new words; safe to run twice. */
 import {makeBackend} from './harness.mjs'; import fs from 'fs';
 const ROOT=process.env.ARNOUR_ROOT;
 const be=await makeBackend(); const db=be.db;
@@ -68,4 +68,15 @@ for (const text of ['New job matches your profile: x — y','New role matches yo
 const r2=await db.exec(fs.readFileSync(ROOT+'/supabase/044_job_wording.sql','utf8'));
 t('second run changes no function',r2[r2.length-1].rows[0].functions_changed==0,r2[r2.length-1].rows[0]);
 t('function count unchanged',(await q(`select count(*) n from pg_proc p join pg_namespace s on s.oid=p.pronamespace where s.nspname='public'`))[0].n===fnsBefore);
+// release 65 (045_job_wording_badge.sql): the badge inside the match e-mail card says NEW JOB
+const r3=await db.exec(fs.readFileSync(ROOT+'/supabase/045_job_wording_badge.sql','utf8'));
+const l3=r3[r3.length-1].rows[0];
+t('045 runs, answers release65, no badge still says role',l3.release65==='ok'&&l3.functions_changed>=1&&l3.badges_still_saying_role==0,l3);
+await db.exec('delete from email_queue');
+await q(`insert into notifications(user_key,type,text,link) values ($1,'job',$2,'#/job/x-1')`,[ce,'New job matches your profile: SAP SD Consultant \u2014 Acme']);
+await q(`update email_queue set send_after=0 where sent_ts is null`);
+const b3=(await q(`select email_build_batch() x`))[0].x;
+t('the built e-mail card says NEW JOB and View this job, never role',b3.length===1&&/NEW JOB/.test(b3[0].html)&&!/NEW ROLE/.test(b3[0].html)&&!/View this role/.test(b3[0].html),b3[0]&&b3[0].subject);
+const r4=await db.exec(fs.readFileSync(ROOT+'/supabase/045_job_wording_badge.sql','utf8'));
+t('045 second run changes nothing',r4[r4.length-1].rows[0].functions_changed==0,r4[r4.length-1].rows[0]);
 console.log(fails?('FAILED '+fails):'ALL PASSED'); process.exit(fails?1:0);
