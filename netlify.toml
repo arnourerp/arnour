@@ -24,3 +24,7 @@
 # the Job feed: every 5 minutes, check a careers page that is due and read waiting roles into drafts (does nothing until FEED_WORKER_SECRET is set)
 [functions."job-feed-cron"]
   schedule = "*/5 * * * *"
+
+# the daily link check of imported roles: every 15 minutes it checks the few roles that are due and closes / reopens them (does nothing until FEED_WORKER_SECRET is set)
+[functions."job-link-check-cron"]
+  schedule = "*/15 * * * *"

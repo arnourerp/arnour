@@ -314,6 +314,23 @@
     APP.render();
     return { ok: true };
   };
+  /* release 66: the daily link check of imported jobs (netlify/functions/job-link-check.js): what it sees, what it closed and reopened */
+  function vLinkCheck() {
+    var d = A.data.linkcheck, html = '<h2 style="margin-top:32px">Daily link check</h2><p class="muted">Every day Arnour opens the apply link of each imported job. A job that is gone on <strong>2 checks in a row</strong> is closed. A job closed by this check, or by the box above, that is back on the career site is opened again. Jobs you close in Jobs are never opened again. Sites that cannot be read reliably are listed below and are left alone.</p>';
+    if (!d) {
+      if (A.err.linkcheck) return html + '<p class="field-error" role="alert">Could not load the link check: ' + h(A.err.linkcheck) + ' (if it says the function does not exist, SQL release 66 has not been run yet).</p>';
+      if (!A.loading.linkcheck) load('linkcheck', 'admin_linkcheck', {});
+      return html + '<p class="muted">Loading…</p>';
+    }
+    var cant = d.cantCheck || [], wait = d.waitingList || [], rec = d.recent || [];
+    html += '<article class="adm-card"><div class="adm-row"><strong>' + (d.total || 0) + ' open imported job' + (d.total === 1 ? '' : 's') + '</strong></div>' +
+      '<p class="small">' + (d.live || 0) + ' seen on the career site · ' + (d.waiting || 0) + ' gone once (closes tomorrow if still gone) · ' + (d.unknown || 0) + ' cannot be checked · ' + (d.never || 0) + ' not checked yet</p>' +
+      '<p class="muted small">' + (d.lastCheckedAt ? 'Last check ' + h(whenT(d.lastCheckedAt)) : 'Not run yet. It starts by itself once this release is published (about 12 jobs every 15 minutes).') + (d.closedToday ? ' · ' + d.closedToday + ' closed in the last 24 hours (limit 12)' : '') + '</p></article>';
+    if (wait.length) html += '<h3 style="margin-top:18px">Gone once</h3>' + wait.map(function (w) { return '<article class="adm-card"><div class="adm-row"><strong>' + h(w.title || '(no title)') + '</strong> <span class="pill muted-pill">' + h(w.host || '') + '</span></div></article>'; }).join('');
+    if (cant.length) html += '<h3 style="margin-top:18px">Cannot be checked</h3><p class="muted small">Check these by hand now and then (or paste their links in the box above).</p><ul class="small">' + cant.map(function (c) { return '<li><strong>' + h(c.host || '(no host)') + '</strong>: ' + c.n + ' job' + (c.n === 1 ? '' : 's') + (c.note ? ' · ' + h(c.note) : '') + '</li>'; }).join('') + '</ul>';
+    if (rec.length) html += '<h3 style="margin-top:18px">Closed and reopened by the check</h3><ul class="small">' + rec.map(function (e) { return '<li>' + (e.kind === 'closed' ? 'Closed' : 'Reopened') + ': <strong>' + h(e.title || '(no title)') + '</strong> · ' + h(e.host || '') + ' · ' + h(when(e.ts)) + '</li>'; }).join('') + '</ul>';
+    return html;
+  }
   function vImport() {
     var I = A.imp, dups = I.rows ? impDup(I.rows) : [], bad = I.rows ? I.rows.filter(function (r, i) { return r.warn.length && !dups[i].kind; }).length : 0,
       nDup = dups.filter(function (d) { return d.kind; }).length, nNew = I.rows ? I.rows.length - nDup : 0;
@@ -336,7 +353,7 @@
       html += '<article class="adm-card"><strong>Imported ' + I.result.imported + '</strong>' + (I.result.skipped.length ? '<ul class="small">' + I.result.skipped.map(function (s) { return '<li>' + h(s.title || '(no title)') + ': ' + h(s.reason) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="adm-actions"><a class="btn btn-outline btn-sm" href="#/admin/roles">See in Jobs</a></div></article>';
     }
-    return html + vClose();
+    return html + vClose() + vLinkCheck();
   }
 
 
