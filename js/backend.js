@@ -1256,7 +1256,7 @@
       '<span class="brand sm"><span class="brand-logo" aria-hidden="true">A</span>Arnour</span>' +
       '<nav aria-label="Footer">' + (B.user ? '<a href="#/home">Home page</a>' : '') + '<a href="#/jobs">Open jobs</a><a href="#/community">Community</a>' +
       (B.user ? '<a href="#/account">Account</a>' : '<a href="#/login">Sign in</a><a href="#/register">Join</a>') +
-      '<a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="mailto:contact@arnour.com">Contact</a><a href="#" data-action="fb-open">Report a problem</a>' + (window.ArnourConsent && ArnourConsent.on() ? '<a href="#" data-action="consent-open">Measurement choice</a>' : '') + '</nav>' +
+      '<a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="mailto:contact@arnour.com">Contact</a><a href="https://wa.me/971509886177?text=Hi%20Arnour%2C%20I%20have%20a%20question%20about%20" target="_blank" rel="noopener noreferrer" data-wa="foot" title="Chat with Arnour on WhatsApp: +971 50 988 6177">WhatsApp</a><a href="#" data-action="fb-open">Report a problem</a>' + (window.ArnourConsent && ArnourConsent.on() ? '<a href="#" data-action="consent-open">Measurement choice</a>' : '') + '</nav>' +
       '<small>© Arnour. The SAP-only job site for the Middle East.</small></div></footer>';
   };
 

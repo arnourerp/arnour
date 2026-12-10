@@ -548,6 +548,7 @@
     if ((m = /^mn:(seen|go|no|open):(list|job|apply|save)$/.exec(n))) return 'Match prompt (visitors): ' + ({ seen: 'shown', go: 'tapped Create my profile', no: 'closed it (Not now)', open: 'tapped Open a job' })[m[1]] + ' — ' + ({ list: 'slide-up on the job list', job: 'slide-up on a job page', apply: 'popup after Apply', save: 'popup after Save' })[m[2]];
     if ((m = /^wz:(next|later):(.+)$/.exec(n))) return 'Professional sign-up, ' + (m[1] === 'next' ? 'pressed Continue on' : 'pressed Save and finish later on') + ' step: ' + m[2];
     if ((m = /^fp:go:(.+)$/.exec(n))) return 'Tapped Finish your profile (' + m[1] + ')';
+    if ((m = /^wa:(.+)$/.exec(n))) return 'Tapped WhatsApp (' + (m[1] === 'foot' ? 'footer' : m[1]) + ')';
     if ((m = /^lnd:(.+)$/.exec(n))) return 'New visitors from ' + m[1];
     if ((m = /^lc:(.+)$/.exec(n))) return 'New visitors from the campaign ' + m[1];
     if ((m = /^conv:c:(.+)$/.exec(n))) return 'Professional profiles completed, from ' + m[1];

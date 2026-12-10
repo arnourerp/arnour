@@ -157,5 +157,13 @@
     if (a === 'fb-send') { send(); return; }
     return prevClick.apply(this, arguments);
   };
+  /* a tap on the WhatsApp link in the footer is counted anonymously as wa:<place> (Admin > Traffic); the link itself opens WhatsApp in a new tab */
+  document.addEventListener('click', function (e) {
+    try {
+      var el = e.target && e.target.closest ? e.target.closest('[data-wa]') : null;
+      var p = el && String(el.getAttribute('data-wa') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20);
+      if (p && APP.trackEvent) APP.trackEvent('wa:' + p);
+    } catch (err) { /* never block the link */ }
+  }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && F.open) { F.open = false; render(); } });
 })();
