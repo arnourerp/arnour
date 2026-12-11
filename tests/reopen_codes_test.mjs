@@ -1,0 +1,45 @@
+/* Release 63: saved share links (admin only) */
+import {PGlite} from '@electric-sql/pglite';
+import fs from 'fs';
+const db=new PGlite();
+await db.exec(`
+create role anon nologin; create role authenticated nologin;
+create schema auth; create table auth.users(id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz default now());
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema public, auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant execute on functions to anon, authenticated, public;
+create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); create table storage.objects(id uuid default gen_random_uuid() primary key, bucket_id text, name text, owner uuid);
+create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name,'/') $$;`);
+for(const f of ['001_schema','002_seed_samples','003_community','004_seed_community','005_admin']) await db.exec(fs.readFileSync(process.env.ARNOUR_ROOT+'/supabase/'+f+'.sql','utf8'));
+const REL=fs.readFileSync(process.env.ARNOUR_ROOT+'/supabase/047_reopen_by_codes.sql','utf8');
+await db.exec(REL); await db.exec(REL);
+const U={a:'99999999-9999-9999-9999-999999999999',u:'11111111-1111-1111-1111-111111111111'};
+await db.query(`insert into auth.users(id,email) values ($1,'boss@arnour.test'),($2,'u@x.com')`,[U.a,U.u]);
+await db.query(`insert into admin_emails(email) values ('boss@arnour.test')`);
+async function as(who,sql,params){ await db.exec(`reset role; select set_config('request.jwt.claim.sub','${who?U[who]:''}',false); set role ${who?'authenticated':'anon'};`);
+  try{ const r=await db.query(sql,params); await db.exec('reset role'); return r.rows;}catch(e){await db.exec('reset role'); return {err:e.message};} }
+let fails=0; const t=(n,ok,x)=>{ if(!ok){fails++;console.log('FAIL',n,JSON.stringify(x).slice(0,400));} else console.log('ok  ',n); };
+await db.exec(`insert into companies(id,owner,data) values ('co1','${U.u}','{"name":"Accenture"}'::jsonb) on conflict do nothing`);
+const soon=Date.now()+5*86400000, old=Date.now()-3*86400000;
+const mk=async(id,st,code,exp)=>db.query(`insert into jobs(id,company_id,owner,status,posted_ts,data) values ($1,'co1',$2,$3,$4,$5::jsonb)`,[id,U.u,st,Date.now(),JSON.stringify({title:'Job '+id,external:true,applyUrl:'https://x.test/job/'+code,expiresTs:exp})]);
+await mk('t1','closed','R00363424',old); await mk('t2','closed','R00363427',old); await mk('t3','open','R00363432',soon); await mk('t4','closed','R99999999',old);
+await db.query(`insert into jobs(id,company_id,owner,status,posted_ts,data) values ('t5','co1',$1,'closed',$2,'{"title":"Native job"}'::jsonb)`,[U.u,Date.now()]);
+let r=await as('a',`select admin_jobs('R00363424 R00363427, r00363432',100) x`); const ids=(r[0].x||[]).map(j=>j.id).sort();
+t('three codes find three jobs',JSON.stringify(ids)==='["t1","t2","t3"]',ids);
+t('apply link is returned',(r[0].x||[]).every(j=>/x.test/.test(j.applyUrl)),r);
+r=await as('a',`select admin_jobs('Job t4',100) x`); t('a title search still works',r[0].x.length===1&&r[0].x[0].id==='t4',r);
+r=await as('a',`select admin_jobs('x.test',100) x`); t('a plain word does not match links',r[0].x.length===0,r);
+r=await as('a',`select admin_jobs('',100) x`); t('empty search lists all',r[0].x.length>=5,r);
+r=await as('u',`select admin_jobs('R00363424',10) x`); t('closed to a normal user',!!r.err,r);
+r=await as('a',`select admin_reopen_jobs(array['t1','t2','t3','t5']) x`); t('reopens the closed ones in the list (3, not the open one twice)',r[0]&&r[0].x===3,r);
+r=await db.query(`select id,status,(data->>'expiresTs')::bigint e from jobs order by id`);
+const m=Object.fromEntries(r.rows.map(x=>[x.id,x]));
+t('j1 and j2 open with about 60 new days',['t1','t2'].every(k=>m[k].status==='open'&&Math.abs(m[k].e-(Date.now()+60*86400000))<120000),r.rows);
+t('j3 was open and keeps its end date',m.t3.e===soon,m.t3);
+t('j4 not in the list stays closed',m.t4.status==='closed',m.t4);
+t('native job without end date opens and gets none',m.t5.status==='open'&&m.t5.e===null,m.t5);
+r=await as('u',`select admin_reopen_jobs(array['t4']) x`); t('closed to a normal user (reopen)',!!r.err,r);
+r=await as(null,`select admin_reopen_jobs(array['t4']) x`); t('closed to a visitor (reopen)',!!r.err,r);
+r=await as('a',`select admin_reopen_jobs(array[]::text[]) x`); t('empty list does nothing',r[0].x===0,r);
+console.log(fails?'FAILED':'ALL OK'); process.exit(fails?1:0);

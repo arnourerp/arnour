@@ -3702,7 +3702,7 @@ APP.render = function () {
   const body = view({ p: route.p });
   const noChrome = ['landing', 'login', 'register', 'forgot', 'reset', 'check-email', 'wiz-c', 'wiz-e', 'notfound', 'admin', 'suspended'];
   const bare = route.view === 'admin';
-  const chrome = bare ? '' : route.auth || (APP.db.session && (noChrome.indexOf(route.view) < 0 || route.view === 'notfound')) ? APP.navbar() : APP.pubHeader();
+  const chrome = bare ? '' : (route.auth === 'admin' && !APP.db.session) ? APP.pubHeader() /* the admin has no member session: show the public top bar, never an empty one */ : route.auth || (APP.db.session && (noChrome.indexOf(route.view) < 0 || route.view === 'notfound')) ? APP.navbar() : APP.pubHeader();
   const footer = route.auth || bare ? '' : APP.footerHtml();
   const keepY = navBackY != null ? navBackY : bare && APP._lastRoute === location.hash.split('?')[0] ? window.scrollY : 0;
   const tfOld = document.getElementById('tf-panel'), tfTop = tfOld && APP.state.tfMobile ? tfOld.scrollTop : 0; /* the filter sheet scrolls by itself */

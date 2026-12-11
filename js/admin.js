@@ -4,7 +4,7 @@
   var B = APP.backend, h = APP.h;
   if (!B) return;
 
-  var A = { data: {}, loading: {}, err: {}, q: { people: '', roles: '', community: '' }, rstatus: 'open', fstatus: 'open', conv: null, msg: { id: null, thread: null, busy: false }, imp: { text: '', rows: null, error: '', result: null, busy: false, known: null }, cls: { text: '', rows: null, error: '', result: null, busy: false }, sl: { page: 'home', camp: '', other: '', busy: false }, feed: { busy: {}, reading: {}, note: {}, unticked: {}, open: {}, listsSaved: false, secretBusy: false } };
+  var A = { data: {}, loading: {}, err: {}, q: { people: '', roles: '', community: '' }, rstatus: 'open', fstatus: 'open', conv: null, msg: { id: null, thread: null, busy: false }, imp: { text: '', rows: null, error: '', result: null, busy: false, known: null }, cls: { text: '', rows: null, error: '', result: null, busy: false }, grp: {}, sl: { page: 'home', camp: '', other: '', busy: false }, feed: { busy: {}, reading: {}, note: {}, unticked: {}, open: {}, listsSaved: false, secretBusy: false } };
   var RM = APP.reportMeta, REASONS = RM.REASONS, REASON_LABEL = RM.REASON_LABEL, KIND_LABEL = RM.KIND_LABEL, REMOVABLE = RM.REMOVABLE; /* shared with js/report.js */
   function when(ts) { var d = new Date(typeof ts === 'number' ? ts : ts); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function whenT(ts) { return APP.timeAgo ? APP.timeAgo(typeof ts === 'number' ? ts : new Date(ts).getTime()) : when(ts); }
@@ -81,9 +81,10 @@
       '<div class="adm-backdrop" data-action="adm-menu-close"></div>' +
       '<div class="adm-body"><nav class="adm-tabs" aria-label="Admin sections">' + GROUPS.map(function (g) {
         var gb = groupBadge(g);
-        return '<div class="adm-group"><div class="adm-group-t">' + h(g[0]) + (gb ? ' <em>' + gb + '</em>' : '') + '</div>' + g[1].map(function (t) {
+        var hasCur = g[1].some(function (t) { return t[0] === tab; }), isOpen = hasCur || A.grp[g[0]] === true;
+        return '<div class="adm-group' + (isOpen ? '' : ' shut') + (hasCur ? ' cur' : '') + '"><button type="button" class="adm-group-t" data-action="adm-grp" data-g="' + h(g[0]) + '" aria-expanded="' + isOpen + '"><span>' + h(g[0]) + '</span>' + (gb ? '<em>' + gb + '</em>' : '') + '<i class="adm-chev" aria-hidden="true"></i></button><div class="adm-group-b">' + g[1].map(function (t) {
           return '<a class="adm-tab' + (t[0] === tab ? ' on' : '') + '" href="#/admin/' + t[0] + '" title="' + h(t[2]) + '">' + h(t[1]) + badge(t[0]) + '</a>';
-        }).join('') + '</div>';
+        }).join('') + '</div></div>';
       }).join('') + '</nav><main class="adm-main">' + inner + '</main></div>' + bar + '</div>';
   }
   function need(key, fn, args) {
@@ -92,8 +93,11 @@
     load(key, fn, args);
     return '<div class="empty">Loading…</div>';
   }
-  function searchBar(tab, ph) {
-    return '<form class="adm-search" data-form="adm-search" data-tab="' + tab + '"><input class="input" name="q" value="' + h(A.q[tab] || '') + '" placeholder="' + h(ph) + '" autocomplete="off"><button class="btn btn-outline btn-sm" type="submit">Search</button></form>';
+  function searchBar(tab, ph, multi) {
+    return '<form class="adm-search' + (multi ? ' adm-search-multi' : '') + '" data-form="adm-search" data-tab="' + tab + '">' +
+      (multi ? '<textarea class="input" name="q" rows="2" placeholder="' + h(ph) + '" autocomplete="off">' + h(A.q[tab] || '') + '</textarea>'
+             : '<input class="input" name="q" value="' + h(A.q[tab] || '') + '" placeholder="' + h(ph) + '" autocomplete="off">') +
+      '<button class="btn btn-outline btn-sm" type="submit">Search</button></form>';
   }
 
   function vOverview() {
@@ -174,11 +178,25 @@
       }).join('') : '<div class="empty">No one found.</div>');
   }
 
+  function roleCodes(q) { return String(q || '').split(/[\s,;]+/).filter(function (t) { return t.length >= 5 && /\d/.test(t); }); }
   function vRoles() {
     var key = 'roles:' + (A.q.roles || '');
     var w = need(key, 'admin_jobs', { p_q: A.q.roles || '', p_limit: 100 }); if (w) return w;
     var list = A.data[key];
-    return '<h1>Jobs</h1>' + searchBar('roles', 'Search title, company, email…') + (list.length ? list.map(function (j) {
+    var codes = roleCodes(A.q.roles), codeBar = '';
+    if (codes.length) {
+      var found = 0, missing = [], shut = [], opened = 0;
+      codes.forEach(function (c) {
+        var m = list.filter(function (j) { return String(j.applyUrl || '').toLowerCase().indexOf(c.toLowerCase()) >= 0; });
+        if (m.length) found++; else missing.push(c);
+      });
+      list.forEach(function (j) { if (j.status === 'closed') shut.push(j.id); else opened++; });
+      codeBar = '<div class="adm-card adm-codes"><strong>' + found + ' of ' + codes.length + ' code' + (codes.length === 1 ? '' : 's') + ' found</strong>' +
+        (missing.length ? '<p class="small muted">Not found: ' + h(missing.join(', ')) + '</p>' : '') +
+        (opened ? '<p class="small muted">' + opened + ' of the jobs below ' + (opened === 1 ? 'is' : 'are') + ' already open.</p>' : '') +
+        (shut.length ? '<button class="btn btn-primary btn-sm" data-action="adm-reopen-all" data-ids="' + h(shut.join(' ')) + '">Reopen ' + shut.length + ' closed job' + (shut.length === 1 ? '' : 's') + ' (60 new days)</button>' : '') + '</div>';
+    }
+    return '<h1>Jobs</h1>' + searchBar('roles', 'Title, company, e-mail, or job codes (paste many, e.g. R00363424 R00363427)…', true) + codeBar + (list.length ? list.map(function (j) {
       return '<article class="adm-card"><div class="adm-row"><strong>' + h(j.title) + '</strong> <span class="pill muted-pill">' + h(j.status) + '</span>' + (j.sample ? ' <span class="pill muted-pill">Sample</span>' : '') + (j.external ? ' <span class="pill ext-badge">External · ' + h(j.extEmployer || '') + '</span>' : '') + (j.confidential ? ' <span class="pill muted-pill">Confidential</span>' : '') + '</div>' +
         '<p class="muted small">' + h(j.company || '') + ' · ' + h(j.email || '') + ' · posted ' + whenT(j.postedTs) + ' · ' + j.applicants + ' applicants</p>' +
         '<div class="adm-actions"><a class="btn btn-outline btn-sm" href="#/job/' + h(j.id) + '">Open</a><span class="adm-more"><button type="button" class="btn btn-ghost btn-sm adm-more-btn" data-action="adm-tog" aria-label="More actions">⋯ More</button><span class="adm-more-body">' +
@@ -1269,7 +1287,17 @@
           } });
         break;
       case 'adm-cert': act('admin_set_cert_revoked', { p_entity: d.e, p_on: d.on === '1' }, d.on === '1' ? 'Badge removed' : 'Badge restored ✓', allKeys()); break;
-      case 'adm-job-status': act('admin_set_job_status', { p_id: d.id, p_status: d.s, p_reason: '' }, d.s === 'open' ? 'Job reopened' : 'Job closed', allKeys()); break;
+      case 'adm-job-status':
+        if (d.s === 'open') { reopenJobs([d.id], 'Job reopened ✓ (60 new days)'); break; }
+        act('admin_set_job_status', { p_id: d.id, p_status: d.s, p_reason: '' }, 'Job closed', allKeys()); break;
+      case 'adm-reopen-all': {
+        var ids = String(d.ids || '').split(/\s+/).filter(Boolean);
+        if (!ids.length) break;
+        APP.openDialog({ title: 'Reopen ' + ids.length + ' closed job' + (ids.length === 1 ? '' : 's') + '?', sub: 'They open again on the site, and imported jobs get 60 new days from today.', confirmLabel: 'Reopen ' + ids.length,
+          body: '<p class="muted">Nothing else changes. You can close any of them again.</p>',
+          onConfirm: function () { reopenJobs(ids, ids.length + ' job' + (ids.length === 1 ? '' : 's') + ' reopened ✓ (60 new days)'); } });
+        break;
+      }
       case 'adm-job-delete':
         reasonDialog({ title: 'Delete this job?', sub: 'The company is told. Applications to it are deleted too.', confirmLabel: 'Delete job', danger: true, label: 'Message to the company',
           run: function (note) { act('admin_delete_job', { p_id: d.id, p_reason: note }, 'Job deleted', allKeys()); } });
@@ -1427,6 +1455,7 @@
       }
       case 'adm-message': APP.adminMessage(d.id, d.name); break;
       case 'adm-menu': A.menuOpen = true; APP.render(); break;
+      case 'adm-grp': A.grp[d.g] = A.grp[d.g] !== true; A.menuOpen = !!document.querySelector('.adm-menu-open'); APP.render(); break;
       case 'adm-menu-close': A.menuOpen = false; APP.render(); break;
       case 'adm-tog': { var tg = el.closest('.adm-togg, .adm-more'); if (tg) tg.classList.toggle('on'); break; }
       case 'adm-msg-open':
@@ -1540,6 +1569,16 @@
         }); break;
     }
   };
+  /* reopen one or many closed jobs and give them 60 new days; before release 67 is run, one job is still reopened the old way */
+  function reopenJobs(ids, okMsg) {
+    B.rpc('admin_reopen_jobs', { p_ids: ids }).then(function () {
+      allKeys().forEach(reload); reload('overview'); reload('log'); APP.toast(okMsg); APP.render();
+    }, function (e) {
+      var msg = String((e && e.message) || '');
+      if (ids.length === 1 && /admin_reopen_jobs|function|schema cache/i.test(msg)) { act('admin_set_job_status', { p_id: ids[0], p_status: 'open', p_reason: '' }, 'Job reopened', allKeys()); return; }
+      APP.toast('Could not reopen: ' + (/admin_reopen_jobs|schema cache/i.test(msg) ? 'release 67 has not been run yet' : msg));
+    });
+  }
   function allKeys() { return Object.keys(A.data).filter(function (k) { return k !== 'overview' && k !== 'log'; }); }
 
   document.addEventListener('change', function (e) {

@@ -41,6 +41,9 @@ t('sidebar has the five groups',await A.locator('.adm-group').count()===5&&/Over
 const groups=await A.evaluate(()=>[...document.querySelectorAll('.adm-group-t')].map(x=>x.textContent.trim()).join('|'));
 t('groups are named clearly',/Overview\|People & jobs\|Content\|Communicate\|Settings/.test(groups),groups);
 t('settings are split: Site settings and Activity log',await A.locator('a.adm-tab:has-text("Site settings")').count()===1&&await A.locator('a.adm-tab:has-text("Activity log")').count()===1);
+t('only the current section is open; the others are folded',await A.locator('.adm-group:not(.shut)').count()===1&&await A.locator('.adm-group.cur').count()===1);
+await A.click('.adm-group-t[data-g="Settings"]'); await A.waitForTimeout(200);
+t('tapping a section name opens it',await A.locator('a.adm-tab:has-text("Activity log")').isVisible());
 await A.click('a.adm-tab:has-text("Activity log")'); await A.waitForFunction(()=>/Activity log/.test((document.querySelector('.adm-main h1')||{}).textContent||''),null,{timeout:15000});
 t('activity log page',/Activity log/.test(await A.textContent('.adm-main h1')));
 await A.click('a.adm-tab:has-text("Site settings")'); await A.waitForFunction(()=>/Sample content/.test((document.querySelector('.adm-main')||{}).textContent||''),null,{timeout:15000});
@@ -53,6 +56,8 @@ const M=await page('adm',390,800); await go(M,'#/admin/catalog'); await M.waitFo
 t('phone: sidebar is behind a menu button',await M.locator('.adm-menu-btn').isVisible()&&!(await M.locator('.adm-tabs').isVisible()));
 await M.click('.adm-menu-btn'); await M.waitForTimeout(200);
 t('phone: menu opens, no sideways scroll',await M.locator('.adm-tabs').isVisible()&&await M.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+await M.click('.adm-group-t[data-g="Communicate"]'); await M.waitForTimeout(200);
+t('phone: menu stays open after opening a section',await M.locator('.adm-tabs').isVisible()&&await M.locator('a.adm-tab:has-text("Announcements")').isVisible());
 await M.click('a.adm-tab:has-text("Announcements")'); await M.waitForFunction(()=>/Announcements/.test((document.querySelector('.adm-main h1')||{}).textContent||''),null,{timeout:15000});
 t('phone: choosing a page closes the menu',/Announcements/.test(await M.textContent('.adm-main h1'))&&!(await M.locator('.adm-tabs').isVisible()));
 await go(M,'#/admin/people'); await M.waitForSelector('.adm-card');

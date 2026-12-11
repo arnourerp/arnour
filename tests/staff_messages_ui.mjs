@@ -87,6 +87,8 @@ t('the company reply is stored',(await sql(`select count(*)::int n from messages
 /* 4. the admin reads the replies */
 A=await page('adm');
 await go(A,'#/admin'); await A.waitForSelector('.adm-main h1');
+t('the folded Communicate section shows the waiting number on its name',await A.evaluate(()=>/2/.test(document.querySelector('.adm-group-t[data-g="Communicate"]').textContent)));
+await A.click('.adm-group-t[data-g="Communicate"]'); await A.waitForTimeout(200);
 t('the sidebar has Messages with the number of conversations waiting',await A.evaluate(()=>{ const a=[...document.querySelectorAll('a.adm-tab')].find(x=>/^Messages/.test(x.textContent.trim())); return !!a&&/2/.test(a.textContent); }),await A.evaluate(()=>[...document.querySelectorAll('a.adm-tab')].map(x=>x.textContent.trim()).join('|')));
 t('there are still five groups in the sidebar',await A.locator('.adm-group').count()===5);
 await A.click('a.adm-tab:has-text("Messages")'); await A.waitForFunction(()=>document.querySelectorAll('.adm-msg-row').length>0,null,{timeout:10000});

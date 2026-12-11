@@ -32,6 +32,7 @@ const pid=(await be.db.query(`select id from consultants where owner=$1`,[U.pro]
 const A=await page('adm'); await go(A,'#/jobs');
 t('Talent link with the search icon in the top bar, before Jobs',await A.evaluate(()=>{ const l=[...document.querySelectorAll('.nav-actions .nav-link')].map(a=>a.textContent.trim()); return l[0]==='Talent'&&l.includes('Jobs')&&!!document.querySelector('.nav-actions a[href="#/talent"] svg'); }),await A.evaluate(()=>document.querySelector('.nav-actions').innerText));
 await A.click('.nav-actions a[href="#/talent"]'); await A.waitForSelector('.talent-card',{timeout:10000}).catch(()=>{});
+t('Talent page keeps the top bar',await A.evaluate(()=>!!document.querySelector('header.nav .nav-actions a[href="#/jobs"]')));
 await A.waitForTimeout(500);
 const tx=await A.evaluate(()=>document.getElementById('main').innerText);
 t('the Talent page lists the private professional as a card',await A.locator('.talent-card').count()>=1,tx.slice(0,300));
