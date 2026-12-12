@@ -1,4 +1,4 @@
-/* SEO listing pages (/sap-jobs/<country>, /<area>, /<country>/<area>): rules, 5-job minimum, links, JSON-LD, sitemap rows, privacy (no browser needed) */
+/* SEO listing pages (/sap-jobs/<country>, /<area>, /<country>/<area>, /<country>/<city>): rules, 5-job minimum, links, JSON-LD, sitemap rows, privacy (no browser needed) */
 import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
 const ROOT = process.env.ARNOUR_ROOT || path.resolve(process.cwd(), '..');
 let fails = 0; const t = (n, ok, x) => { if (!ok) { fails++; console.log('FAIL', n, x !== undefined ? JSON.stringify(x).slice(0, 400) : ''); } else console.log('ok  ', n); };
@@ -39,7 +39,11 @@ t('available: lastmod is a date', av.every((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.l
 
 /* ---- page ---- */
 const spec = sp.parsePath('/sap-jobs/egypt/fico'), list = sp.selectJobs(jobs, cos, spec), page = sp.buildListing(spec, list, cos, av);
-t('page: h1/title/description carry the real count', page.h1 === 'SAP FICO jobs in Egypt' && page.title.includes(list.length + ' open jobs') && page.desc.includes(String(list.length)) && page.desc.length <= 200, [page.title, page.desc]);
+t('page: h1 and title name the place, with no number that can go stale in Google', page.h1 === 'SAP FICO jobs in Egypt' && page.title === 'SAP FICO Jobs in Egypt | Arnour, the SAP-only job site' && !/\d{2,} open/.test(page.title + page.h1) && !page.main.match(/<h2>\d/), [page.title]);
+t('page: description says SAP-only, no exact small count, at most 200 characters', page.desc.startsWith('The SAP-only job site for the Middle East.') && page.desc.includes('Open SAP FICO jobs in Egypt') && page.desc.length <= 200, page.desc);
+t('page: description rounds the count down to tens', sp.buildListing(sp.parsePath('/sap-jobs/egypt'), many(102, {}), cos, av).desc.includes('100+ open SAP jobs in Egypt'));
+t('page: the exact live count is on the page', page.main.includes('<b>' + list.length + '</b><span>open jobs</span>') && page.main.includes(list.length + ' open SAP FICO jobs in Egypt.'));
+t('page: new-in-7-days counts only recent postings', sp.buildListing(spec, list.concat(J({ postedTs: NOW - 20 * 86400000 })), cos, av, NOW).main.includes('<b>' + list.length + '</b><span>new in the last 7 days</span>'));
 t('page: every job is a plain link to /job/<id>', list.every((j) => page.main.includes('href="/job/' + j.id + '"')));
 t('page: related links only to pages that exist', (() => { const hrefs = [...page.main.matchAll(/href="(\/sap-jobs\/[^"]*)"/g)].map((m) => m[1]); return hrefs.every((h) => h === '/sap-jobs/' || paths.includes(h)); })());
 t('page: no private data (no ids of hidden jobs, no emails)', !/Secret|Sample FICO|@/.test(page.main));
@@ -51,6 +55,36 @@ t('html: template text replaced', !html.includes('Browse the live job board'));
 const big = sp.buildListing(sp.parsePath('/sap-jobs/egypt'), many(200, {}), cos, av);
 t('page: long lists are capped, with a link to the app', (big.main.match(/href="\/job\//g) || []).length === sp.MAX_LIST && big.main.includes('See all 200 jobs'));
 t('browse block lists existing pages only', (() => { const b = sp.browseHtml(av); return b.includes('/sap-jobs/fico') && b.includes('/sap-jobs/uae/abap') && !b.includes('saudi'); })());
+
+/* ---- city pages ---- */
+const cityJobs = jobs.concat(many(3, { city: 'Giza' }), many(2, { city: 'Alexandria' }), [J({ country: 'eg', city: '' })]);
+const avc = sp.availablePages(cityJobs, cos), cpaths = avc.map((p) => p.path);
+t('city: paths parse, only for the right country', sp.parsePath('/sap-jobs/uae/dubai').city.name === 'Dubai' && sp.parsePath('/sap-jobs/uae/abu-dhabi/').city.slug === 'abu-dhabi' && sp.parsePath('/sap-jobs/saudi-arabia/riyadh').city.name === 'Riyadh' && sp.parsePath('/sap-jobs/egypt/cairo').city.name === 'Cairo' && !sp.parsePath('/sap-jobs/egypt/dubai') && !sp.parsePath('/sap-jobs/dubai'));
+t('city: pages only with enough jobs', cpaths.includes('/sap-jobs/uae/dubai') && cpaths.includes('/sap-jobs/egypt/cairo') && !cpaths.includes('/sap-jobs/saudi-arabia/riyadh') && !cpaths.includes('/sap-jobs/uae/abu-dhabi'), cpaths);
+const cairo = sp.selectJobs(cityJobs, cos, sp.parsePath('/sap-jobs/egypt/cairo'));
+t('city: Cairo takes Giza, not Alexandria or a job with no city', cairo.some((j) => j.city === 'Giza') && !cairo.some((j) => j.city === 'Alexandria' || !j.city));
+const cp = sp.buildListing(sp.parsePath('/sap-jobs/egypt/cairo'), cairo, cos, avc);
+t('city: page says so, has its own canonical and breadcrumb', cp.h1 === 'SAP jobs in Cairo' && cp.canonical === 'https://arnour.com/sap-jobs/egypt/cairo' && cp.main.includes('Includes jobs in Giza.') && cp.ld[1].itemListElement.map((x) => x.name).join('>') === 'Arnour>SAP jobs>Egypt>Cairo');
+const eg = sp.buildListing(sp.parsePath('/sap-jobs/egypt'), sp.selectJobs(cityJobs, cos, sp.parsePath('/sap-jobs/egypt')), cos, avc);
+t('city: the country page links to it and counts the rest', eg.main.includes('href="/sap-jobs/egypt/cairo"') && eg.main.includes('Alexandria') && eg.main.includes('City not stated') && !eg.main.includes('>Giza<'));
+t('city: sitemap, browse block and job pages include it', lib.sitemapXml('<urlset></urlset>', cityJobs, cos, [], avc).includes('<loc>https://arnour.com/sap-jobs/egypt/cairo</loc>') && sp.browseHtml(avc).includes('href="/sap-jobs/egypt/cairo"') && sp.jobPageLinks(J({ city: 'Giza' }), avc).some((l) => l.path === '/sap-jobs/egypt/cairo'));
+t('city: country and area links never point at a city page by mistake', sp.jobPageLinks(J({ city: 'Alexandria' }), avc).every((l) => l.path !== '/sap-jobs/egypt/cairo'));
+
+/* ---- cards, short names, the match card ---- */
+globalThis.window = globalThis;
+await imp('js/catalog.js');
+const names = await imp('netlify/edge-lib/modnames.mjs');
+const coreSrc = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8'), at = coreSrc.indexOf('APP.moduleShort = function');
+const APP = {}; new Function('APP', coreSrc.slice(at, coreSrc.indexOf('\n};', at) + 3))(APP);
+const wrong = [];
+for (const p of globalThis.CATALOG.products) { if (names.PRODUCTS[p.id] !== p.short) wrong.push(p.id); for (const m of p.modules) if (!names.MODULES[m.id]) wrong.push(m.id); }
+for (const [id, short] of Object.entries(names.MODULES)) { const m = globalThis.CATALOG.products.flatMap((p) => p.modules).find((x) => x.id === id); if (!m || APP.moduleShort(m.name) !== short) wrong.push(id); }
+t('names: modnames.mjs matches the catalog', !wrong.length, wrong);
+t('card: module chips from the must-haves only', sp.jobTags(J({ requires: [{ productId: 's4onprem', moduleId: 'fi' }, { productId: 's4onprem', moduleId: 'co', nice: true }, { productId: 'btp', moduleId: '*' }] })).join(',') === 'FI,BTP');
+t('names: no module chip is cut off', Object.keys(names.MODULES).every((id) => !sp.jobTags({ requires: [{ moduleId: id }] })[0].includes('…')) && Object.keys(sp.TAG_OVERRIDES).every((id) => names.MODULES[id]));
+t('card: employer, city, date on each job', page.main.includes('<p>DXC Technology · Cairo</p>') && /<p>\d{1,2} [A-Z][a-z]{2} · Senior · Full-time<\/p>/.test(page.main));
+t('card: a job with no city shows the country', sp.buildListing(spec, [J({ city: '' })], cos, av).main.includes('<p>DXC Technology · Egypt</p>'));
+t('match card script is on the SAP jobs pages', /src="\/js\/jobs-match\.js\?v=[a-f0-9]{10}"/.test(tpl) && html.includes('/js/jobs-match.js?v='));
 
 /* ---- job page links ---- */
 const links = sp.jobPageLinks(jobs[0], av);

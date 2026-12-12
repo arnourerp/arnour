@@ -1,4 +1,4 @@
-// Listing pages: /sap-jobs/<country>, /sap-jobs/<area>, /sap-jobs/<country>/<area>  (the static /sap-jobs/ page stays as it is).
+// Listing pages: /sap-jobs/<country>, /<area>, /<country>/<area>, /<country>/<city>  (the static /sap-jobs/ page stays as it is).
 // Built live from the open, public jobs; a page exists only with 5 or more jobs, otherwise 404 (see edge-lib/seopages.mjs).
 import { loadFeeds } from '../edge-lib/seo.mjs';
 import { browseHtml, parsePath, selectJobs, availablePages, buildListing, landingPage, MIN_JOBS } from '../edge-lib/seopages.mjs';

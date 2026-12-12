@@ -126,3 +126,84 @@ h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
 .lp-jobs li span{font-size:13px;color:#5B6B7F}
 .lp-chips li small{color:#5B6B7F;font-size:11.5px}
 .lp-chips li a{color:#16336B;text-decoration:none}
+
+/* ===== Listing pages, dashboard look (2026-12-12) ===== */
+.jl .lp-crumbs{margin:0;padding:0 4px 10px}
+.jl .lp-hero{padding:36px 32px 34px}
+.jl-kicker{margin:0 0 8px;font-size:14px;font-weight:600;color:#EDBE55}
+.jl .lp-hero h1{margin-bottom:10px}
+.jl .lp-hero .lp-lead{margin-bottom:22px;font-size:17px}
+.jl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;list-style:none;margin:0 0 22px;padding:0;text-align:left}
+.jl-stats li{margin:0;padding:16px 18px;background:#16284D;border:1px solid #34476E;border-radius:18px}
+.jl-stats b{display:block;font:700 34px/1.2 'Plus Jakarta Sans',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.jl-stats span{font-size:14px;color:#CBD5E1}
+.jl h2::before{display:none}
+.jl h2{display:block}
+.jl h2::after{content:"";display:block;width:28px;height:2px;margin-top:8px;background:#D4B36A}
+.jl-chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.jl-chips li{margin:0}
+.jl-chips a{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:8px;background:#EAF0FB;border:1px solid #C9D6F2;color:#1F4597;font-weight:600;font-size:15px;text-decoration:none}
+.jl-chips a:hover{background:#DFE8FA}
+.jl-chips small{padding:0 9px;border-radius:999px;background:#fff;color:#0F1E3D;font-size:13px;font-variant-numeric:tabular-nums}
+.jl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.lp-main .jl-two>section{display:flex;flex-direction:column;min-width:0;padding:26px 28px;background:#fff;border:1px solid #E2E8F0;border-radius:20px}
+.jl-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.jl-bars li{margin:0}
+.jl-bars p{display:flex;justify-content:space-between;gap:12px;margin:0 0 5px;font-size:14px}
+.jl-bars p a{font-weight:600}
+.jl-bars i{display:block;height:8px;border-radius:999px;background:#F1F4F9}
+.jl-bars i i{background:#16336B}
+.jl-dash{margin-top:auto;padding:16px;background:#F3F6FD;border:1px solid #C9D6F2;border-radius:12px;text-align:center}
+.jl-bars+.jl-dash{margin-top:auto}
+.jl-two .jl-bars{margin-bottom:18px}
+.jl-dash p{margin:0 0 12px;font-size:14px;color:#334155}
+.jl-dash .lp-btn{display:block;background:#16336B}
+.lp-main>section.jl-latest{background:transparent;border:0;box-shadow:none;padding:12px 0 0}
+.jl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;list-style:none;margin:0;padding:0}
+.jl-cards li{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;margin:0;padding:18px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow-wrap:anywhere}
+.jl-cards li:hover{box-shadow:0 4px 6px -1px rgba(15,30,61,.07),0 2px 4px -2px rgba(15,30,61,.05)}
+.jl-cards h3{margin:0 0 4px;font-size:16px;line-height:1.4}
+.jl-cards h3 a{color:#16336B;text-decoration:none}
+.jl-cards h3 a:hover{text-decoration:underline}
+.jl-cards p{margin:0;font-size:13px;color:#526175}
+.jl-cards .jl-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.jl-tags span{padding:2px 11px;border-radius:14px;background:#EAF0FB;color:#1F4597;font-weight:600}
+.jl-tags em{font-style:normal}
+.jl-more{text-align:center;margin-top:14px}
+.lp-main>section.jl-fit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:#F3F6FD;border-color:#C9D6F2}
+.jl-fit>div{flex:1 1 320px}
+.jl-fit p{margin:0;color:#334155}
+.jl-fit .lp-btn{background:#16336B}
+@media (max-width:640px){
+  .jl .lp-hero{padding:28px 16px 26px}
+  .jl-stats{grid-template-columns:1fr 1fr;gap:10px}
+  .jl-stats li{padding:12px 14px;border-radius:14px}
+  .jl-stats b{font-size:28px}
+  .lp-main .jl-two>section{padding:22px 18px;border-radius:16px}
+  .jl-fit .lp-btn{flex:1 1 100%;text-align:center}
+}
+
+/* ===== Match card that slides in on the SAP jobs pages (2026-12-12, js/jobs-match.js): a corner card, never a cover over the page ===== */
+.mp{position:fixed;right:16px;bottom:16px;z-index:60;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 32px);overflow:auto;padding:20px 18px 16px;background:#fff;border:1px solid #C9D6F2;border-top:4px solid #D4B36A;border-radius:16px;box-shadow:0 24px 60px rgba(15,30,61,.28);animation:mpu .25s ease-out}
+.mp h2{display:block;margin:0 40px 6px 0;font-size:19px;line-height:1.3}
+.mp h2::before{display:none}
+.mp>p{margin:0 0 12px;font-size:14px;color:#526175}
+.mp-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:1px solid #CBD3E1;border-radius:8px;background:#fff;color:#16336B;font-size:20px;line-height:1;cursor:pointer}
+.mp .sap-example{margin:14px 0 12px;padding:16px 12px 12px;box-shadow:none}
+.mp .sap-ring{width:62px;height:62px}
+.mp .sap-ex-chips{margin:10px 0 8px}
+.mp .lp-btn{display:block;text-align:center;background:#16336B}
+.mp p.mp-alt{margin:10px 0 0;text-align:center;font-size:13.5px}
+@keyframes mpu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (max-width:640px),(max-height:620px){
+  .mp{left:8px;right:8px;bottom:8px;width:auto;max-width:none;padding:14px 14px 12px}
+  .mp h2{font-size:17px}
+  .mp>p:not(.mp-alt),.mp .sap-ex-tag,.mp .sap-ex-list{display:none}
+  .mp-x{top:8px;right:8px;width:32px;height:32px}
+  .mp .sap-example{margin:12px 0 10px;padding:8px 10px}
+  .mp .sap-ring{width:54px;height:54px}
+  .mp .sap-ring span{font-size:15px}
+  .mp .sap-ring small{font-size:9.5px}
+  .mp p.mp-alt{margin-top:8px}
+}
+@media (prefers-reduced-motion:reduce){.mp{animation:none}}
