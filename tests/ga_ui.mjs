@@ -49,14 +49,13 @@ const go=async(p,h)=>{ await p.evaluate(x=>{location.hash=x;},h); await p.waitFo
   t('no automatic page view from the Ads config either',(await dl(p)).every(a=>a[0]!=='config'||!/^AW-/.test(a[1])||a[2]&&a[2].send_page_view===false));
   t('no Ads config without an Ads ID',!d.some(a=>a[0]==='config'&&/^AW-/.test(a[1])));
   const st=await sets(p), idxSet=d.findIndex(a=>a[0]==='set'), idxCfg=d.findIndex(a=>a[0]==='config');
-  t('the page type is set BEFORE the config calls, so nothing Google reads at start-up carries the real title or address',idxSet>=0&&idxSet<idxCfg&&st[0].page_path==='/app/landing'&&st[0].page_title==='landing',d.slice(0,6));
+  t('the page type is set BEFORE the config calls, so Google\'s own automatic first page view carries it, not the real title or address',idxSet>=0&&idxSet<idxCfg&&st[0].page_path==='/app/landing'&&st[0].page_title==='landing',d.slice(0,6));
   t('that first view has only allowlisted campaign parameters',/utm_source=facebook&utm_medium=group&gclid=ZZ99/.test(st[0].page_location)&&!/email|a%40b|chk/.test(JSON.stringify(st)),st);
-  t('the first screen is sent once, by us, as a page type (Analytics\' own automatic view is switched off in the stream)',(await pv(p)).length===1&&(await pv(p))[0].page_path==='/app/landing'&&(await pv(p))[0].page_title==='landing',await pv(p));
+  t('no second manual page_view for the first screen',(await pv(p)).length===0,await pv(p));
   await go(p,'#/jobs'); await go(p,'#/job/abc-123-secret'); await go(p,'#/talent/some-person-id'); await go(p,'#/community/q/xyz-999');
   const v2=await pv(p);
-  t('screens are page types: landing, jobs, job-detail, talent-public, community-q',v2.map(x=>x.page_path).join()==='/app/landing,/app/jobs,/app/job-detail,/app/talent-public,/app/community-q',v2.map(x=>x.page_path));
+  t('later screens are page types: jobs, job-detail, talent-public, community-q',v2.map(x=>x.page_path).join()==='/app/jobs,/app/job-detail,/app/talent-public,/app/community-q',v2.map(x=>x.page_path));
   t('no id, name or email ever reaches Google',!/abc-123|secret|some-person|xyz-999|a%40b/.test(JSON.stringify(await dl(p))));
-  v2.shift();
   t('in-app referrer is the previous page type, without query',v2[0].page_referrer&&!/\?/.test(v2[0].page_referrer),v2[0]);
   await p.evaluate(()=>{ APP.gaEvent('share','','whatsapp'); APP.gaEvent('apply_click'); APP.gaEvent('profile_complete','c'); ArnourConsent.event('login','c'); ArnourConsent.event('share','x@y.com','a b'); });
   const ev=(await dl(p)).filter(a=>a[0]==='event'&&a[1]!=='page_view').map(a=>[a[1],JSON.stringify(a[2])]);
@@ -73,7 +72,7 @@ const go=async(p,h)=>{ await p.evaluate(x=>{location.hash=x;},h); await p.waitFo
   await go(p,'#/jobs'); t('Europe: moving around before a choice sends nothing',p.__g.length===0&&await p.evaluate(()=>typeof window.gtag==='undefined'));
   await p.click('#consent-bar [data-consent="yes"]'); await p.waitForTimeout(600);
   const st=await sets(p);
-  t('Europe: after Accept the tag loads and the current screen is the page type Google sees',p.__g.length===1&&st.length>=1&&st[0].page_path==='/app/jobs'&&(await pv(p)).length===1&&(await pv(p))[0].page_path==='/app/jobs',{g:p.__g,st});
+  t('Europe: after Accept the tag loads and the current screen is the page type Google sees',p.__g.length===1&&st.length>=1&&st[0].page_path==='/app/jobs'&&(await pv(p)).length===0,{g:p.__g,st});
   await p.context().close(); }
 { const p=await open(GA_ONLY,'Europe/Berlin',''); await p.click('#consent-bar [data-consent="no"]'); await p.waitForTimeout(300); await go(p,'#/jobs');
   t('Europe: Decline keeps Google out for good',p.__g.length===0&&await p.evaluate(()=>typeof window.gtag==='undefined')); await p.context().close(); }
@@ -85,15 +84,15 @@ const go=async(p,h)=>{ await p.evaluate(x=>{location.hash=x;},h); await p.waitFo
 
 /* ---- the static landing pages ---- */
 { const p=await open(GA_ONLY,'Asia/Dubai','sap-jobs/?utm_source=linkedin&utm_medium=group&utm_campaign=x1&token=secret',false);
-  const v=await pv(p);
+  const v=await sets(p);
   t('landing page: its own page type with the campaign, nothing else, and no bar',v.length===1&&v[0].page_path==='/sap-jobs/'&&/utm_source=linkedin&utm_medium=group&utm_campaign=x1/.test(v[0].page_location)&&!/secret/.test(JSON.stringify(v))&&await p.locator('#consent-bar').count()===0,v);
   await p.context().close(); }
 { const p=await open(GA_ONLY,'Asia/Dubai','sap-jobs-dashboard/?utm_source=linkedin&utm_medium=post&utm_campaign=dash1&token=secret',false);
-  const v=await pv(p);
+  const v=await sets(p);
   t('SAP jobs dashboard page: its own page type with the campaign, nothing else, and no bar',v.length===1&&v[0].page_path==='/sap-jobs-dashboard/'&&/utm_source=linkedin&utm_medium=post&utm_campaign=dash1/.test(v[0].page_location)&&!/secret/.test(JSON.stringify(v))&&await p.locator('#consent-bar').count()===0,v);
   await p.context().close(); }
 { const p=await open(GA_ONLY,'Asia/Dubai','sap-jobs/egypt/fico?utm_source=x&token=secret',false);
-  const v=await pv(p);
+  const v=await sets(p);
   t('listing page (/sap-jobs/<country>/<area>): page type sap-jobs-list, no country or area, no stray query',v.length===1&&v[0].page_path==='/sap-jobs-list/'&&v[0].page_title==='sap-jobs-list'&&!/egypt|fico|secret/.test(JSON.stringify(v)),v);
   await p.waitForTimeout(700);
   t('the tab title shows the page type only while the tag starts, then the real title is back',await p.evaluate(()=>document.title!=='sap-jobs-list'&&document.title.length>10),await p.evaluate(()=>document.title));
