@@ -556,6 +556,14 @@
   }
 
 
+  /* bots that say who they are (counted by netlify/edge-functions/bots.js; groups in netlify/edge-lib/bots.mjs) */
+  var BOT_INFO = { 'chatgpt-search': ['ChatGPT search', 'Lets Arnour jobs appear in ChatGPT answers'], 'chatgpt-user': ['ChatGPT, asked by a person', 'Someone asked ChatGPT to open a page'],
+    'openai-training': ['OpenAI training (GPTBot)', 'Collects text to train AI'], 'openai-ads': ['ChatGPT ads check', 'Checks pages used in ChatGPT ads'], claude: ['Claude (Anthropic)', 'AI search, training or a person asking'],
+    perplexity: ['Perplexity', 'AI search'], 'google-ads': ['Google Ads check', 'Checks your ad landing pages'], google: ['Google', 'Google search'], bing: ['Bing', 'Microsoft search'],
+    ahrefs: ['Ahrefs', 'Marketing research tool'], 'seo-tools': ['Other research tools', 'Marketing research'], 'link-preview': ['Link previews', 'Facebook, LinkedIn, WhatsApp… building the card for a shared link'],
+    'ai-training': ['Other AI and data collectors', 'Collects text, often for AI'], 'other-bots': ['Other bots', 'Any other program that calls itself a bot'] };
+  function botName(k) { return BOT_INFO[k] ? BOT_INFO[k][0] : k; }
+
   /* plain-English names for the anonymous counters */
   var VIEW_LABEL = { home: 'Home page', job: 'Job pages', jobs: 'Job list', c: 'Professional area (signed in)', e: 'Company area (signed in)', login: 'Sign-in page', register: 'Sign-up page', onboard: 'Profile steps, professional', 'onboard-e': 'Profile steps, company', 'check-email': '“Confirm your email” screen', community: 'Community', company: 'Company pages', talent: 'Talent page', partners: 'Partners page', partner: 'Partner pages', account: 'Account settings', search: 'Search', start: 'Start page', admin: 'Admin (your own visits)' };
   function usageLabel(n) {
@@ -567,6 +575,7 @@
     if ((m = /^wz:(next|later):(.+)$/.exec(n))) return 'Professional sign-up, ' + (m[1] === 'next' ? 'pressed Continue on' : 'pressed Save and finish later on') + ' step: ' + m[2];
     if ((m = /^fp:go:(.+)$/.exec(n))) return 'Tapped Finish your profile (' + m[1] + ')';
     if ((m = /^wa:(.+)$/.exec(n))) return 'Tapped WhatsApp (' + (m[1] === 'foot' ? 'footer' : m[1]) + ')';
+    if ((m = /^bot:(.+)$/.exec(n))) return 'Bot: ' + botName(m[1]) + ' — pages opened';
     if ((m = /^lnd:(.+)$/.exec(n))) return 'New visitors from ' + m[1];
     if ((m = /^lc:(.+)$/.exec(n))) return 'New visitors from the campaign ' + m[1];
     if ((m = /^conv:c:(.+)$/.exec(n))) return 'Professional profiles completed, from ' + m[1];
@@ -632,6 +641,23 @@
   function vShareTab() {
     return '<h1>Share links</h1><p class="muted small">Links with a tag, so Traffic shows where each visit came from. Pick the page, copy the link for the place you post it. Press Keep to save a link here for later.</p>' + vShareLinks() +
       '<p class="muted small">The results are in <a class="link" href="#/admin/traffic">Traffic</a>: “Where people came from” shows the channel, “By campaign” the campaign name.</p>';
+  }
+
+  /* Traffic: which bot came, how many pages it opened, and when */
+  function botTables(by, tot, hrs, hourLabel) {
+    var when = Object.keys(by).sort().reverse();
+    var bots = Object.keys(tot).filter(function (k) { return /^bot:/.test(k); }).sort(function (a, b) { return tot[b] - tot[a] || (a < b ? -1 : 1); });
+    var note = '<p class="muted small">A bot is a program, not a person. Bots that say who they are are counted here and left out of the visitor numbers on this page. A bot that pretends to be a normal browser cannot be recognised. Counting started on 12 December 2026.</p>';
+    if (!bots.length) return '<div class="empty" id="adm-bots">No bot visit counted in this period.</div>' + note;
+    function label(d) { return hrs ? hourLabel(d) : d.slice(5); }
+    var sum = '<div class="adm-scroll"><table class="adm-table" id="adm-bots"><thead><tr><th>Bot</th><th>Pages opened</th><th>Last seen</th></tr></thead><tbody>' + bots.map(function (k) {
+      var key = k.slice(4), last = when.filter(function (d) { return by[d][k]; })[0];
+      return '<tr><td>' + h(botName(key)) + '<div class="fb-meta">' + h(BOT_INFO[key] ? BOT_INFO[key][1] : '') + '</div></td><td><strong>' + tot[k] + '</strong></td><td>' + h(last ? label(last) : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+    var days = when.filter(function (d) { return bots.some(function (k) { return by[d][k]; }); });
+    var grid = '<div class="adm-scroll"><table class="adm-table adm-table-num" id="adm-bots-days"><thead><tr><th>' + (hrs ? 'Hour (Dubai)' : 'Day') + '</th>' + bots.map(function (k) { return '<th>' + h(botName(k.slice(4))) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      days.map(function (d) { return '<tr><td>' + h(label(d)) + '</td>' + bots.map(function (k) { return '<td>' + (by[d][k] || '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    return sum + grid + note;
   }
 
   function vTraffic() {
@@ -714,6 +740,7 @@
         : '<p class="muted small">Anonymous counters: no cookies, no names. Days are counted in UTC (Dubai is 4 hours ahead). A “page view” is one page opened, so one person can add several. Your own visits stop being counted from this release; earlier days still include them (except the Admin row, which is hidden here).</p>') +
       '<h2>From visit to profile</h2>' + funnel +
       '<h2>' + (hrs ? 'Hour by hour' : 'Day by day') + '</h2>' + dayTable +
+      '<h2>Bot visits</h2>' + botTables(by, tot, hrs, hourLabel) +
       '<h2>Where people came from</h2>' + srcTable +
       '<h2>By campaign</h2>' + cmpTable +
       '<h2>Match prompt for visitors</h2>' + mnTable +

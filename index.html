@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" /></noscript>
   <!-- the version of this deploy's scripts and styles (written by tests/stamp.mjs); every local file address carries it, so old and new files never mix -->
-  <script>window.ARNOUR_V="a923e7c7ee"</script>
-  <link rel="stylesheet" href="css/styles.css?v=a923e7c7ee" />
+  <script>window.ARNOUR_V="fb6a573dc0"</script>
+  <link rel="stylesheet" href="css/styles.css?v=fb6a573dc0" />
   <style>/* the first-paint logo screen floats above the page, so removing it moves nothing (it used to push the app down 590 px and cause a 0.7 layout shift) */
   #boot-splash{position:fixed;top:0;left:0;right:0}
   #boot-splash.boot-shell{bottom:0;overflow:hidden;background:var(--bg,#F5F7FA)}
@@ -72,7 +72,7 @@
       var b=document.getElementById('boot-splash');if(b)b.parentNode.removeChild(b);
       document.getElementById('app').innerHTML='<div class="live-splash" role="alert"><span class="brand-logo lg">A</span><h2>Arnour did not load completely</h2><p class="muted">Check your connection and try again.</p><button type="button" class="btn btn-primary" onclick="location.reload()">Reload</button></div>';
       /* keep it visible in Admin, Health */
-      try{var c=w.ARNOUR_CONFIG;if(c&&c.url)fetch(c.url+'/rest/v1/rpc/log_client_error',{method:'POST',keepalive:true,headers:{apikey:c.key,'Content-Type':'application/json'},
+      try{var c=w.ARNOUR_CONFIG;if(!w.ARNOUR_BOT&&c&&c.url)fetch(c.url+'/rest/v1/rpc/log_client_error',{method:'POST',keepalive:true,headers:{apikey:c.key,'Content-Type':'application/json'},
         body:JSON.stringify({p_message:'A site file did not load: '+missing,p_src:'boot',p_page:String(location.hash||'#/').replace(/[?].*$/,'').slice(0,60),p_ua:navigator.userAgent})}).then(null,function(){});}catch(e){}
     });
   })();</script>
@@ -85,23 +85,23 @@
     <p><a href="/sap-consultants/">Find SAP consultants</a> · <a href="/sap-jobs/">SAP jobs</a> · <a href="/about/">About Arnour</a> · <a href="/#/register/c">Create a profile</a> · <a href="/#/register/e">Hire SAP talent</a></p>
     <noscript><p>Arnour needs JavaScript to run the app. The pages above work without it.</p></noscript>
   </div></div>
-  <script src="js/config.js?v=a923e7c7ee"></script>
-  <script src="js/attribution.js?v=a923e7c7ee"></script>
-  <script src="js/consent.js?v=a923e7c7ee"></script>
-  <script src="js/vendor/supabase.js?v=a923e7c7ee"></script>
-  <script src="js/catalog.js?v=a923e7c7ee"></script>
-  <script>/* the demo data is only needed when the site runs without a live database */ if (!(window.ARNOUR_CONFIG && window.ARNOUR_CONFIG.url)) document.write('<script src="js/sample-data.js?v=a923e7c7ee"><\/script>');</script>
-  <script src="js/core.js?v=a923e7c7ee"></script>
-  <script src="js/views-public.js?v=a923e7c7ee"></script>
-  <script src="js/views-consultant.js?v=a923e7c7ee"></script>
-  <script src="js/views-employer.js?v=a923e7c7ee"></script>
-  <script src="js/community.js?v=a923e7c7ee"></script>
-  <script src="js/search.js?v=a923e7c7ee"></script>
-  <script src="js/partners.js?v=a923e7c7ee"></script>
-  <script src="js/backend.js?v=a923e7c7ee"></script>
-  <script src="js/certs.js?v=a923e7c7ee"></script>
-  <script src="js/report.js?v=a923e7c7ee"></script>
-  <script src="js/feedback.js?v=a923e7c7ee"></script>
-  <script src="js/main.js?v=a923e7c7ee"></script>
+  <script src="js/config.js?v=fb6a573dc0"></script>
+  <script src="js/attribution.js?v=fb6a573dc0"></script>
+  <script src="js/consent.js?v=fb6a573dc0"></script>
+  <script src="js/vendor/supabase.js?v=fb6a573dc0"></script>
+  <script src="js/catalog.js?v=fb6a573dc0"></script>
+  <script>/* the demo data is only needed when the site runs without a live database */ if (!(window.ARNOUR_CONFIG && window.ARNOUR_CONFIG.url)) document.write('<script src="js/sample-data.js?v=fb6a573dc0"><\/script>');</script>
+  <script src="js/core.js?v=fb6a573dc0"></script>
+  <script src="js/views-public.js?v=fb6a573dc0"></script>
+  <script src="js/views-consultant.js?v=fb6a573dc0"></script>
+  <script src="js/views-employer.js?v=fb6a573dc0"></script>
+  <script src="js/community.js?v=fb6a573dc0"></script>
+  <script src="js/search.js?v=fb6a573dc0"></script>
+  <script src="js/partners.js?v=fb6a573dc0"></script>
+  <script src="js/backend.js?v=fb6a573dc0"></script>
+  <script src="js/certs.js?v=fb6a573dc0"></script>
+  <script src="js/report.js?v=fb6a573dc0"></script>
+  <script src="js/feedback.js?v=fb6a573dc0"></script>
+  <script src="js/main.js?v=fb6a573dc0"></script>
 </body>
 </html>

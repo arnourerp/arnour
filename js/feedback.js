@@ -15,6 +15,7 @@
   var recent = [], sent = {}, sentN = 0;
   function pageNow() { return String(location.hash || '#/').replace(/[?].*$/, '').slice(0, 120).replace(/\/(?:[0-9a-f]{8}-[0-9a-f-]{20,}|[a-z]-[0-9a-z]{6,})/gi, '/…'); }
   function noteError(msg, src) {
+    if (window.ARNOUR_BOT) return; /* a bot's failed load is not a site fault (see netlify/edge-functions/bots.js) */
     msg = String(msg || '').trim(); if (!msg) return;
     if (/^script error\.?$/i.test(msg) || /ResizeObserver|chrome-extension|moz-extension|safari-extension|Non-Error promise rejection/i.test(msg + ' ' + (src || ''))) return;
     if (/Object Not Found Matching Id:\d+, MethodName:/.test(msg)) return; /* thrown by automated e-mail link scanners, not by the site */
@@ -44,13 +45,13 @@
 
   /* ---------- usage counts: page views by section, no cookies, no identity ---------- */
   var lastSeen = '';
-  function track(name) { if (APP.isAdminSession && APP.isAdminSession()) return; if (name && name !== lastSeen) { lastSeen = name; quiet('track_usage', { p_name: name }); } }
+  function track(name) { if (window.ARNOUR_BOT) return; if (APP.isAdminSession && APP.isAdminSession()) return; if (name && name !== lastSeen) { lastSeen = name; quiet('track_usage', { p_name: name }); } }
   function trackRoute() {
     var seg = String(location.hash || '#/').replace(/^#\/?/, '').split(/[/?]/)[0].toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) || 'home';
     track('v:' + seg);
     /* Google Analytics gets the page TYPE (e.g. job-detail), never the id; only if the visitor's choice allows it and not for the admin */
     try {
-      if (window.ArnourConsent && ArnourConsent.on() && !(APP.isAdminSession && APP.isAdminSession())) {
+      if (window.ArnourConsent && ArnourConsent.on() && !window.ARNOUR_BOT && !(APP.isAdminSession && APP.isAdminSession())) {
         var r = APP.parseRoute && APP.parseRoute(); ArnourConsent.page(r && r.view ? r.view : seg);
       }
     } catch (e) { /* never break the page */ }
@@ -59,7 +60,7 @@
   /* the first page view waits until the site knows who is signed in, so the admin's own visits are not counted (gives up after 8 s) */
   var waited = 0; (function firstView() { if (APP.backend && !APP.backend.ready && waited < 8000) { waited += 250; setTimeout(firstView, 250); return; } trackRoute(); })();
   /* anonymous counts per source (facebook, linkedin, …): new visitors from a tagged link, and completed profiles (see js/attribution.js) */
-  APP.trackEvent = function (name) { if (APP.isAdminSession && APP.isAdminSession()) return; if (/^[a-z0-9_:-]{1,40}$/.test(String(name))) quiet('track_usage', { p_name: String(name) }); };
+  APP.trackEvent = function (name) { if (window.ARNOUR_BOT) return; if (APP.isAdminSession && APP.isAdminSession()) return; if (/^[a-z0-9_:-]{1,40}$/.test(String(name))) quiet('track_usage', { p_name: String(name) }); };
   try {
     if (window.ArnourFT && ArnourFT.takeLandingCount()) {
       APP.trackEvent('lnd:' + ArnourFT.bucket());
