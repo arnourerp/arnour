@@ -185,4 +185,33 @@ const LINKTEXT='About the job\nWe need a senior finance consultant for S/4HANA p
     await p.waitForSelector('.cv-found',{timeout:10000});
     t('F: no page errors',p.errors.length===0,p.errors); await p.context().close(); } }
 
+/* ========== G. (2026-12-14, DXC test) the ad gives no contract type, no level, no place; confidential jobs drop the career-portal link ========== */
+{ const BARE=Object.assign({},JOB,{country:'',city:'',employmentType:'',duration:'',level:'',minExp:8,remote:false});
+  const p=await page('emp',{answer:{status:200,body:{job:BARE,text:LINKTEXT}}}); await go(p,'#/e/jobs/new'); await p.waitForSelector('.jd-import textarea',{timeout:8000});
+  const co0=await p.evaluate(()=>APP.jobNewDraft.country);
+  await p.click('[data-jd-act=mode-link]'); await p.fill('input[data-jd-link]','https://careers.acme.com/job/90'); await p.click('[data-jd-act=read-link]');
+  await p.waitForSelector('.cv-found',{timeout:10000});
+  t('G: no place in the job: the company location stays and the card says to check it',await p.evaluate((c)=>APP.jobNewDraft.country===c&&/does not say where it is/.test(document.querySelector('.jd-import').textContent),co0));
+  t('G: no contract type in the job: the type is "Choose…" (not a silent Contract, 6 months) and the card says to choose',await p.evaluate(()=>document.querySelector('select[name=employmentType]').value===''&&APP.jobNewDraft.employmentType===''&&/full-time or a contract/.test(document.querySelector('.jd-import').textContent)));
+  t('G: 8 years and no level: seniority Senior is suggested (not a must) and the card says so',await p.evaluate(()=>APP.jobNewDraft.level==='Senior'&&!APP.jobNewDraft.mustLevel&&/seniority \(suggested: Senior from 8 years\)/.test(document.querySelector('.jd-import').textContent)));
+  t('G: the years-to-level rule: 2 Junior, 3 Mid, 7 Mid, 8 Senior',await p.evaluate(()=>[2,3,7,8].map(APP.jobLevelFromYears).join()==='Junior,Mid,Mid,Senior'));
+  await p.evaluate(()=>document.querySelector('form[data-form=job-post]').requestSubmit()); await p.waitForTimeout(400);
+  t('G: Continue is blocked on step 1 until the type is chosen',await p.evaluate(()=>(APP.state.jobStep||1)===1&&!!document.querySelector('[data-for=employmentType]')),await p.evaluate(()=>[APP.state.jobStep,APP.state.jobErr]));
+  await p.selectOption('select[name=employmentType]','Full-time'); await p.waitForTimeout(150);
+  t('G: choosing Full-time sets the duration to Permanent',await p.inputValue('select[name=duration]')==='Permanent');
+  /* confidential: the portal link field hides, a note explains, and the link is not saved */
+  await p.fill('input[name=applyUrl]','https://careers.acme.com/job/90');
+  const vis=()=>p.evaluate(()=>{ const f=document.querySelector('.apply-url-field'), n=document.querySelector('.conf-apply-note'); return [getComputedStyle(f).display!=='none', getComputedStyle(n).display!=='none']; });
+  const before=await vis();
+  await p.evaluate(()=>{ const c=document.querySelector('input[name=confidential]'); if(c.checked){ c.click(); } }); await p.waitForTimeout(100);
+  const off=await vis();
+  await p.click('input[name=confidential]'); await p.waitForTimeout(150);
+  const on=await vis();
+  t('G: ticking "Keep my company confidential" hides the career-portal link and shows the note; unticking brings it back',off[0]&&!off[1]&&!on[0]&&on[1],{before,off,on});
+  await p.evaluate(()=>APP.jobGoStep(3)); await p.waitForTimeout(300);
+  await p.evaluate(()=>document.querySelector('form[data-form=job-post]').requestSubmit()); await p.waitForFunction(()=>/^#\/e\/jobs\/j/.test(location.hash),null,{timeout:8000}); await p.waitForTimeout(800);
+  const rows=await sql(`select confidential,data from jobs where data->>'title'='SAP FICO Consultant' and status='open' order by updated_at desc limit 1`);
+  t('G: published confidential, Full-time / Permanent, Senior, and with NO career-portal link',rows.length===1&&rows[0].confidential===true&&rows[0].data.employmentType==='Full-time'&&rows[0].data.duration==='Permanent'&&rows[0].data.level==='Senior'&&!rows[0].data.applyUrl,rows[0]&&[rows[0].confidential,rows[0].data.employmentType,rows[0].data.level,rows[0].data.applyUrl]);
+  t('G: no page errors',p.errors.length===0,p.errors); await p.context().close(); }
+
 console.log(fails?'FAILED '+fails:'ALL OK'); await browser.close(); process.exit(fails?1:0);

@@ -23,7 +23,11 @@ t('job now reads Applied',await ev(()=>/Applied/.test(document.querySelector('.j
 // confidential: domain hidden
 await ev((i)=>{ APP.logout&&0; APP.db.jobs[i.j].confidential=true; APP.db.jobs[i.j].applicants=APP.db.jobs[i.j].applicants.filter(x=>x!==i.c); APP.state.extOpened={}; location.hash='#/jobs'; },ids); await p.waitForTimeout(200);
 await ev((i)=>{ location.hash='#/job/'+i.j; },ids); await p.waitForTimeout(400);
-t('confidential role hides the domain',await ev(()=>{const x=document.querySelector('.jd-act .ext-note'); return !!x&&/company career portal/.test(x.textContent)&&!/acme/.test(x.textContent);}),await ev(()=>document.querySelector('.jd-act').textContent));
+t('confidential company job: no career-portal link, applies on Arnour (2026-12-14)',await ev(()=>!document.querySelector('.jd-act [data-action=ext-apply]')&&!!document.querySelector('.jd-act [data-action=apply]')&&!/acme/.test(document.querySelector('.jd-act').textContent)),await ev(()=>document.querySelector('.jd-act').textContent));
+await ev((i)=>{ APP.db.jobs[i.j].external=true; location.hash='#/jobs'; },ids); await p.waitForTimeout(200);
+await ev((i)=>{ location.hash='#/job/'+i.j; },ids); await p.waitForTimeout(400);
+t('confidential imported role keeps its link but hides the domain',await ev(()=>{const x=document.querySelector('.jd-act .ext-note'); return !!x&&/company career portal/.test(x.textContent)&&!/acme/.test(x.textContent);}),await ev(()=>document.querySelector('.jd-act').textContent));
+await ev((i)=>{ delete APP.db.jobs[i.j].external; },ids);
 // employer side
 await ev((i)=>{ APP.db.jobs[i.j].confidential=false; APP.login('employer',i.co); location.hash='#/e/jobs'; },ids); await p.waitForTimeout(400);
 t('employer list shows "Applies on your site"',await ev(()=>/Applies on your site/.test(document.body.innerText)));

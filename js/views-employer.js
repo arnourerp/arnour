@@ -613,11 +613,13 @@ APP.jobFormView = function (mode) {
     '<div class="form-grid">' +
     '<label class="field"><span class="label">Country *</span><select name="country" class="input">' + APP.countryOptions(d.country) + '</select></label>' +
     APP.cityInputHtml(d.country, d.city) +
-    '<label class="field"><span class="label">Type</span><select name="employmentType" class="input">' + APP.opt(APP.jobTypes.map(t => [t, t]), d.employmentType) + '</select></label>' +
+    '<label class="field"><span class="label">Type *</span><select name="employmentType" class="input"' + (showErr && APP.state.jobErr && APP.state.jobErr.employmentType ? ' aria-invalid="true"' : '') + '>' + APP.opt((d.employmentType ? [] : [['', 'Choose…']]).concat(APP.jobTypes.map(t => [t, t])), d.employmentType || '') + '</select>' + err('employmentType') + '</label>' +
     '<label class="field"><span class="label">Duration</span><select name="duration" class="input">' + APP.opt(((d.employmentType === 'Full-time') ? ['Permanent'] : APP.durations.filter(x => x !== 'Permanent')).map(x => [x, x]), d.duration) + '</select></label>' +
     '</div>' +
-    '<label class="field"><span class="label">Apply on your own career portal <span class="muted">(optional)</span>' + APP.hintHtml('Add a link and candidates apply on your site instead of on Arnour. Leave it empty to receive applications here.') + '</span><input name="applyUrl" type="url" inputmode="url" class="input" value="' + APP.h(d.applyUrl || '') + '" placeholder="https://careers.yourcompany.com/job/123"' + (showErr && APP.state.jobErr && APP.state.jobErr.applyUrl ? ' aria-invalid="true"' : '') + '>' + err('applyUrl') +
-      '</label>' +
+    '<div class="apply-wrap' + (APP.coHidden(co, d) ? ' conf-on' : '') + '">' +
+    '<p class="muted small conf-apply-note">' + APP.icon('lock', 13) + ' Confidential jobs take applications on Arnour, so the link to your career portal is not used: it would show your company\'s name.</p>' +
+    '<label class="field apply-url-field"><span class="label">Apply on your own career portal <span class="muted">(optional)</span>' + APP.hintHtml('Add a link and candidates apply on your site instead of on Arnour. Leave it empty to receive applications here.') + '</span><input name="applyUrl" type="url" inputmode="url" class="input" value="' + APP.h(d.applyUrl || '') + '" placeholder="https://careers.yourcompany.com/job/123"' + (showErr && APP.state.jobErr && APP.state.jobErr.applyUrl ? ' aria-invalid="true"' : '') + '>' + err('applyUrl') +
+      '</label></div>' +
     '<label class="field checkbox-field"><input type="checkbox" name="remote" ' + (d.remote ? 'checked' : '') + '> Remote-friendly</label>' +
     '<label class="field checkbox-field chk-line"><input type="checkbox" name="confidential" ' + (APP.coHidden(co, d) ? 'checked' : '') + '> <span>Keep my company confidential for this job<small class="muted"> — professionals see “Confidential company” on this job until an introduction about it is accepted. Your other jobs and company page are not affected.</small></span></label>';
 
@@ -711,7 +713,7 @@ APP.jobFormView = function (mode) {
         { id: 'preview', label: 'Preview', sub: 'How professionals see it', ok: false, view: true }
       ]);
     /* a message from a failed publish opens the section it belongs to */
-    const errSec = (showErr && APP.state.jobErr) ? (APP.state.jobErr.title || APP.state.jobErr.roleType || APP.state.jobErr.country || APP.state.jobErr.applyUrl ? 'role' : APP.state.jobErr.req || APP.state.jobErr.rows ? 'must' : APP.state.jobErr.pay ? 'pay' : '') : '';
+    const errSec = (showErr && APP.state.jobErr) ? (APP.state.jobErr.title || APP.state.jobErr.roleType || APP.state.jobErr.country || APP.state.jobErr.employmentType || APP.state.jobErr.applyUrl ? 'role' : APP.state.jobErr.req || APP.state.jobErr.rows ? 'must' : APP.state.jobErr.pay ? 'pay' : '') : '';
     /* each failed publish opens its section once; after that the menu works as usual */
     if (errSec && APP.state.jobErrShown !== APP.state.jobErr) { APP.state.jobEditSec = errSec; APP.state.jobErrShown = APP.state.jobErr; }
     const cur = (secs.find(x => x.id === APP.state.jobEditSec) || secs[0]).id;

@@ -53,7 +53,7 @@ function system(L) {
     '- requires: the SAP skills the ad REQUIRES, one row per product + module. Skills the ad calls preferred, a plus, an advantage, desirable or nice to have are ALSO rows, with nice = true (a different group from the required ones: never mix required and nice rows in one or_previous group). Required rows have nice = false. Only skills the ad actually names; do not invent nice-to-have skills. Modules listed after "e.g.", "such as" or "for example" are EXAMPLES, and "at least one of" / "any of" / "one or more" means any ONE is enough: put all of them in ONE group (first row normal, the others or_previous = true), never as separate must-haves. Separate rows (not or_previous) only for modules the ad clearly needs ALL of ("FI and MM experience"); put them one after another for the same product. A row that is an alternative to the row before it has or_previous = true ("FI or CO", "ECC or S/4HANA"). Set any_one_is_enough = true when the ad needs only ONE of the skills it lists ("at least one functional area (e.g. FI/CO, MM, SD)"); "FI/CO" is two modules, FI and CO, in the same group. Give EVERY row a kind: core, preferred or integration. Modules in a sentence like "ensure alignment across MM, SD, FI/CO, PM and PS" are kind = integration and are dropped by the system, so use it whenever a module appears only in a responsibilities line about integration, interfaces or alignment, even if it is listed with others. Modules that the ad names only as touch points or integration ("alignment with MM, SD, FI/CO", "integration with PM and PS", "cross-module") are NOT requirements: leave them out, or at most make them nice = true rows when the ad calls them an advantage. The REQUIRED rows are the modules the job is actually about (the title and the main experience asked for, for example PP and QM for a "PP/QM Consultant"). Never turn general, soft or tool skills (ABAP awareness, middleware, BI tools, security, reporting) into requirement rows; keep a job with vague wording to a few rows. Use module_id "*" ONLY when the ad names a product but no module (for example "SAP Ariba consultant"); never use "*" for a product whose modules the ad names. If the ad does not say whether it is S/4HANA or ECC, use the S/4HANA rows only (matching already gives ECC experience partial credit); add an ECC alternative only when the ad names just one or two modules. min_projects only when the ad states a number of projects or implementations for that skill, else 0. At most 20 rows.',
     '- country: the country id of the job location (use "other" for a country that is not listed and for global jobs). city: the city in English, only if stated.',
     '- remote: true only if the ad says remote or work from home; hybrid and on-site are false.',
-    '- employment_type and duration: only what the ad states or clearly implies. Full-time = duration "Permanent". Contract or freelance with no stated length: leave duration empty.',
+    '- employment_type and duration: only what the ad states or clearly implies. Full-time, permanent or "full time" = employment type Full-time with duration "Permanent". If the ad does not state the type, leave employment_type empty (never guess Contract). Contract or freelance with no stated length: leave duration empty.',
     '- level (Junior, Mid or Senior) and min_experience_years (the lower bound of a range, "8 - 10+ years" = 8): only when stated or clearly implied. Never guess numbers.',
     '- certification: "required" or "preferred" only if the ad asks for an SAP certification, else empty.',
     '- must flags (default false, set true ONLY when the ad clearly makes it mandatory with words like must, required, mandatory, minimum, essential; wishes and "preferred" stay false): level_is_must for the seniority (true ONLY when the ad itself states the level as a requirement, for example "Senior consultant required"; a level you only infer from the duties or from "experienced" is false), experience_is_must for min_experience_years ("minimum 8 years" is a must; "8+ years preferred" is not), specialties_are_must for the specialties, industries_are_must for the industries ("must have banking experience"). Languages: put the ones the ad requires in languages and the ones it calls an advantage in preferred_languages.',
@@ -323,13 +323,28 @@ function postingToText(p) {
     (locs || remote) && 'Location: ' + [locs, remote].filter(Boolean).join(' | '), tx(p.employmentType) && 'Employment type: ' + tx(p.employmentType)].filter(Boolean).join('\n');
   return { head, body };
 }
+/* "Employment Type: Full time" / "Job type: Contract" written on the page; '' when absent */
+function pageEmploymentType(html) {
+  let region = innerBlock(html, 'body') || html;
+  ['nav', 'footer', 'form', 'select'].forEach((n) => { region = stripBlock(region, n); });
+  const t = htmlToText(region).slice(0, 200000);
+  const m = /\b(?:employment|job|contract|position|work)\s*type\s*[:\-]?\s*(full[\s-]?time|part[\s-]?time|permanent|contractor|contract|freelance|temporary|fixed[\s-]?term)\b/i.exec(t);
+  return m ? m[1] : '';
+}
 /* the page's own structured job data when it has it (most careers pages do, for Google); otherwise the page text without menus and footers */
 function extractJob(html) {
   const posts = [];
   ldBlocks(html).forEach((b) => { try { collectPostings(JSON.parse(b), posts, 0); } catch (e) { /* not valid JSON: skipped */ } });
   const seen = {}, uniq = posts.filter((p) => { const k = tx(p.title || p.name).toLowerCase() + '|' + tx(p.description).slice(0, 80); if (seen[k]) return false; seen[k] = 1; return true; });
   if (uniq.length > 1) throw { code: 'many_jobs' };
-  if (uniq.length === 1) { const r = postingToText(uniq[0]); if ((r.head + r.body).length >= 150) return r; }
+  if (uniq.length === 1) {
+    const r = postingToText(uniq[0]);
+    if ((r.head + r.body).length >= 150) {
+      /* the structured data often leaves out the employment type that the page itself shows ("Employment Type: Full time"): take it from the page text */
+      if (!tx(uniq[0].employmentType)) { const et = pageEmploymentType(html); if (et && r.body.toLowerCase().indexOf(et.toLowerCase()) === -1) r.head += '\nEmployment type: ' + et; }
+      return r;
+    }
+  }
   let region = innerBlock(html, 'main'); if (htmlToText(region).length < 300) region = innerBlock(html, 'article'); if (htmlToText(region).length < 300) region = innerBlock(html, 'body') || html;
   ['nav', 'header', 'footer', 'aside', 'form', 'button', 'select'].forEach((n) => { region = stripBlock(region, n); });
   const h1 = htmlToText(innerBlock(html, 'h1').slice(0, 400)).replace(/\s+/g, ' ');

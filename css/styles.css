@@ -2916,3 +2916,9 @@ table,.match,.sap-ring{font-variant-numeric:tabular-nums}
 .adm-codes p { margin: 4px 0; }
 .adm-codes .btn { margin-top: 8px; }
 @media (max-width: 860px) { .adm-body .adm-group-b .adm-tab { padding: 12px 12px 12px 16px; font-size: 15px; } .adm-group-t { padding: 12px 10px; } }
+
+/* ===== Post a job: confidential jobs hide the career-portal link (2026-12-14) ===== */
+.apply-wrap .conf-apply-note { display: none; margin: 0 0 12px; }
+.apply-wrap.conf-on .conf-apply-note { display: flex; gap: 6px; align-items: flex-start; }
+.apply-wrap.conf-on .apply-url-field { display: none; }
+.jd-import .jd-warn { display: flex; gap: 6px; align-items: flex-start; color: #8a5a00; margin: 6px 0 0; }

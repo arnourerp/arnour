@@ -79,6 +79,8 @@ APP.withSelected = function (list, sel) {
 };
 APP.regionName = (id) => APP.regions[id] || (APP.regionNamesAll || {})[id] || id;
 APP.levels = ['Junior', 'Mid', 'Senior'];
+/* suggested seniority from minimum years when a job ad states no level (Ahmed, 2026-12-14): under 3 Junior, 3 to 7 Mid, 8 or more Senior */
+APP.jobLevelFromYears = (y) => (+y >= 8 ? 'Senior' : +y >= 3 ? 'Mid' : 'Junior');
 APP.genders = [['male', 'Male'], ['female', 'Female']];
 APP.genderLabel = (g) => (APP.genders.find(x => x[0] === g) || [0, ''])[1];
 APP.availability = ['Immediate', 'Within 15 days', 'Within 30 days', 'Within 60 days', 'Within 90 days'];
@@ -1222,6 +1224,7 @@ APP.h = function (s) {
 /* Normalizes a user-typed profile URL: trims, adds https:// when missing. */
 /* External apply link on a role: only plain http(s) links are ever used. Returns the clean URL or ''. */
 APP.safeApplyUrl = function (job) {
+  if (job && job.confidential === true && !job.external) return ''; /* a company's confidential job takes applications on Arnour: its own career link would name the company */
   const raw = job && job.applyUrl ? APP.normUrl(job.applyUrl) : '';
   if (!raw || raw.length > 500) return '';
   try { const u = new URL(raw); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.indexOf('.') > 0 ? u.href : ''; } catch (e) { return ''; }
@@ -3328,7 +3331,8 @@ APP.jobStepErrors = function (d, step) {
     if (!String(d.title || '').trim()) e.title = 'Add a job title';
     if (!APP.roleTypeById[d.roleType]) e.roleType = 'Choose the type of role — it decides how professionals are ranked';
     if (!d.country) e.country = 'Select the country for this job';
-    if (d.applyUrl && String(d.applyUrl).trim() && !APP.safeApplyUrl(d)) e.applyUrl = 'Enter a full link such as https://careers.yourcompany.com/job/123';
+    if (APP.jobTypes.indexOf(d.employmentType) === -1) e.employmentType = 'Choose the type: Full-time, Contract or Freelance';
+    if (!d.confidential && d.applyUrl && String(d.applyUrl).trim() && !APP.safeApplyUrl(d)) e.applyUrl = 'Enter a full link such as https://careers.yourcompany.com/job/123';
     if (APP.SHOW_RATES && d.rateMin && d.rateMax && +d.rateMin > +d.rateMax) e.pay = 'Pay minimum should be lower than the maximum';
   }
   if (step === 2) {
@@ -4239,6 +4243,11 @@ APP.bindGlobal = function () {
         if (!(npx2 && keep && npx2.modules.some((m) => m.id === keep))) keep = '';
         modSelD.innerHTML = APP.moduleOptions(t.value || null, keep);
       }
+    }
+    /* confidential job: the career-portal link is hidden and not saved (it would name the company) */
+    if (t.name === 'confidential' && t.form && t.form.dataset.form === 'job-post') {
+      const w = t.form.querySelector('.apply-wrap'); if (w) w.classList.toggle('conf-on', !!t.checked);
+      if (APP.jobNewDraft) APP.jobNewDraft.confidential = !!t.checked;
     }
     /* employment type → duration on the job form: Full-time locks to Permanent; others pick months (no re-render — typed fields survive) */
     if (t.name === 'employmentType' && t.form && t.form.dataset.form === 'job-post') {
@@ -5680,7 +5689,7 @@ APP.onSubmit = function (f) {
       d.country = g('country'); d.city = d.country ? g('city') : '';
       d.remote = fd.get('remote') === 'on';
       d.confidential = fd.get('confidential') === 'on';
-      d.employmentType = g('employmentType') || 'Contract';
+      d.employmentType = APP.jobTypes.indexOf(g('employmentType')) !== -1 ? g('employmentType') : ''; /* left empty when the job ad did not say: the company must choose before publishing */
       d.duration = g('duration') || '';
       if (fd.has('rateMin')) { /* pay fields are hidden while APP.SHOW_RATES is off — keep whatever is saved */
         d.currency = g('currency') || 'USD';
@@ -5688,7 +5697,7 @@ APP.onSubmit = function (f) {
         d.rateMin = +g('rateMin') || 0;
         d.rateMax = +g('rateMax') || 0;
       }
-      d.applyUrl = APP.normUrl(g('applyUrl'));
+      d.applyUrl = d.confidential ? '' : APP.normUrl(g('applyUrl')); /* confidential jobs apply on Arnour */
       if (d.applyUrl && !APP.safeApplyUrl(d)) { APP.toast('The apply link looks invalid — use a full link such as https://careers.yourcompany.com/job/123'); return; }
       if (!d.applyUrl) delete d.applyUrl;
       d.minExp = +g('minExp') || 0;

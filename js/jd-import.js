@@ -64,6 +64,7 @@
   function foundHtml(done) {
     return '<section class="card form-sec cv-import cv-found jd-import" data-sec="jdimp"><div class="sec-h"><div><h3>' + APP.icon('check', 16) + (done.src === 'link' ? ' We read the job from your link' : ' We read your job description') + '</h3></div></div>' +
       (done.parts.length ? '<p>We filled in ' + esc(done.parts.join(', ')) + '. <b>Please check every step</b> before you publish. Nothing is published until you press Publish job.</p>' : '<p>We could not find much to fill in. Please complete the form yourself.</p>') +
+      (done.warn && done.warn.length ? done.warn.map(function (w) { return '<p class="jd-warn">' + APP.icon('spark', 14) + ' ' + esc(w) + '</p>'; }).join('') : '') +
       (done.short ? '<p class="muted small">The ad was longer than 8,000 characters, so the description was shortened. Please check the end of it.</p>' : '') +
       '</section>';
   }
@@ -202,10 +203,11 @@
     var parts = [], blank = function (v) { return v == null || v === '' || (Array.isArray(v) && !v.length); };
     if (blank(d.title) && p.title) { d.title = p.title; parts.push('the title'); }
     if (blank(d.roleType) && p.roleType) { d.roleType = p.roleType; parts.push('the role type'); }
+    var warn = [];
     if (p.country) {
       d.country = p.country; d.city = cityName(p.country, p.city);
       parts.push('the location');
-    }
+    } else warn.push('The job does not say where it is, so we kept your company\'s location. Please check the country and city.');
     if (p.remote) d.remote = true;
     if (p.employmentType) {
       d.employmentType = p.employmentType;
@@ -213,6 +215,9 @@
       else if (p.duration) d.duration = p.duration;
       else if (d.duration === 'Permanent') d.duration = '6 months';
       parts.push('the contract type');
+    } else if (d.employmentType === 'Contract' && d.duration === '6 months') { /* the job did not say, and the form still holds its default: make the company choose */
+      d.employmentType = ''; d.duration = '';
+      warn.push('The job does not say whether it is full-time or a contract. Please choose the type.');
     }
     var have = (d.requires || []).filter(function (r) { return r.productId && r.moduleId; }).length;
     if (!have && p.requires.length) {
@@ -232,6 +237,7 @@
     }
     if (blank(d.level) && p.level) { d.level = p.level; if (p.mustLevel) d.mustLevel = true; parts.push('seniority' + (p.mustLevel ? ' (must)' : '')); }
     if (!(+d.minExp) && p.minExp) { d.minExp = p.minExp; if (p.mustExp) d.mustExp = true; parts.push('minimum experience' + (p.mustExp ? ' (must)' : '')); }
+    if (blank(d.level) && +d.minExp) { d.level = APP.jobLevelFromYears(+d.minExp); parts.push('seniority (suggested: ' + d.level + ' from ' + plural(+d.minExp, 'year') + ')'); } /* a suggestion only, never a must */
     if (blank(d.certification) && p.certification) d.certification = p.certification;
     /* the form holds ONE language list: required languages make it a Must list, otherwise the advantages go in as Nice */
     if (p.languages.length) { d.languages = (d.languages || []).concat(p.languages.filter(function (x) { return (d.languages || []).indexOf(x) === -1; })); d.preferredLangs = []; d.langMust = true; parts.push('languages (must)'); }
@@ -243,7 +249,7 @@
     if (p.minPrograms && !(+d.minPrograms) && APP.LEAD_RTS.indexOf(d.roleType) !== -1) d.minPrograms = p.minPrograms;
     if (blank(d.description) && desc.text) { d.description = desc.text; parts.push('the description'); }
     APP.jobRowsAnyModule(d);
-    S.done = { draft: d, parts: parts, short: desc.short, src: src || 'text' };
+    S.done = { draft: d, parts: parts, warn: warn, short: desc.short, src: src || 'text' };
     APP.state.jobErr = null;
     APP._formSyncSkip = ['job-post'];
     APP.render();
@@ -264,7 +270,7 @@
     if (p.employmentType) { row.employmentType = p.employmentType; row.duration = p.employmentType === 'Full-time' ? 'Permanent' : p.duration; if (!row.duration) { delete row.duration; notes.push('the contract length'); } }
     else { row.employmentType = 'Full-time'; row.duration = 'Permanent'; notes.push('the contract type (set to Full-time)'); }
     if (p.minExp) row.minExp = p.minExp;
-    if (p.level) row.level = p.level;
+    if (p.level) row.level = p.level; else if (p.minExp) row.level = APP.jobLevelFromYears(p.minExp);
     if (p.industries.length) row.industries = p.industries;
     /* an imported role keeps both lists: required languages, and the "plus" languages the ad names (never one that is already required) */
     if (p.languages.length) row.languages = p.languages;
