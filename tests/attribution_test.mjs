@@ -30,6 +30,11 @@ r = visit({ referrer: 'https://www.google.com.eg/' }); t('Google search referrer
 r = visit({ referrer: 'https://arnour.com/about/' }); t('own site as referrer is ignored', !saved(r));
 r = visit({ referrer: 'https://blog.example.org/post' }); ft = saved(r); t('unknown site: host kept, counter bucket is other', ft && ft.s === 'blog.example.org' && ft.b === 'other' && ft.r === 'blog.example.org', ft);
 r = visit({ search: '?utm_source=FB' }); t('aliases map to the right bucket', saved(r).b === 'facebook');
+r = visit({ search: '?utm_source=chatgpt.com' }); t('ChatGPT link tag counts as AI assistants', saved(r).b === 'ai' && saved(r).s === 'chatgpt.com', saved(r));
+for (const host of ['https://chatgpt.com/', 'https://www.perplexity.ai/search', 'https://gemini.google.com/app', 'https://copilot.microsoft.com/', 'https://claude.ai/chat/x']) {
+  r = visit({ referrer: host }); t('AI assistant referrer ' + host, saved(r) && saved(r).b === 'ai', saved(r));
+}
+r = visit({ referrer: 'https://www.google.com/' }); t('Google search is still google', saved(r).b === 'google');
 r = visit({ search: '?utm_source=zzz%3Cscript%3Ealert(1)%3C%2Fscript%3E' }); ft = saved(r);
 t('made-up or hostile source becomes bucket other, text is cleaned', ft.b === 'other' && /^[a-z0-9._-]+$/.test(ft.s) && !/[<>()]/.test(JSON.stringify(ft)), ft);
 r = visit({ search: '?utm_source=facebook&utm_campaign=' + 'x'.repeat(200) }); t('long values are cut', saved(r).c.length <= 50);
