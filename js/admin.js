@@ -704,7 +704,7 @@
     });
     var sl = Object.keys(src).sort(function (a, b) { return (src[b].v + src[b].c + src[b].e) - (src[a].v + src[a].c + src[a].e); });
     var srcTable = sl.length ? '<table class="adm-table adm-table-num"><thead><tr><th>Where they came from</th><th>New visitors</th><th>Professional profiles done</th><th>Company profiles done</th></tr></thead><tbody>' + sl.map(function (k) {
-      return '<tr><td>' + h(k === 'direct' ? 'direct (no link or tag found)' : k) + '</td><td>' + (src[k].v || '') + '</td><td>' + (src[k].c || '') + '</td><td>' + (src[k].e || '') + '</td></tr>';
+      return '<tr><td>' + h(k === 'direct' ? 'direct (no link or tag found)' : k === 'ai' ? 'AI assistants (ChatGPT, Perplexity, Copilot, Gemini, Claude)' : k) + '</td><td>' + (src[k].v || '') + '</td><td>' + (src[k].c || '') + '</td><td>' + (src[k].e || '') + '</td></tr>';
     }).join('') + '</tbody></table>' : '<div class="empty">No tagged visits yet.</div>';
     /* per campaign: new visitors come from the anonymous counters (lc:<campaign>), accounts and finished profiles from the sign-up note saved with each account */
     var cmp = {};

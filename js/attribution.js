@@ -5,9 +5,10 @@
 (function () {
   var KEY = 'arnour_ft', MAX_AGE = 90 * 86400000;
   /* only these names are ever used for the anonymous counters, so a made-up ?utm_source= cannot flood them */
-  var BUCKETS = ['facebook', 'instagram', 'linkedin', 'google', 'x', 'whatsapp', 'telegram', 'youtube', 'email', 'other'];
-  var ALIAS = { fb: 'facebook', 'facebook.com': 'facebook', meta: 'facebook', ig: 'instagram', li: 'linkedin', lnkd: 'linkedin', twitter: 'x', 'x.com': 'x', wa: 'whatsapp', tg: 'telegram', yt: 'youtube', mail: 'email', newsletter: 'email', gmail: 'email' };
-  var HOSTS = [[/(^|\.)(facebook|fb)\.com$|(^|\.)fb\.me$/, 'facebook'], [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)linkedin\.com$|(^|\.)lnkd\.in$/, 'linkedin'],
+  var BUCKETS = ['facebook', 'instagram', 'linkedin', 'google', 'x', 'whatsapp', 'telegram', 'youtube', 'email', 'ai', 'other'];
+  var ALIAS = { fb: 'facebook', 'facebook.com': 'facebook', meta: 'facebook', ig: 'instagram', li: 'linkedin', lnkd: 'linkedin', twitter: 'x', 'x.com': 'x', wa: 'whatsapp', tg: 'telegram', yt: 'youtube', mail: 'email', newsletter: 'email', gmail: 'email', 'chatgpt.com': 'ai', chatgpt: 'ai', openai: 'ai', 'chat.openai.com': 'ai', perplexity: 'ai', 'perplexity.ai': 'ai', copilot: 'ai', 'copilot.microsoft.com': 'ai', gemini: 'ai', 'gemini.google.com': 'ai', claude: 'ai', 'claude.ai': 'ai' };
+  /* AI assistants come first: gemini.google.com must not count as Google search */
+  var HOSTS = [[/(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai)$|^copilot\.microsoft\.com$|^gemini\.google\.com$/, 'ai'], [/(^|\.)(facebook|fb)\.com$|(^|\.)fb\.me$/, 'facebook'], [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)linkedin\.com$|(^|\.)lnkd\.in$/, 'linkedin'],
     [/(^|\.)google\.[a-z.]+$/, 'google'], [/(^|\.)(twitter|x)\.com$|^t\.co$/, 'x'], [/(^|\.)whatsapp\.com$|^wa\.me$/, 'whatsapp'], [/(^|\.)(t\.me|telegram\.org)$/, 'telegram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube']];
   var OWN = /(^|\.)arnour\.com$|^localhost$|^127\.0\.0\.1$/;
 

@@ -207,3 +207,8 @@ h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
   .mp p.mp-alt{margin-top:8px}
 }
 @media (prefers-reduced-motion:reduce){.mp{animation:none}}
+
+/* About page: questions and answers (read by people, search engines and AI tools) */
+.lp-faq{margin:12px 0 0;display:grid;gap:10px}
+.lp-faq dt{font-weight:600;color:var(--ink,#0F1E3D)}
+.lp-faq dd{margin:2px 0 8px}

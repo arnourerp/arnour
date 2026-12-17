@@ -1,0 +1,25 @@
+# Arnour
+
+> Arnour (arnour.com) is the SAP-only job site and professional network for the Middle East. SAP professionals find jobs that match their exact SAP products and modules; companies find SAP talent. Profiles stay anonymous until both sides agree to an introduction.
+
+- Who it is for: SAP consultants, developers, architects, Basis, project and delivery managers, support and key users; and the companies that hire them (SAP customers, SAP partners / system integrators, recruiters).
+- Countries: mainly Egypt, the United Arab Emirates and Saudi Arabia, plus remote roles.
+- SAP areas: S/4HANA (Private and Public Cloud), ECC, SuccessFactors, Ariba, BTP, Data & Analytics, CX, IBP and more, down to the module (FI, CO, MM, SD, PP, EWM, ABAP, Fiori, Basis and others).
+- Matching: every job shows a match percentage based on SAP products, modules, projects, role type, seniority, location and languages, with must-have and nice-to-have requirements.
+- Price: free for SAP professionals.
+- Jobs: posted by companies on Arnour, and collected from employers' own career pages.
+
+## Main pages
+
+- [SAP Jobs Market Dashboard](https://arnour.com/sap-jobs-dashboard/): live summary of open SAP jobs by country, product, module, role type and employer.
+- [SAP jobs](https://arnour.com/sap-jobs/): all job lists by country and SAP area.
+- [SAP jobs in Egypt](https://arnour.com/sap-jobs/egypt)
+- [SAP jobs in the UAE](https://arnour.com/sap-jobs/uae)
+- [SAP jobs in Saudi Arabia](https://arnour.com/sap-jobs/saudi-arabia)
+- [For SAP consultants](https://arnour.com/sap-consultants/)
+- [About Arnour and FAQ](https://arnour.com/about/)
+- [Sitemap](https://arnour.com/sitemap.xml): every open job page.
+
+## Contact
+
+contact@arnour.com
